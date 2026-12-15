@@ -27,8 +27,11 @@ LABEL org.opencontainers.image.title="sos-animales" \
       org.opencontainers.image.licenses="AGPL-3.0-only" \
       org.opencontainers.image.authors="Miguel Lozano <miguel@developmi.com>"
 
-# Create dedicated non-root user (UID/GID 10001)
-RUN groupadd -g 10001 appuser && \
+# Create dedicated non-root user (UID/GID 10001) and apply OS security patches
+RUN apt-get update && \
+    apt-get upgrade -y --no-install-recommends && \
+    rm -rf /var/lib/apt/lists/* && \
+    groupadd -g 10001 appuser && \
     useradd -u 10001 -g appuser -s /sbin/nologin -M appuser
 
 WORKDIR /app
