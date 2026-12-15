@@ -164,16 +164,10 @@ install_hadolint() {
 install_trivy() {
     [[ "${REINSTALL:-}" = "1" ]] && rm -f "$BIN/trivy"
 
-    # Check if host already has a functional trivy
-    if command -v trivy >/dev/null 2>&1; then
-        echo "Using host trivy ($(trivy --version 2>/dev/null | head -1))..."
+    # Never symlink host binaries: verify pinned version if already in $BIN
+    if [[ -L "$BIN/trivy" ]]; then
         rm -f "$BIN/trivy"
-        ln -sf "$(command -v trivy)" "$BIN/trivy"
-        return
-    fi
-
-    # If host trivy is absent and $BIN/trivy exists, check its version
-    if [[ -e "$BIN/trivy" || -L "$BIN/trivy" ]]; then
+    elif [[ -x "$BIN/trivy" ]]; then
         local current_version
         current_version="$("$BIN/trivy" --version 2>/dev/null | head -1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' || echo "")"
         if [[ "$current_version" == "$TRIVY_VERSION" ]]; then

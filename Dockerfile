@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 # Stage 1: Build virtual environment with uv
-FROM python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df AS builder
+FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 AS builder
 
 # Copy official uv binary from GHCR
 COPY --from=ghcr.io/astral-sh/uv:0.5.24@sha256:2381d6aa60c326b71fd40023f921a0a3b8f91b14d5db6b90402e65a635053709 /uv /uvx /bin/
@@ -18,17 +18,20 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --no-install-project
 
 # Stage 2: Hardened runtime environment
-FROM python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df AS runner
+FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 AS runner
 
 LABEL org.opencontainers.image.title="sos-animales" \
       org.opencontainers.image.description="Production-grade platform for animal rescue, adoption, and sterilization campaigns in Colombia" \
-      org.opencontainers.image.version="1.3.0" \
+      org.opencontainers.image.version="1.3.1" \
       org.opencontainers.image.source="https://github.com/Developmi/sos-animales" \
-      org.opencontainers.image.licenses="AGPL" \
+      org.opencontainers.image.licenses="AGPL-3.0-only" \
       org.opencontainers.image.authors="Miguel Lozano <miguel@developmi.com>"
 
-# Create dedicated non-root user (UID/GID 10001)
-RUN groupadd -g 10001 appuser && \
+# Create dedicated non-root user (UID/GID 10001) and apply OS security patches
+RUN apt-get update && \
+    apt-get upgrade -y --no-install-recommends && \
+    rm -rf /var/lib/apt/lists/* && \
+    groupadd -g 10001 appuser && \
     useradd -u 10001 -g appuser -s /sbin/nologin -M appuser
 
 WORKDIR /app

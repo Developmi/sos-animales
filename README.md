@@ -6,16 +6,15 @@
 
 _National open-data platform connecting citizens, animal shelters, and veterinarians across Colombia to locate sterilization campaigns, verify foundations through two-tier veterinary audits, and accelerate verified pet adoptions without intermediary friction._
 
+[![Version](https://img.shields.io/github/v/tag/Developmi/sos-animales?style=for-the-badge)](https://github.com/Developmi/sos-animales/tags)
 ![Python](https://img.shields.io/badge/Python_|_3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI_|_0.138+-009688?style=for-the-badge&logo=fastapi&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL_|_17.4-336791?style=for-the-badge&logo=postgresql&logoColor=white)
 ![Valkey](https://img.shields.io/badge/Valkey_|_8.0-FF4438?style=for-the-badge&logo=redis&logoColor=white)
 ![uv](https://img.shields.io/badge/uv_|_Package_Manager-DE5FE9?style=for-the-badge&logo=uv&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker_|_READY-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![Status](https://img.shields.io/badge/Status-Production_Stable-brightgreen?style=for-the-badge)
-![License](https://img.shields.io/badge/License-AGPL--3.0-blue?style=for-the-badge)
-![Maintainer](https://img.shields.io/badge/Maintainer-Miguel_Lozano-black?style=for-the-badge)![Role](https://img.shields.io/badge/Cloud_&_Infrastructure_Engineer-333?style=for-the-badge)
-![CI](https://img.shields.io/badge/CI-Passing-brightgreen?style=for-the-badge&logo=githubactions&logoColor=white)
+[![License](https://img.shields.io/github/license/Developmi/sos-animales?style=for-the-badge)](./LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/Developmi/sos-animales/test.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/Developmi/sos-animales/actions/workflows/test.yml)
 
 </div>
 
@@ -59,7 +58,7 @@ In Phase 1 (v1.0.0), the platform operates without public user account registrat
   - Hardened rootless OCI container (`appuser:10001`), `cap_drop: [ALL]`, `no-new-privileges:true`, and SHA-40 pinned GitHub Actions workflows verified by `zizmor`, `actionlint`, `hadolint`, and `Trivy`.
 - **Performance:**
   - 100% non-blocking database I/O powered by `SQLAlchemy[asyncio]` and `asyncpg` against PostgreSQL 17 with `pool_pre_ping=True`.
-  - Zero JavaScript build step: server-rendered Jinja2 templates enhanced with HTMX partial swaps and Leaflet JS maps for sub-100ms UI interactions on low-bandwidth mobile networks.
+  - Zero JavaScript build step: server-rendered Jinja2 templates enhanced with HTMX partial swaps and Leaflet JS maps for lightweight UI interactions on low-bandwidth mobile networks.
 - **Architecture:**
   - Six decoupled domain modules (`auth`, `sterilization`, `sources`, `verification`, `animals`, `community`) where pure business logic in `tools.py` is strictly separated from FastAPI HTTP routers.
   - Decoupled Kubernetes/Docker health probes (`GET /health/live` and `GET /health/ready`) and operational SRE runbooks under `docs/runbooks/`.
@@ -170,7 +169,9 @@ sos-animales/
 │   ├── fetch_colombia_data.py  # Geographic dataset synchronization utility
 │   └── hash_admin.py           # Interactive bcrypt password hash generator for ADMIN_PASSWORD_HASH
 ├── seed/
-│   └── seed_data.py            # Idempotent database seeding for Colombia geography and demo entities
+│   ├── colombia_geo.py         # Idempotent seeding for Colombia's 33 departments and 1,123 municipalities
+│   ├── demo_fixtures.py        # Synthetic demo fixtures (dev/QA only)
+│   └── __main__.py             # CLI entrypoint (`python -m seed`)
 ├── tests/
 │   ├── domains/                # Domain unit, integration, and router contract test suites
 │   └── shared/                 # Security, Valkey lifecycle, SRE resilience, geo, and email test suites
@@ -299,6 +300,8 @@ The root [`.env.example`](./.env.example) file is the **Single Source of Truth (
 
 | Category | Variable | Default / Example | Required | Description |
 |---|---|---|---|---|
+| **Container** | `IMAGE_NAME` | `ghcr.io/developmi/sos-animales:v1.3.1` | No | OCI image reference for Docker Compose deployment |
+| **Container** | `WEB_PORT` | `8000` | No | Host loopback port mapped to FastAPI web service |
 | **Database** | `DATABASE_URL` | `postgresql+asyncpg://user:pass@localhost:5433/sos_animales` | Yes | Async SQLAlchemy PostgreSQL connection URI |
 | **Database** | `POSTGRES_USER` | `user` | Yes (Compose) | PostgreSQL superuser for container initialization |
 | **Database** | `POSTGRES_PASSWORD` | `pass` | Yes (Compose) | PostgreSQL password for container initialization |
@@ -306,18 +309,22 @@ The root [`.env.example`](./.env.example) file is the **Single Source of Truth (
 | **Database** | `POSTGRES_PORT` | `5433` | No | Host loopback port mapped to PostgreSQL container `5432` |
 | **Database** | `DATABASE_ECHO` | `false` | No | Log all generated SQL statements when `true` |
 | **Cache & Rate Limit** | `VALKEY_URL` | `redis://localhost:6379/0` | Yes | Valkey 8 connection URI for rate limiting and caching |
-| **Security & Auth** | `SECRET_KEY` | `change-me` | Yes | Internal cryptographic signing secret |
+| **Cache & Rate Limit** | `VALKEY_PORT` | `6379` | No | Host loopback port mapped to Valkey container `6379` |
+| **Security & Auth** | `SECRET_KEY` | `change-me-to-a-secure-random-secret-key-at-least-32-chars` | Yes | Internal cryptographic signing secret |
 | **Security & Auth** | `ADMIN_PASSWORD_HASH` | `generate_with_uv_run_python_scripts_hash_admin_py` | Yes | Bcrypt hash of the administrator password |
 | **Security & Auth** | `JWT_SECRET` | `replace-with-a-random-secret-key-at-least-32-chars` | Yes | Secret key used to sign and verify `HS256` admin JWT cookies |
 | **Security & Auth** | `JWT_EXPIRE_MINUTES` | `480` | No | Administrator JWT session lifetime in minutes |
+| **Security & Auth** | `TRUSTED_PROXY_IPS` | `127.0.0.1,::1,100.64.0.0/10,172.16.0.0/12` | No | Comma-separated trusted reverse proxy IPs or CIDR ranges |
 | **Governance** | `COMMUNITY_VOTE_THRESHOLD` | `5` | Yes | Minimum community votes required to override official status |
 | **Governance** | `FRESHNESS_DAYS` | `5` | No | Days before an unconfirmed record displays a staleness warning |
 | **Governance** | `FRESHNESS_HIDE_DAYS` | `15` | No | Days before an unconfirmed record is hidden (must be `> FRESHNESS_DAYS`) |
-| **SMTP Email** | `SMTP_HOST` | `smtp.gmail.com` | Yes | SMTP server hostname for transactional 4-digit PIN emails |
-| **SMTP Email** | `SMTP_PORT` | `587` | Yes | SMTP server TLS port |
-| **SMTP Email** | `SMTP_USER` | _(empty in template)_ | Yes | SMTP authentication username |
-| **SMTP Email** | `SMTP_PASSWORD` | _(empty in template)_ | Yes | SMTP authentication password or app password |
-| **SMTP Email** | `FROM_EMAIL` | _(empty in template)_ | Yes | Sender email address for PIN notifications |
+| **Email** | `EMAIL_PROVIDER` | `smtp` | No | Active transactional email adapter (`smtp` or `resend`) |
+| **Email** | `SMTP_HOST` | `smtp.gmail.com` | Yes (`smtp`) | SMTP server hostname for transactional 4-digit PIN emails |
+| **Email** | `SMTP_PORT` | `587` | Yes (`smtp`) | SMTP server TLS port |
+| **Email** | `SMTP_USER` | _(empty in template)_ | Yes (`smtp`) | SMTP authentication username |
+| **Email** | `SMTP_PASSWORD` | _(empty in template)_ | Yes (`smtp`) | SMTP authentication password or app password |
+| **Email** | `FROM_EMAIL` | _(empty in template)_ | Yes | Sender email address for PIN notifications |
+| **Email** | `RESEND_API_KEY` | _(empty in template)_ | Yes (`resend`) | Resend REST API key when `EMAIL_PROVIDER=resend` |
 | **Cloudflare R2** | `R2_ENDPOINT` | _(optional)_ | No | Cloudflare R2 S3-compatible endpoint URL |
 | **Cloudflare R2** | `R2_ACCESS_KEY_ID` | _(optional)_ | No | R2 API access key ID |
 | **Cloudflare R2** | `R2_SECRET_ACCESS_KEY` | _(optional)_ | No | R2 API secret access key |
@@ -330,7 +337,7 @@ The root [`.env.example`](./.env.example) file is the **Single Source of Truth (
 
 ## 🧪 Tests
 
-The repository enforces a comprehensive **293-test TDD and contract suite** achieving **92% global statement coverage** (and 100% coverage across domain routers and security primitives).
+The repository enforces a **344-test suite** ([`tests/`](./tests)) with a strict **>= 80% statement coverage gate** enforced in [`Makefile`](./Makefile) and [`.github/workflows/test.yml`](./.github/workflows/test.yml).
 
 ```bash
 # Run the complete pytest suite
@@ -344,7 +351,7 @@ make test-unit
 # Run database & Valkey integration and router contract tests
 make test-integration
 
-# Enforce the strict statement coverage gate (>= 80% required, current: 92%)
+# Enforce the strict statement coverage gate (>= 80% required)
 make test-coverage-gate
 
 # Run the complete multi-layer QA gate (Ruff, Mypy strict, yamllint, actionlint, hadolint, zizmor, pytest coverage)
@@ -382,7 +389,7 @@ This project follows [Conventional Commits](https://www.conventionalcommits.org/
 
 ## 📄 License
 
-Copyright © 2024–2026 Miguel Lozano | Developmi. All rights reserved.
+Copyright © 2024–2026 Miguel Lozano | Developmi.
 Licensed under the [GNU Affero General Public License v3.0 (AGPL-3.0)](./LICENSE). Any modified version operated as a network service must make its complete source code publicly available under the same license.
 
 ---
@@ -391,7 +398,7 @@ Licensed under the [GNU Affero General Public License v3.0 (AGPL-3.0)](./LICENSE
 
 **Maintained by:** Miguel Lozano | Developmi
 
-- **Role:** Cloud & Infrastructure Engineer | FinOps & Bare Metal Specialist
+- **Role:** Infrastructure & DevSecOps Consultant
 - **Philosophy:** _Security is not a feature; it is the baseline._
 - **Website:** [developmi.com](https://developmi.com)
 - **GitHub:** [Miguel Lozano](https://github.com/Miguel-DevOps)
@@ -399,4 +406,4 @@ Licensed under the [GNU Affero General Public License v3.0 (AGPL-3.0)](./LICENSE
 
 ---
 
-© 2026 Miguel Lozano | Developmi. All rights reserved.
+© 2026 Miguel Lozano | Developmi — Licensed under AGPL-3.0.
