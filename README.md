@@ -300,7 +300,7 @@ The root [`.env.example`](./.env.example) file is the **Single Source of Truth (
 
 | Category | Variable | Default / Example | Required | Description |
 |---|---|---|---|---|
-| **Container** | `IMAGE_NAME` | `ghcr.io/developmi/sos-animales:v1.3.0` | No | OCI image reference for Docker Compose deployment |
+| **Container** | `IMAGE_NAME` | `ghcr.io/developmi/sos-animales:v1.3.1` | No | OCI image reference for Docker Compose deployment |
 | **Container** | `WEB_PORT` | `8000` | No | Host loopback port mapped to FastAPI web service |
 | **Database** | `DATABASE_URL` | `postgresql+asyncpg://user:pass@localhost:5433/sos_animales` | Yes | Async SQLAlchemy PostgreSQL connection URI |
 | **Database** | `POSTGRES_USER` | `user` | Yes (Compose) | PostgreSQL superuser for container initialization |
@@ -310,7 +310,7 @@ The root [`.env.example`](./.env.example) file is the **Single Source of Truth (
 | **Database** | `DATABASE_ECHO` | `false` | No | Log all generated SQL statements when `true` |
 | **Cache & Rate Limit** | `VALKEY_URL` | `redis://localhost:6379/0` | Yes | Valkey 8 connection URI for rate limiting and caching |
 | **Cache & Rate Limit** | `VALKEY_PORT` | `6379` | No | Host loopback port mapped to Valkey container `6379` |
-| **Security & Auth** | `SECRET_KEY` | `change-me` | Yes | Internal cryptographic signing secret |
+| **Security & Auth** | `SECRET_KEY` | `change-me-to-a-secure-random-secret-key-at-least-32-chars` | Yes | Internal cryptographic signing secret |
 | **Security & Auth** | `ADMIN_PASSWORD_HASH` | `generate_with_uv_run_python_scripts_hash_admin_py` | Yes | Bcrypt hash of the administrator password |
 | **Security & Auth** | `JWT_SECRET` | `replace-with-a-random-secret-key-at-least-32-chars` | Yes | Secret key used to sign and verify `HS256` admin JWT cookies |
 | **Security & Auth** | `JWT_EXPIRE_MINUTES` | `480` | No | Administrator JWT session lifetime in minutes |
@@ -337,7 +337,7 @@ The root [`.env.example`](./.env.example) file is the **Single Source of Truth (
 
 ## 🧪 Tests
 
-The repository enforces a **339-test suite** ([`tests/`](./tests)) with a strict **>= 80% statement coverage gate** enforced in [`Makefile`](./Makefile) and [`.github/workflows/test.yml`](./.github/workflows/test.yml).
+The repository enforces a **344-test suite** ([`tests/`](./tests)) with a strict **>= 80% statement coverage gate** enforced in [`Makefile`](./Makefile) and [`.github/workflows/test.yml`](./.github/workflows/test.yml).
 
 ```bash
 # Run the complete pytest suite

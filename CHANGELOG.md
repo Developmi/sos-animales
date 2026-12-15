@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.1] - 2026-12-15
+
+### Security
+- Scoped write permissions (`packages: write`, `id-token: write`, `attestations: write`) strictly to the push-only `publish` job in `.github/workflows/container.yml`, and enforced digest-only push → Trivy scan → Cosign sign/attest/verify → `docker buildx imagetools create` tagging with org-level GHCR rollback.
+- Pinned PostgreSQL (`17.4-alpine`) and Valkey (`8.0.2-alpine`) CI service images by immutable `@sha256` digest in `.github/workflows/test.yml`.
+- Upgraded `dnspython` (`2.9.0` → `2.9.2`, `CVE-2026-128089`) and `opentelemetry-api` (`1.45.1` → `1.46.1`, `CVE-2026-126360`) in `uv.lock`.
+- Applied Debian security updates (`apt-get upgrade`) and refreshed `python:3.12-slim-bookworm` `@sha256` base digest in `Dockerfile`.
+- Updated `vex/sos-animales-vex.json` with `not_affected` OpenVEX statements for unfixed base OS CVEs (`dpkg`, `krb5`, `zlib1g`).
+
+### Changed
+- Removed host-symlink fallback in `tools/install.sh` so `make tools` always installs the SHA256-verified pinned `trivy` binary (`0.76.0`).
+- Added `commit-message.prefix: "chore(deps)"` to `.github/dependabot.yml`.
+- Replaced `LICENSE` pointer with the full GNU AGPL-3.0 text and aligned `Dockerfile` OCI license label (`AGPL-3.0-only`).
+- Synchronized `README.md`, `SECURITY.md`, `.env.example`, `docker-compose.yml`, `pyproject.toml`, and `app/main.py` to `v1.3.1`.
+
 ## [1.3.0] - 2026-11-06
 
 ### Added
