@@ -222,11 +222,12 @@ jobs:
             echo "::error::Rollback failed: PACKAGE_VERSION_DIGEST is empty. Manual operator intervention required." >&2
             exit 1
           fi
+          IMAGE_ORG="${IMAGE_NAME%%/*}"
           IMAGE_PKG="${IMAGE_NAME#*/}"
-          VERSION_ID="$(gh api "/user/packages/container/${IMAGE_PKG}/versions" \
+          VERSION_ID="$(gh api "/orgs/${IMAGE_ORG}/packages/container/${IMAGE_PKG}/versions" \
             --jq ".[] | select(.name == \"${PACKAGE_VERSION_DIGEST}\") | .id" | head -n1)"
           if [ -n "${VERSION_ID}" ]; then
-            gh api --method DELETE "/user/packages/container/${IMAGE_PKG}/versions/${VERSION_ID}"
+            gh api --method DELETE "/orgs/${IMAGE_ORG}/packages/container/${IMAGE_PKG}/versions/${VERSION_ID}"
             echo "Successfully rolled back unverified package version ${VERSION_ID} (${PACKAGE_VERSION_DIGEST})."
           else
             echo "::error::Target digest ${PACKAGE_VERSION_DIGEST} not resolved in registry versions." \
