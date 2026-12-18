@@ -307,7 +307,7 @@ The root [`.env.example`](./.env.example) file is the **Single Source of Truth (
 
 | Category | Variable | Default / Example | Required | Description |
 |---|---|---|---|---|
-| **Container** | `IMAGE_NAME` | `ghcr.io/developmi/sos-animales:v1.3.1` | No | OCI image reference for Docker Compose deployment |
+| **Container** | `IMAGE_NAME` | `ghcr.io/developmi/sos-animales:v1.4.0` | No | OCI image reference for Docker Compose deployment |
 | **Container** | `WEB_PORT` | `8000` | No | Host loopback port mapped to FastAPI web service |
 | **Database** | `DATABASE_URL` | `postgresql+asyncpg://user:pass@localhost:5433/sos_animales` | Yes | Async SQLAlchemy PostgreSQL connection URI |
 | **Database** | `POSTGRES_USER` | `user` | Yes (Compose) | PostgreSQL superuser for container initialization |

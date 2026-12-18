@@ -5,41 +5,56 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.4.0] - 2026-12-18
 
-### Security
-- Retired and expired animals no longer appear on any public page.
-- Booking and reference links must be http or https addresses.
-- Public pages show only verified and active organizations, including their animals, campaigns and municipalities.
-- The anonymous animal publishing form is closed by default (`PUBLIC_ANIMAL_FORM=false`).
-- Escaped user data in HTML responses and inline handlers; error pages no longer expose exception text.
-- OpenVEX `not_affected` statement for `CVE-2026-137717` (krb5 KDC, not shipped in the image).
-- Organization registration requires a valid contact email; removed the placeholder recipient addresses.
-- The admin organization editor also requires a valid contact email and logs when it changes.
+### Upgrade notes
+- **Breaking:** the management PIN is gone. The migrations drop the PIN columns and a downgrade restores them empty. Organizations now use the panel, so each needs a valid contact email, and only `verified` and active ones appear on public pages.
+- **Breaking:** every animal expires 60 days after publication. Existing available or in-treatment animals older than that are hidden as soon as the migrations run, until their organization renews them.
+- Required with `APP_ENV=production` (set it explicitly; the default is `development`): `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_URL`, `MEDIA_PUBLIC_ORIGIN`, `ADMIN_EMAIL`, an `https` `BASE_URL` (exactly the origin browsers use) and real `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY`.
+- Schedule `python -m app.cli housekeeping` hourly and alert on a non-zero exit.
+- Set `RUN_MIGRATIONS=false` and `RUN_SEED=false` in production and run `alembic upgrade head` and `python -m seed` as a one-off step before the new version.
+- Scrape `METRICS_PORT` (9100) from the private network and never publish it.
 
 ### Added
+- Organization panel entered through a single-use link sent by email (15 minutes), with a two-hour session, an audit trail and an admin button to send the link.
+- Organizations publish and manage their animals (photos included) and campaigns from the panel; the administrator is told of new campaigns.
+- Organizations can put a retired or in-treatment animal back to available; adoptions are not undone.
+- Organizations edit their description, logo and WhatsApp from the panel; the public profile shows them.
+- Registration confirms the contact email before reaching the admin, who verifies or rejects with a reason; the organization is told by email.
+- Animals expire after 60 days (`ANIMAL_TTL_DAYS`); organizations renew them from the panel or from an emailed link.
+- `python -m app.cli housekeeping` for the private cron: expiry warnings, expired animals, finished campaigns, unanswered reports and purge.
+- Community votes only flag a report; the organization confirms or rejects it through a single-use link valid for 72 hours.
+- One community vote per network (IPv4 /24, IPv6 /64) and browser, stored as keyed digests.
+- Cloudflare Turnstile on public forms.
+- Photo pipeline: content validation, metadata and GPS removal, WebP resize and thumbnails.
 - Link previews (Open Graph) on the home page, animals, campaigns and organizations.
 - Open data page `/datos` with CSV files of public records, without contact data, under CC BY 4.0.
 - Daily demand counters without personal data; contact buttons go through `/animals/{id}/contactar`.
 - Prometheus metrics on a separate port (`METRICS_PORT`).
-- Registration confirms the contact email before reaching the admin, who verifies or rejects with a reason; the organization is told by email.
-- Organizations edit their description, logo and WhatsApp from the panel; the public profile shows them.
-- Animals expire after 60 days (`ANIMAL_TTL_DAYS`); organizations renew them from the panel or from an emailed link.
-- `python -m app.cli housekeeping` for the private cron: expiry warnings, expired animals, finished campaigns, unanswered reports and purge.
+- `APP_ENV`: production refuses to start without object storage.
 - `RUN_MIGRATIONS` and `RUN_SEED` switch off those start-up steps.
 - `MEDIA_PUBLIC_ORIGIN` for the development proxy CSP `img-src`.
-- Photo pipeline: content validation, metadata and GPS removal, WebP resize and thumbnails.
-- `APP_ENV`: production refuses to start without object storage.
-- Cloudflare Turnstile on public forms.
-- Community votes only flag a report; the organization confirms or rejects it through a single-use link valid for 72 hours.
-- One community vote per network (IPv4 /24, IPv6 /64) and browser, stored as keyed digests.
-- Organizations publish and manage their animals (photos included) and campaigns from the panel; the administrator is told of new campaigns.
-- Organization panel entered through a single-use link sent by email (15 minutes), with a two-hour session, an audit trail and an admin button to send the link.
+
+### Changed
+- The privacy policy describes the data, cookies, processors, international transfer, retention and Ley 1581 rights as the code handles them.
+- Editing a campaign from the panel renews its freshness date.
+
+### Fixed
+- The "not in the past" check for campaign dates uses the Colombian clock (`America/Bogota`); stored values are unchanged.
 
 ### Removed
 - The 4-digit management PIN: database columns (migration), adopt and retire routes, rate limits and emails.
 - The anonymous animal publishing form and `PUBLIC_ANIMAL_FORM`; `/animals/new` redirects to the panel access page.
 - The external placeholder image used when R2 was not configured.
+
+### Security
+- Signing out of the panel revokes the session, so a copied cookie stops working.
+- Public pages show only verified and active organizations, including their animals, campaigns and municipalities.
+- Retired and expired animals no longer appear on any public page.
+- Organization registration requires a valid contact email; removed the placeholder recipient addresses. The admin organization editor also requires one and logs when it changes.
+- Escaped user data in HTML responses and inline handlers; error pages no longer expose exception text.
+- Booking and reference links must be http or https addresses.
+- OpenVEX `not_affected` statement for `CVE-2026-137717` (krb5 KDC, not shipped in the image).
 
 ## [1.3.1] - 2026-12-15
 
