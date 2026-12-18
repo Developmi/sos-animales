@@ -1,6 +1,8 @@
 """B5: photo pipeline. Content is validated, metadata dropped and size bounded."""
 
+import asyncio
 import io
+import threading
 from pathlib import Path
 
 import pytest
@@ -200,3 +202,40 @@ async def test_keyed_transparency_survives_a_color_profile() -> None:
 
     output = Image.open(io.BytesIO(result.full)).convert("RGBA")
     assert output.getchannel("A").getextrema() == (0, 0)
+
+
+async def test_server_faults_are_not_reported_as_a_bad_file(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def exhausted(_: bytes) -> None:
+        raise MemoryError
+
+    monkeypatch.setattr("app.shared.media._process", exhausted)
+
+    with pytest.raises(MemoryError):
+        await process_image(upload(b"irrelevant"))
+
+
+async def test_a_cancelled_request_does_not_free_the_decode_slot(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    release = threading.Event()
+    running: list[int] = []
+    overlap: list[int] = []
+
+    def slow(_: bytes) -> None:
+        running.append(1)
+        overlap.append(len(running))
+        release.wait(2)
+        running.pop()
+
+    monkeypatch.setattr("app.shared.media._process", slow)
+    first = asyncio.create_task(process_image(upload(b"a")))
+    await asyncio.sleep(0.05)
+    first.cancel()
+    second = asyncio.create_task(process_image(upload(b"b")))
+    await asyncio.sleep(0.05)
+    release.set()
+    await asyncio.gather(first, second, return_exceptions=True)
+
+    assert max(overlap) == 1

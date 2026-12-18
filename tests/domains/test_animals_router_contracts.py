@@ -35,10 +35,12 @@ import pytest
 import pytest_asyncio
 from fastapi import BackgroundTasks, HTTPException, UploadFile
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
 from app.database import get_db
+from app.domains.animals.models import AnimalProfile
 from app.domains.animals.router import (
     _render_animal_error_card,
     _render_animal_success_card,
@@ -1308,3 +1310,39 @@ async def test_post_animal_with_empty_photo_part_is_rejected(
         headers={"content-type": "multipart/form-data; boundary=b"},
     )
     assert response.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_post_animal_persists_photo_and_thumbnail_urls_in_order(
+    app_client: AsyncClient,
+    active_source: Source,
+    db_session: AsyncSession,
+) -> None:
+    """The first stored pair is the cover; the rest form the gallery."""
+    fname, content, mime = make_dummy_image()
+    stored = [(f"/media/{n}.webp", f"/media/{n}_thumb.webp") for n in ("a", "b", "c")]
+    with patch("app.domains.animals.router.store_images", return_value=stored):
+        response = await app_client.post(
+            "/animals/",
+            data={
+                "source_id": str(active_source.id),
+                "name": "Orden",
+                "species": "canino",
+                "municipality": "Bogotá",
+                "accept_terms": "true",
+            },
+            files={
+                "foto": (fname, content, mime),
+                "foto_2": (fname, content, mime),
+                "foto_3": (fname, content, mime),
+            },
+        )
+    assert response.status_code in (200, 201)
+    animal = (
+        await db_session.execute(
+            select(AnimalProfile).where(AnimalProfile.name == "Orden")
+        )
+    ).scalar_one()
+    assert animal.foto_url == "/media/a.webp"
+    assert animal.foto_thumb_url == "/media/a_thumb.webp"
+    assert animal.foto_urls == ["/media/b.webp", "/media/c.webp"]

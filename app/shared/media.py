@@ -2,6 +2,7 @@
 
 import asyncio
 import io
+import threading
 import uuid
 import warnings
 from dataclasses import dataclass
@@ -26,7 +27,8 @@ CACHE_CONTROL = "public, max-age=31536000, immutable"
 
 Image.MAX_IMAGE_PIXELS = 40_000_000
 # One decode at a time, so concurrent uploads cannot exhaust the container memory
-_DECODE_SLOT = asyncio.Semaphore(1)
+# It is held by the worker thread, which keeps running if the request is cancelled.
+_DECODE_SLOT = threading.Lock()
 
 
 @dataclass(frozen=True)
@@ -65,6 +67,11 @@ def _encode(image: Image.Image) -> bytes:
     buffer = io.BytesIO()
     image.save(buffer, "WEBP", quality=80)
     return buffer.getvalue()
+
+
+def _process_one_at_a_time(data: bytes) -> ProcessedImage:
+    with _DECODE_SLOT:
+        return _process(data)
 
 
 def _process(data: bytes) -> ProcessedImage:
@@ -106,8 +113,9 @@ async def process_image(upload: UploadFile) -> ProcessedImage:
     if len(data) > MAX_INPUT_BYTES:
         raise ValueError("Cada foto debe pesar 5 MB o menos.")
     try:
-        async with _DECODE_SLOT:
-            return await asyncio.to_thread(_process, data)
+        return await asyncio.to_thread(_process_one_at_a_time, data)
+    except MemoryError:
+        raise  # a server fault, not a bad file
     except Exception as error:
         # Pillow raises many types for hostile files; none is worth showing
         raise ValueError(
