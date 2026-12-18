@@ -9,6 +9,8 @@ from datetime import UTC, datetime
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.shared.web_links import require_web_url
+
 
 class CampaignCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
@@ -23,6 +25,8 @@ class CampaignCreate(BaseModel):
     booking_url: str | None = None
     source_url: str | None = None
     data_origin: str = "source_submitted"
+
+    _web_url = field_validator("booking_url", "source_url")(require_web_url)
 
     @field_validator("starts_at")
     @classmethod

@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Security
+- Booking and reference links must be http or https addresses.
 - Public pages show only verified and active organizations, including their animals, campaigns and municipalities.
 - The anonymous animal publishing form is closed by default (`PUBLIC_ANIMAL_FORM=false`).
 - Escaped user data in HTML responses and inline handlers; error pages no longer expose exception text.
@@ -22,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Cloudflare Turnstile on public forms.
 - Community votes only flag a report; the organization confirms or rejects it through a single-use link valid for 72 hours.
 - One community vote per network (IPv4 /24, IPv6 /64) and browser, stored as keyed digests.
+- Organizations publish and manage their animals (photos included) and campaigns from the panel; the administrator is told of new campaigns.
 - Organization panel entered through a single-use link sent by email (15 minutes), with a two-hour session, an audit trail and an admin button to send the link.
 
 ### Removed

@@ -142,19 +142,45 @@ async def get_campaign_detail(
     return None
 
 
+async def _require_free_title(
+    db: AsyncSession, source_id: int, title: str, campaign_id: int | None = None
+) -> None:
+    existing = await db.execute(
+        select(Campaign.id).where(
+            Campaign.title == title,
+            Campaign.source_id == source_id,
+            Campaign.id != (campaign_id or 0),
+        )
+    )
+    if existing.first():
+        raise ValueError("Ya existe una jornada con ese título para esta fuente")
+
+
+async def update_campaign(
+    db: AsyncSession, campaign: Campaign, data: dict[str, Any], address: str
+) -> None:
+    """Apply the owner's changes, locating the address again if it moved."""
+    await _require_free_title(db, campaign.source_id, data["title"], campaign.id)
+    if (address, data["municipality"]) != (campaign.address, campaign.municipality):
+        campaign.lat, campaign.lng = await geocode_address(
+            address, data["municipality"]
+        )
+    campaign.address = address
+    for field, value in data.items():
+        if field != "data_origin":
+            setattr(campaign, field, value)
+
+
 async def create_new_campaign(
-    db: AsyncSession, source_id: int, data: dict[str, Any], address: str
+    db: AsyncSession,
+    source_id: int,
+    data: dict[str, Any],
+    address: str,
+    commit: bool = True,
 ) -> dict[str, Any]:
     """Create a new campaign calculating geographical coordinates automatically."""
 
-    existing = await db.execute(
-        select(Campaign).where(
-            Campaign.title == data["title"],
-            Campaign.source_id == source_id,
-        )
-    )
-    if existing.scalar_one_or_none():
-        raise ValueError("Ya existe una jornada con ese título para esta fuente")
+    await _require_free_title(db, source_id, data["title"])
 
     # 1. Geocode coordinates from address and municipality
     lat, lng = await geocode_address(address, data["municipality"])
@@ -182,7 +208,8 @@ async def create_new_campaign(
     )
 
     db.add(new_camp)
-    await db.commit()
+    # With commit=False the caller adds to the same transaction and commits
+    await (db.commit() if commit else db.flush())
     await db.refresh(new_camp)
 
     # Fetch organizing source contact email

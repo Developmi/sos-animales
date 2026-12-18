@@ -9,6 +9,8 @@ from datetime import date
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.shared.web_links import require_web_url
+
 VALID_SPECIES = ["canino", "felino"]
 
 
@@ -35,6 +37,8 @@ class AnimalCreate(BaseModel):
     microchip: str | None = Field(None, max_length=50)
     source_url: str | None = None
     data_origin: str = "source_submitted"
+
+    _web_url = field_validator("source_url")(require_web_url)
 
     @field_validator("fecha_nacimiento")
     @classmethod

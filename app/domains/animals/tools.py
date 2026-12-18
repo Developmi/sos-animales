@@ -19,7 +19,11 @@ from app.shared.security import generate_pin, hash_pin, verify_pin
 
 
 async def create_animal_profile(
-    db: AsyncSession, source_id: int, data: dict[str, Any], foto_url: str
+    db: AsyncSession,
+    source_id: int,
+    data: dict[str, Any],
+    foto_url: str,
+    commit: bool = True,
 ) -> dict[str, Any]:
     """Create animal profile entity and return it TOGETHER with the plaintext PIN."""
 
@@ -63,7 +67,8 @@ async def create_animal_profile(
     )
 
     db.add(new_animal)
-    await db.commit()
+    # With commit=False the caller adds to the same transaction and commits
+    await (db.commit() if commit else db.flush())
     await db.refresh(new_animal)
 
     return {"animal": new_animal, "raw_pin": raw_pin}

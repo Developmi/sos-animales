@@ -10,18 +10,43 @@
   </form>
 
   <h2 style="font-size: 18px;">Animales</h2>
+  <p><a href="/panel/animales/nuevo" class="btn-primary">Publicar animal</a></p>
+  {% set animal_status = {"available": "disponible", "adopted": "adoptado", "inactive": "retirado", "in_treatment": "en tratamiento"} %}
   <ul>
     {% for animal in animals %}
-      <li>{{ animal.name }} ({{ animal.status }})</li>
+      <li>
+        {{ animal.name }} ({{ animal_status.get(animal.status, animal.status) }})
+        <a href="/panel/animales/{{ animal.id }}">Editar</a>
+        {% if animal.status != 'adopted' %}
+          <form method="post" action="/panel/animales/{{ animal.id }}/adoptado" style="display: inline;">
+            <button type="submit" class="btn-secondary">Marcar adoptado</button>
+          </form>
+        {% endif %}
+        {% if animal.status != 'inactive' %}
+          <form method="post" action="/panel/animales/{{ animal.id }}/retirar" style="display: inline;">
+            <button type="submit" class="btn-secondary">Retirar</button>
+          </form>
+        {% endif %}
+      </li>
     {% else %}
       <li>No hay animales registrados.</li>
     {% endfor %}
   </ul>
 
   <h2 style="font-size: 18px;">Jornadas</h2>
+  <p><a href="/panel/jornadas/nueva" class="btn-primary">Publicar jornada</a></p>
+  {% set campaign_status = {"scheduled": "programada", "cancelled": "cancelada", "full": "sin cupos", "completed": "realizada"} %}
   <ul>
     {% for campaign in campaigns %}
-      <li>{{ campaign.title }} ({{ campaign.status }})</li>
+      <li>
+        {{ campaign.title }} ({{ campaign_status.get(campaign.status, campaign.status) }})
+        <a href="/panel/jornadas/{{ campaign.id }}">Editar</a>
+        {% if campaign.status != 'cancelled' %}
+          <form method="post" action="/panel/jornadas/{{ campaign.id }}/cancelar" style="display: inline;">
+            <button type="submit" class="btn-secondary">Cancelar jornada</button>
+          </form>
+        {% endif %}
+      </li>
     {% else %}
       <li>No hay jornadas registradas.</li>
     {% endfor %}

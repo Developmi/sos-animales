@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "_fields.html" as f %}
+
+{% block title %}{% if campaign %}Editar jornada{% else %}Publicar jornada{% endif %} | SOS Animales Colombia{% endblock %}
+
+{% block content %}
+{% set c = campaign %}
+<section style="max-width: 640px; margin: 32px auto;">
+  <p><a href="/panel">Volver al panel</a></p>
+  <h1 style="font-size: 22px;">{% if c %}Editar jornada{% else %}Publicar jornada{% endif %}</h1>
+  <form method="post" action="{% if c %}/panel/jornadas/{{ c.id }}{% else %}/panel/jornadas{% endif %}">
+    {{ f.text("title", "Título *", c.title if c else "", required=true) }}
+    {{ f.municipality(grouped_municipalities, c.municipality if c else "") }}
+    {{ f.text("address", "Dirección *", (c.address if c else "") or "", required=true) }}
+    {{ f.text("starts_at", "Fecha y hora *", starts_at, type="datetime-local", required=true) }}
+    <fieldset>
+      <legend class="form-label">Especies *</legend>
+      {% for value, title in [("canino", "Caninos"), ("felino", "Felinos")] %}
+        <label><input type="checkbox" name="species" value="{{ value }}" {% if not c or value in c.species %}checked{% endif %}> {{ title }}</label>
+      {% endfor %}
+    </fieldset>
+    {{ f.text("capacity", "Cupos", c.capacity if c else "", type="number") }}
+    <label class="form-label"><input type="checkbox" name="is_free" value="true" {% if not c or c.is_free %}checked{% endif %}> Es gratuita</label>
+    <label class="form-label" for="requirements">Requisitos</label>
+    <textarea id="requirements" name="requirements" rows="4" class="form-control">{{ (c.requirements if c else "") or "" }}</textarea>
+    {{ f.text("booking_url", "Enlace de inscripción", (c.booking_url if c else "") or "", type="url") }}
+    {{ f.text("source_url", "Enlace de referencia", (c.source_url if c else "") or "", type="url") }}
+    <button type="submit" class="btn-primary" style="margin-top: 12px;">{% if c %}Guardar{% else %}Publicar{% endif %}</button>
+  </form>
+</section>
+{% endblock %}

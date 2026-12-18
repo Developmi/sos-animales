@@ -1,0 +1,27 @@
+{% macro municipality(grouped, current) %}
+<label class="form-label" for="municipality">Municipio *</label>
+<select id="municipality" name="municipality" class="form-control" required>
+  <option value="">Selecciona el municipio</option>
+  {% if current %}<option value="{{ current }}" selected>{{ current }}</option>{% endif %}
+  {% for department, municipalities in grouped.items() %}
+    <optgroup label="{{ department }}">
+      {% for m in municipalities if m != current %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+    </optgroup>
+  {% endfor %}
+</select>
+{% endmacro %}
+
+{% macro text(name, label, value, type="text", required=false) %}
+<label class="form-label" for="{{ name }}">{{ label }}</label>
+<input id="{{ name }}" name="{{ name }}" type="{{ type }}" class="form-control"
+       value="{{ value if value is not none else '' }}" {% if required %}required{% endif %}>
+{% endmacro %}
+
+{% macro select(name, label, options, current) %}
+<label class="form-label" for="{{ name }}">{{ label }}</label>
+<select id="{{ name }}" name="{{ name }}" class="form-control">
+  {% for value, title in options %}
+    <option value="{{ value }}" {% if value == current %}selected{% endif %}>{{ title }}</option>
+  {% endfor %}
+</select>
+{% endmacro %}
