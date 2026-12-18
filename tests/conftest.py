@@ -31,14 +31,6 @@ def reset_security_rate_limits() -> None:
     """Ensure in-memory rate-limit fallbacks are clean for every test."""
     security._action_fallback.clear()
     security._create_update_fallback.clear()
-    security._pin_attempts.clear()
-    security._pin_global_attempts.clear()
-
-
-@pytest.fixture
-def public_animal_form(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Open the public animal form, which is closed by default."""
-    monkeypatch.setattr(settings, "PUBLIC_ANIMAL_FORM", True, raising=False)
 
 
 @pytest_asyncio.fixture

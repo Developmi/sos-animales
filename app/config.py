@@ -6,7 +6,7 @@ Exposed settings:
 - PLAUSIBLE_DOMAIN / PLAUSIBLE_URL (str | None): privacy-friendly analytics opt-in
 - COMMUNITY_VOTE_THRESHOLD (int): minimum consensus votes for community state overrides
 - VALKEY_URL (str): connection URL for Valkey (Redis-compatible) cache
-- SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASSWORD / FROM_EMAIL: transactional email dispatch for PINs
+- SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASSWORD / FROM_EMAIL: transactional email dispatch
 - APP_ENV / MEDIA_LOCAL_DIR / MEDIA_PUBLIC_ORIGIN / R2_*: photo storage
 """
 
@@ -60,9 +60,6 @@ class Settings(BaseSettings):
     R2_SECRET_ACCESS_KEY: str | None = None
     R2_BUCKET_NAME: str | None = None
     R2_PUBLIC_URL: str | None = None
-
-    # Public (anonymous) animal publishing form; closed to prevent impersonation
-    PUBLIC_ANIMAL_FORM: bool = False
 
     # Admin authentication
     ADMIN_PASSWORD_HASH: str

@@ -1,5 +1,5 @@
 """TDD Contract Tests for Trusted Proxy CIDR Validation, IP Anonymization (Ley 1581 / GDPR Recital 49),
-IPv6 /64 Subnet Normalization, Signed Voter Cookie, and Global Per-Entity PIN Circuit Breaker.
+IPv6 /64 Subnet Normalization, and Signed Voter Cookie.
 """
 
 from types import SimpleNamespace
@@ -8,7 +8,7 @@ import pytest
 from pydantic import ValidationError
 
 from app.config import Settings
-from app.shared import cache, security
+from app.shared import security
 
 
 def test_settings_trusted_proxy_ips_cidr_validation() -> None:
@@ -92,27 +92,6 @@ def test_ipv6_64_subnet_normalization_and_hmac_anonymization() -> None:
     token_v4 = anonymize_ip(raw_ipv4)
     assert raw_ipv4 not in token_v4
     assert len(token_v4) == 32
-
-
-@pytest.mark.asyncio
-async def test_global_per_entity_pin_circuit_breaker(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """15 failed PIN attempts across 15 distinct IPs must trigger the global circuit breaker for that animal."""
-    monkeypatch.setattr(cache, "valkey_client", None)
-    monkeypatch.setattr(security, "geo", SimpleNamespace(valkey_client=None))
-    security._pin_attempts.clear()
-    if hasattr(security, "_pin_global_attempts"):
-        security._pin_global_attempts.clear()
-
-    animal_id = 777
-    for i in range(1, 16):
-        distinct_ip = f"198.51.100.{i}"
-        assert await security.check_pin_rate_limit(distinct_ip, animal_id) is True
-        await security.record_failed_pin_attempt(distinct_ip, animal_id)
-
-    # 16th attempt from a brand-new 16th IP must be blocked by the global per-animal circuit breaker
-    assert await security.check_pin_rate_limit("203.0.113.250", animal_id) is False
 
 
 def test_voter_cookie_hmac_signing_and_tamper_resistance() -> None:

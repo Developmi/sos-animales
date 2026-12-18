@@ -1,8 +1,8 @@
 """Tests for email dispatching with SMTP mocking.
 
 Covers:
-- send_pin_email_sync: verifies smtplib.SMTP is called with configured parameters.
-- send_pin_email_sync without SMTP configured: logs PIN locally without attempting to send.
+- send_email: verifies smtplib.SMTP is called with configured parameters.
+- send_email without SMTP configured: does not attempt to send.
 """
 
 from unittest.mock import MagicMock, patch
@@ -14,24 +14,29 @@ from app.shared.email import (
     ResendEmailProvider,
     SmtpEmailProvider,
     get_email_provider,
-    send_pin_email_sync,
+    send_email,
 )
 from app.shared.email import (
     test_smtp_connection as run_smtp_diagnostic,
 )
 
+CONTEXT: dict[str, object] = {
+    "name": "Refugio Test",
+    "link": "http://localhost:8000/panel/entrar/token-4321",
+}
+
 # ── TC-01: Email dispatch with mocked SMTP ───────────────────────────────────
 
 
 @patch("app.shared.email.smtplib.SMTP")
-def test_send_pin_email_sync_calls_smtp(mock_smtp: MagicMock) -> None:
-    """send_pin_email_sync must invoke smtplib.SMTP with configured credentials and timeout."""
+def test_send_email_calls_smtp(mock_smtp: MagicMock) -> None:
+    """send_email must invoke smtplib.SMTP with configured credentials and timeout."""
     # Force SMTP credentials so the function executes completely
     with (
         patch.object(settings, "SMTP_USER", "test@ejemplo.com"),
         patch.object(settings, "SMTP_PASSWORD", "secret"),
     ):
-        send_pin_email_sync("test@ejemplo.com", "Refugio Test", "1234")
+        send_email("test@ejemplo.com", "Asunto de prueba", "panel_login", CONTEXT)
 
     # Verify SMTP client creation with host, port, and security timeout
     mock_smtp.assert_called_once_with(
@@ -51,50 +56,30 @@ def test_send_pin_email_sync_calls_smtp(mock_smtp: MagicMock) -> None:
     # Verify message payload
     msg = server.send_message.call_args[0][0]
     assert msg["To"] == "test@ejemplo.com"
-    assert msg["Subject"] == "Tu PIN de administración para: Refugio Test"
-    assert "1234" in msg.get_content()
+    assert msg["Subject"] == "Asunto de prueba"
+    assert "token-4321" in msg.get_body(("plain",)).get_content()
 
 
 # ── TC-02: Unconfigured SMTP ────────────────────────────────────────────────
 
 
 @patch("app.shared.email.smtplib.SMTP")
-def test_send_pin_email_sync_smtp_not_configured(mock_smtp: MagicMock) -> None:
+def test_send_email_smtp_not_configured(mock_smtp: MagicMock) -> None:
     """When SMTP credentials are missing, it must not attempt to connect or send."""
     with (
         patch.object(settings, "SMTP_USER", None),
         patch.object(settings, "SMTP_PASSWORD", None),
     ):
-        send_pin_email_sync("test@ejemplo.com", "Test", "5678")
+        send_email("test@ejemplo.com", "Asunto de prueba", "panel_login", CONTEXT)
 
     mock_smtp.assert_not_called()
-
-
-# ── TC-03: PIN inclusion in email body ──────────────────────────────────────
-
-
-@patch("app.shared.email.smtplib.SMTP")
-def test_send_pin_email_sync_contains_pin_in_body(mock_smtp: MagicMock) -> None:
-    """Email body must contain the plaintext PIN code."""
-    with (
-        patch.object(settings, "SMTP_USER", "user@test.com"),
-        patch.object(settings, "SMTP_PASSWORD", "pass"),
-    ):
-        send_pin_email_sync("alguien@ejemplo.com", "Mi Entidad", "4821")
-
-    server = mock_smtp.return_value.__enter__.return_value
-    msg = server.send_message.call_args[0][0]
-    body = msg.get_content()
-
-    assert "4821" in body
-    assert "Mi Entidad" in body
 
 
 # ── TC-04: Port 465 SSL Support ─────────────────────────────────────────────
 
 
 @patch("app.shared.email.smtplib.SMTP_SSL")
-def test_send_pin_email_sync_port_465_uses_smtp_ssl(
+def test_send_email_port_465_uses_smtp_ssl(
     mock_smtp_ssl: MagicMock,
 ) -> None:
     """Port 465 must use smtplib.SMTP_SSL with timeout."""
@@ -103,7 +88,7 @@ def test_send_pin_email_sync_port_465_uses_smtp_ssl(
         patch.object(settings, "SMTP_PASSWORD", "pass"),
         patch.object(settings, "SMTP_PORT", 465),
     ):
-        send_pin_email_sync("alguien@ejemplo.com", "SSL Test", "9999")
+        send_email("alguien@ejemplo.com", "Asunto de prueba", "panel_login", CONTEXT)
 
     mock_smtp_ssl.assert_called_once_with(settings.SMTP_HOST, 465, timeout=10)
     server = mock_smtp_ssl.return_value.__enter__.return_value
@@ -153,7 +138,7 @@ def test_test_smtp_connection_failure_handles_gracefully(
 
 
 @patch("app.shared.email.httpx.Client")
-def test_resend_send_pin_email_success(mock_client_cls: MagicMock) -> None:
+def test_resend_send_email_success(mock_client_cls: MagicMock) -> None:
     """ResendEmailProvider dispatches JSON payload over HTTPS with Bearer token."""
     mock_client = mock_client_cls.return_value.__enter__.return_value
     mock_response = MagicMock()
@@ -165,7 +150,9 @@ def test_resend_send_pin_email_success(mock_client_cls: MagicMock) -> None:
         patch.object(settings, "RESEND_API_KEY", "re_test_123456789"),
         patch.object(settings, "FROM_EMAIL", "onboarding@resend.dev"),
     ):
-        result = send_pin_email_sync("user@example.com", "Mascota Perdida", "4321")
+        result = send_email(
+            "user@example.com", "Asunto de prueba", "panel_login", CONTEXT
+        )
 
     assert result is True
     mock_client.post.assert_called_once()
@@ -177,20 +164,22 @@ def test_resend_send_pin_email_success(mock_client_cls: MagicMock) -> None:
     assert "4321" in kwargs["json"]["text"]
 
 
-def test_resend_send_pin_email_unconfigured() -> None:
+def test_resend_send_email_unconfigured() -> None:
     """ResendEmailProvider simulates delivery and returns False when API key is missing."""
     with (
         patch.object(settings, "EMAIL_PROVIDER", "resend"),
         patch.object(settings, "RESEND_API_KEY", None),
         patch.object(settings, "SMTP_PASSWORD", ""),
     ):
-        result = send_pin_email_sync("user@example.com", "Mascota", "1111")
+        result = send_email(
+            "user@example.com", "Asunto de prueba", "panel_login", CONTEXT
+        )
 
     assert result is False
 
 
 @patch("app.shared.email.httpx.Client")
-def test_resend_send_pin_email_api_error(mock_client_cls: MagicMock) -> None:
+def test_resend_send_email_api_error(mock_client_cls: MagicMock) -> None:
     """ResendEmailProvider returns False when API returns HTTP 422 or 401."""
     mock_client = mock_client_cls.return_value.__enter__.return_value
     mock_response = MagicMock()
@@ -202,13 +191,15 @@ def test_resend_send_pin_email_api_error(mock_client_cls: MagicMock) -> None:
         patch.object(settings, "EMAIL_PROVIDER", "resend"),
         patch.object(settings, "RESEND_API_KEY", "re_test_key"),
     ):
-        result = send_pin_email_sync("user@example.com", "Mascota", "1111")
+        result = send_email(
+            "user@example.com", "Asunto de prueba", "panel_login", CONTEXT
+        )
 
     assert result is False
 
 
 @patch("app.shared.email.httpx.Client")
-def test_resend_send_pin_email_network_exception(mock_client_cls: MagicMock) -> None:
+def test_resend_send_email_network_exception(mock_client_cls: MagicMock) -> None:
     """ResendEmailProvider returns False when connection raises an exception."""
     mock_client = mock_client_cls.return_value.__enter__.return_value
     mock_client.post.side_effect = httpx.ConnectTimeout("Connection timed out")
@@ -217,7 +208,9 @@ def test_resend_send_pin_email_network_exception(mock_client_cls: MagicMock) -> 
         patch.object(settings, "EMAIL_PROVIDER", "resend"),
         patch.object(settings, "RESEND_API_KEY", "re_test_key"),
     ):
-        result = send_pin_email_sync("user@example.com", "Mascota", "1111")
+        result = send_email(
+            "user@example.com", "Asunto de prueba", "panel_login", CONTEXT
+        )
 
     assert result is False
 

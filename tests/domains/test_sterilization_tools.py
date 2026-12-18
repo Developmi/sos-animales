@@ -1,7 +1,7 @@
 """Tests for sterilization domain tools and campaigns logic.
 
 Covers:
-- create_new_campaign: campaign creation with geocoding + PIN.
+- create_new_campaign: campaign creation with geocoding.
 - create_new_fixed_point: creation of fixed veterinary point.
 - find_nearby_campaigns: searches by municipality and species.
 - get_campaign_detail: detail retrieval with source entity.
@@ -44,11 +44,11 @@ async def sample_source(db_session: AsyncSession) -> Source:
 
 
 @pytest.mark.asyncio
-async def test_create_new_campaign_returns_campaign_and_pin(
+async def test_create_new_campaign_returns_the_campaign(
     db_session: AsyncSession,
     sample_source: Source,
 ) -> None:
-    """create_new_campaign must return campaign entity, raw_pin, and contact_email."""
+    """create_new_campaign must return the campaign entity."""
     data = {
         "title": "Jornada Test Centro",
         "municipality": "Medellín",
@@ -61,14 +61,8 @@ async def test_create_new_campaign_returns_campaign_and_pin(
         db_session, sample_source.id, data, "Calle 10 # 20-30"
     )
 
-    assert "campaign" in result
-    assert "raw_pin" in result
-    assert "contact_email" in result
-    assert result["campaign"].title == "Jornada Test Centro"
-    assert result["campaign"].status == "scheduled"
-    assert len(result["raw_pin"]) == 4
-    assert result["raw_pin"].isdigit()
-    assert result["contact_email"] == "test@refugio.com"
+    assert result.title == "Jornada Test Centro"
+    assert result.status == "scheduled"
 
 
 # ── TC-02: Create campaign with all optional fields ──────────────────────────
@@ -94,7 +88,7 @@ async def test_create_new_campaign_with_optional_fields(
     result = await create_new_campaign(
         db_session, sample_source.id, data, "Cra 7 # 50-60"
     )
-    camp = result["campaign"]
+    camp = result
 
     assert camp.booking_url == "https://forms.gle/test"
     assert not camp.is_free
@@ -243,7 +237,7 @@ async def test_get_campaign_detail_returns_campaign_and_source(
     result = await create_new_campaign(
         db_session, sample_source.id, data, "Av 5 # 10-20"
     )
-    camp_id = result["campaign"].id
+    camp_id = result.id
 
     detail = await get_campaign_detail(db_session, camp_id)
     assert detail is not None

@@ -38,11 +38,9 @@
           <span class="btn-short-text">Publicar</span>
         </button>
         <div id="publish-menu" class="header-dropdown-menu" style="display: none; position: absolute; right: 0; top: calc(100% + 8px); background: #ffffff; border-radius: 12px; box-shadow: var(--shadow-modal); min-width: 270px; z-index: 1200; border: 1px solid var(--color-border); padding: 8px 0;">
-          {% if settings.PUBLIC_ANIMAL_FORM %}
-          <a href="/animals/new" style="display: flex; align-items: center; gap: 10px; padding: 10px 16px; color: var(--color-text-main); font-weight: 600; text-decoration: none; font-size: 0.95rem;">
+          <a href="/panel/acceso" style="display: flex; align-items: center; gap: 10px; padding: 10px 16px; color: var(--color-text-main); font-weight: 600; text-decoration: none; font-size: 0.95rem;">
             {{ icons.dog("", 18) }} Publicar Animal en Adopción
           </a>
-          {% endif %}
           <a href="/sterilization/new" style="display: flex; align-items: center; gap: 10px; padding: 10px 16px; color: var(--color-text-main); font-weight: 600; text-decoration: none; font-size: 0.95rem;">
             {{ icons.syringe("", 18) }} Publicar Jornada de Esterilización
           </a>

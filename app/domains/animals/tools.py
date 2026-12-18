@@ -3,10 +3,8 @@
 - create_animal_profile: creates an animal profile linked to a shelter/rescuer source.
 - list_animals_by_filters: search by municipality, species, and adoption status.
 - get_animal_detail: full profile details joined with responsible source organization.
-- mark_as_adopted: updates status to adopted upon valid PIN verification.
 """
 
-from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import select
@@ -15,7 +13,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.domains.animals.models import AnimalProfile
 from app.domains.sources.models import Source
 from app.domains.sources.tools import is_public_source
-from app.shared.security import generate_pin, hash_pin, verify_pin
 
 
 async def create_animal_profile(
@@ -24,8 +21,8 @@ async def create_animal_profile(
     data: dict[str, Any],
     foto_url: str,
     commit: bool = True,
-) -> dict[str, Any]:
-    """Create animal profile entity and return it TOGETHER with the plaintext PIN."""
+) -> AnimalProfile:
+    """Create an animal profile."""
 
     existing = await db.execute(
         select(AnimalProfile).where(
@@ -35,9 +32,6 @@ async def create_animal_profile(
     )
     if existing.scalar_one_or_none():
         raise ValueError("Ya existe un animal con ese nombre para esta fuente")
-
-    raw_pin = generate_pin()
-    hashed_pin = hash_pin(raw_pin)
 
     new_animal = AnimalProfile(
         source_id=source_id,
@@ -54,7 +48,6 @@ async def create_animal_profile(
         description=data.get("description"),
         municipality=data["municipality"],
         status="available",
-        pin_hash=hashed_pin,
         sexo=data.get("sexo"),
         fecha_nacimiento=data.get("fecha_nacimiento"),
         etapa_madurez=data.get("etapa_madurez"),
@@ -71,44 +64,7 @@ async def create_animal_profile(
     await (db.commit() if commit else db.flush())
     await db.refresh(new_animal)
 
-    return {"animal": new_animal, "raw_pin": raw_pin}
-
-
-async def mark_as_adopted(db: AsyncSession, animal_id: int, pin: str) -> bool:
-    """Verify PIN and update animal status to 'adopted'."""
-    result = await db.execute(
-        select(AnimalProfile).where(AnimalProfile.id == animal_id)
-    )
-    animal = result.scalar_one_or_none()
-
-    if not animal or not animal.pin_hash:
-        return False
-
-    if verify_pin(pin, animal.pin_hash):
-        animal.status = "adopted"
-        animal.adopted_at = datetime.now(UTC)
-        await db.commit()
-        return True
-
-    return False
-
-
-async def deactivate_animal_profile(db: AsyncSession, animal_id: int, pin: str) -> bool:
-    """Verify PIN and update animal status to 'inactive'."""
-    result = await db.execute(
-        select(AnimalProfile).where(AnimalProfile.id == animal_id)
-    )
-    animal = result.scalar_one_or_none()
-
-    if not animal or not animal.pin_hash:
-        return False
-
-    if verify_pin(pin, animal.pin_hash):
-        animal.status = "inactive"
-        await db.commit()
-        return True
-
-    return False
+    return new_animal
 
 
 async def list_animals_by_filters(

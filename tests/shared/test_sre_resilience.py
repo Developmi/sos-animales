@@ -2,10 +2,9 @@
 
 Covers:
 1. Valkey mid-request connection failure tolerance and seamless memory fallback.
-2. Adoption PIN rate-limiting resilience during Valkey socket timeouts.
-3. R2 storage fail-fast behavior: prevents silently masking production storage failures as placeholders.
-4. PostgreSQL statement_timeout enforcement to protect connection pools from hung queries.
-5. Readiness endpoint (/health/ready) degraded status reporting without service interruption.
+2. R2 storage fail-fast behavior: prevents silently masking production storage failures as placeholders.
+3. PostgreSQL statement_timeout enforcement to protect connection pools from hung queries.
+4. Readiness endpoint (/health/ready) degraded status reporting without service interruption.
 """
 
 import asyncio
@@ -21,11 +20,6 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 from app.database import get_db
 from app.main import app
 from app.shared.media import ProcessedImage, store_images
-from app.shared.security import (
-    _pin_attempts,
-    check_pin_rate_limit,
-    record_failed_pin_attempt,
-)
 
 
 @pytest_asyncio.fixture
@@ -40,31 +34,6 @@ async def app_client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, No
     ) as ac:
         yield ac
     app.dependency_overrides.clear()
-
-
-@pytest.mark.asyncio
-async def test_valkey_mid_request_outage_fallback_in_pin_rate_limit() -> None:
-    """If Valkey raises TimeoutError, PIN rate-limiting must operate using in-memory state."""
-    mock_valkey = MagicMock()
-    mock_valkey.get.side_effect = TimeoutError("Valkey socket timeout")
-    mock_valkey.pipeline.side_effect = TimeoutError("Valkey socket timeout")
-
-    test_ip = "192.168.1.105"
-    test_animal_id = 7777
-    _pin_attempts.pop((test_ip, test_animal_id), None)
-
-    with patch("app.shared.cache.valkey_client", mock_valkey):
-        # Record 5 failed attempts
-        for _ in range(5):
-            await record_failed_pin_attempt(
-                test_ip, test_animal_id, window_seconds=3600
-            )
-
-        # Verify that 6th attempt is blocked by the fallback
-        can_attempt = await check_pin_rate_limit(
-            test_ip, test_animal_id, max_attempts=5, window_seconds=3600
-        )
-        assert can_attempt is False
 
 
 @pytest.mark.asyncio

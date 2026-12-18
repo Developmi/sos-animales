@@ -2,7 +2,6 @@
 
 - AnimalCreate: validation of animal creation form.
 - AnimalFilter: catalog search filter query parameters.
-- AdoptAction: PIN validation payload to mark animal as adopted.
 """
 
 from datetime import date
@@ -62,9 +61,3 @@ class AnimalFilter(BaseModel):
 
     municipality: str | None = None
     species: str | None = Field(None, pattern=r"^(canino|felino)?$")
-
-
-class AdoptAction(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True)
-
-    pin: str = Field(..., min_length=4, max_length=4, pattern=r"^\d{4}$")

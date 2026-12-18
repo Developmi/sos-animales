@@ -2,19 +2,15 @@
 Dual-Key Anti-Rotation Voting (`sos_voter_token`), and Rate Limiting on All Public POST Endpoints.
 """
 
-import io
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from fastapi import UploadFile
 
-from app.domains.animals import router as animals_router
 from app.domains.community import router as community_router
 from app.domains.sources import router as sources_router
 from app.domains.sterilization import router as sterilization_router
 from app.shared import cache, security
-from tests.conftest import jpeg_bytes
 
 
 def _make_req(
@@ -92,32 +88,6 @@ async def test_sources_register_enforces_rate_limit(
         db=db,
     )
     assert blocked_resp.status_code == 429
-
-
-@pytest.mark.asyncio
-async def test_animals_new_requires_accept_terms_and_rate_limits(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """POST /animals/new must require accept_terms=True (HTTP 400) and enforce rate limit (HTTP 429)."""
-    monkeypatch.setattr(cache, "valkey_client", None)
-    security._action_fallback.clear()
-    db = AsyncMock()
-
-    dummy_file = UploadFile(filename="dog.jpg", file=io.BytesIO(jpeg_bytes()))
-
-    # 1. Reject when accept_terms=False
-    resp_no_terms = await animals_router.post_new_animal(
-        request=_make_req("203.0.113.20"),
-        source_id=1,
-        name="Firulais",
-        species="canino",
-        municipality="bogota",
-        foto=dummy_file,
-        accept_terms=False,
-        db=db,
-    )
-    assert resp_no_terms.status_code == 400
-    assert "Ley 1581" in bytes(resp_no_terms.body).decode("utf-8")
 
 
 @pytest.mark.asyncio

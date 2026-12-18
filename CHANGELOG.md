@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Organization panel entered through a single-use link sent by email (15 minutes), with a two-hour session, an audit trail and an admin button to send the link.
 
 ### Removed
+- The 4-digit management PIN: database columns (migration), adopt and retire routes, rate limits and emails.
+- The anonymous animal publishing form and `PUBLIC_ANIMAL_FORM`; `/animals/new` redirects to the panel access page.
 - The external placeholder image used when R2 was not configured.
 
 ## [1.3.1] - 2026-12-15

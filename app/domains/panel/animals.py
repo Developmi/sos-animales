@@ -167,10 +167,10 @@ async def create_animal(
     stored = await store_images(images)
     data["foto_thumb_url"] = stored[0][1]
     data["foto_urls"] = [url for url, _ in stored[1:]] or None
-    created = await create_animal_profile(
+    animal = await create_animal_profile(
         db, source.id, data, stored[0][0], commit=False
     )
-    audit.record(db, source.id, "animal_created", "animal", created["animal"].id)
+    audit.record(db, source.id, "animal_created", "animal", animal.id)
     await db.commit()
     return _done()
 

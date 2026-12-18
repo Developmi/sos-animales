@@ -75,7 +75,7 @@ async def test_post_community_update_success_xor_animal(
         {"name": "Simba", "species": "felino", "municipality": "Bogotá"},
         "https://ejemplo.com/simba.jpg",
     )
-    animal = created["animal"]
+    animal = created
 
     form_data = {
         "update_type": "in_treatment",
@@ -113,7 +113,7 @@ async def test_post_community_update_success_xor_campaign(
         },
         address="Calle 65 Sur # 80-20",
     )
-    camp = camp_result["campaign"]
+    camp = camp_result
 
     form_data = {
         "update_type": "full",
@@ -181,7 +181,7 @@ async def test_vote_for_update_rate_limiting_blocks_second_vote(
         {"name": "Nala", "species": "felino", "municipality": "Bogotá"},
         "https://ejemplo.com/nala.jpg",
     )
-    animal = created["animal"]
+    animal = created
 
     update = await register_update(
         db_session,
@@ -232,7 +232,7 @@ async def test_confirmed_vote_at_threshold_updates_campaign_freshness(
         },
         address="Avenida 1 de Mayo # 68-10",
     )
-    camp = camp_result["campaign"]
+    camp = camp_result
     assert camp.last_confirmed_at is None
 
     # Register community confirmation update

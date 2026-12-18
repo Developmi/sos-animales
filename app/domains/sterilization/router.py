@@ -11,7 +11,6 @@ from datetime import datetime
 
 from fastapi import (
     APIRouter,
-    BackgroundTasks,
     Depends,
     Form,
     HTTPException,
@@ -37,7 +36,6 @@ from app.domains.sterilization.tools import (
     get_campaign_detail,
     get_freshness_status,
 )
-from app.shared.email import send_pin_email_sync
 from app.shared.errors import public_message
 from app.shared.geo import get_active_municipalities, get_grouped_municipalities
 from app.shared.models.location import Department, Municipality
@@ -84,7 +82,6 @@ async def new_campaign_form(
 @router.post("/new", response_class=HTMLResponse)
 async def post_new_campaign(
     request: Request,
-    background_tasks: BackgroundTasks,
     _: None = Depends(require_auth),
     source_id: int = Form(...),
     title: str = Form(...),
@@ -114,7 +111,7 @@ async def post_new_campaign(
             source_url=source_url,
         )
         await _require_public_source(db, source_id)
-        result = await create_new_campaign(
+        camp = await create_new_campaign(
             db, source_id, campaign_data.model_dump(), address
         )
     except Exception as e:
@@ -124,24 +121,6 @@ async def post_new_campaign(
                 "<article><header>Error de Validación</header><p>{}</p></article>"
             ).format(public_message(e, "Revisa los datos de la jornada.")),
             status_code=400,
-        )
-
-    camp = result["campaign"]
-    pin = result["raw_pin"]
-    contact_email = result["contact_email"]
-
-    if contact_email:
-        background_tasks.add_task(send_pin_email_sync, contact_email, camp.title, pin)
-        pin_notice = Markup(
-            "✅ <strong>Te enviamos el PIN de administración al correo:</strong> <mark>{email}</mark><br>"
-            "<small>Revisa tu bandeja de entrada o spam. Lo necesitarás si debes cancelar o modificar la jornada.</small>"
-        ).format(email=contact_email)
-    else:
-        logger.warning(
-            "No contact email for source %s; campaign PIN was not sent", source_id
-        )
-        pin_notice = Markup(
-            "⚠️ La organización no tiene correo registrado; no se envió el PIN."
         )
 
     msg_mapa = (
@@ -154,8 +133,8 @@ async def post_new_campaign(
     return HTMLResponse(
         content=Markup(
             "<article><header style='background-color: var(--pico-primary-background); color: white;'>¡Jornada Publicada!</header>"
-            "La jornada <strong>{title}</strong> está en línea.<br>{msg_mapa}<br><br>{pin_notice}</article>"
-        ).format(title=camp.title, msg_mapa=msg_mapa, pin_notice=pin_notice)
+            "La jornada <strong>{title}</strong> está en línea.<br>{msg_mapa}</article>"
+        ).format(title=camp.title, msg_mapa=msg_mapa)
     )
 
 

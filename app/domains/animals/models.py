@@ -51,10 +51,6 @@ class AnimalProfile(Base):  # type: ignore[misc]
     # Additional photos (up to 4). foto_url remains primary photo.
     foto_urls: Mapped[list[str] | None] = mapped_column(ARRAY(String), nullable=True)
 
-    pin_hash: Mapped[str | None] = mapped_column(
-        String(255), nullable=True
-    )  # bcrypt hash of 4-digit management PIN
-
     status: Mapped[str] = mapped_column(
         String(20), default="available", index=True
     )  # available, adopted, in_treatment

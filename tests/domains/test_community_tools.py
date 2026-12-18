@@ -530,7 +530,7 @@ async def test_create_animal_profile_passes_all_fields(
     result = await create_animal_profile(
         db_session, sample_source.id, data, "https://example.com/photo.jpg"
     )
-    animal = result["animal"]
+    animal = result
 
     assert animal.sexo == "hembra"
     assert animal.compatible_ninos is True

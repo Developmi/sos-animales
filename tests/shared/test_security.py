@@ -4,25 +4,8 @@ from collections.abc import AsyncGenerator
 import pytest
 import pytest_asyncio
 
-from app.shared.security import generate_pin, hash_pin, verify_pin
-
 # ponytail: unique prefix per test run avoids stale Valkey key collisions
 _UNIQUE = str(int(time.time() * 1000))[-6:]
-
-
-def test_generate_pin() -> None:
-    pin = generate_pin()
-    assert len(pin) == 4
-    assert pin.isdigit()
-
-
-def test_hash_and_verify_pin() -> None:
-    pin = "1234"
-    hashed = hash_pin(pin)
-
-    assert hashed != pin
-    assert verify_pin(pin, hashed) is True
-    assert verify_pin("9999", hashed) is False
 
 
 # --- Valkey lifecycle fixture for rate limiting tests ---

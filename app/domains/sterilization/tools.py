@@ -3,7 +3,7 @@
 - find_nearby_campaigns: search campaigns by municipality, species, and status.
 - get_campaign_detail: full campaign detail joined with responsible source.
 - create_new_fixed_point: register fixed sterilization clinic/location.
-- create_new_campaign: register new campaign event with geocoding and management PIN.
+- create_new_campaign: register new campaign event with geocoding.
 - confirm_entity_freshness: update freshness timestamp.
 """
 
@@ -18,7 +18,6 @@ from app.domains.sources.models import Source
 from app.domains.sources.tools import is_public_source
 from app.domains.sterilization.models import Campaign, FixedPoint
 from app.shared.geo import geocode_address
-from app.shared.security import generate_pin, hash_pin
 
 
 async def create_new_fixed_point(
@@ -177,16 +176,13 @@ async def create_new_campaign(
     data: dict[str, Any],
     address: str,
     commit: bool = True,
-) -> dict[str, Any]:
+) -> Campaign:
     """Create a new campaign calculating geographical coordinates automatically."""
 
     await _require_free_title(db, source_id, data["title"])
 
     # 1. Geocode coordinates from address and municipality
     lat, lng = await geocode_address(address, data["municipality"])
-
-    # 2. Cryptographic security PIN
-    raw_pin = generate_pin()
 
     new_camp = Campaign(
         source_id=source_id,
@@ -202,7 +198,6 @@ async def create_new_campaign(
         requirements=data.get("requirements"),
         booking_url=data.get("booking_url"),
         status="scheduled",
-        pin_hash=hash_pin(raw_pin),
         data_origin=data.get("data_origin", "source_submitted"),
         source_url=data.get("source_url"),
     )
@@ -212,12 +207,7 @@ async def create_new_campaign(
     await (db.commit() if commit else db.flush())
     await db.refresh(new_camp)
 
-    # Fetch organizing source contact email
-    result = await db.execute(select(Source).where(Source.id == source_id))
-    source = result.scalar_one_or_none()
-    contact_email = source.contact_email if source else None
-
-    return {"campaign": new_camp, "raw_pin": raw_pin, "contact_email": contact_email}
+    return new_camp
 
 
 async def confirm_entity_freshness(

@@ -125,11 +125,6 @@
         </h2>
         <p class="section-desc">Animales rescatados bajo el cuidado y tutela de este refugio</p>
       </div>
-      {% if settings.PUBLIC_ANIMAL_FORM %}
-      <a href="/animals/new?source_id={{ source.id }}" class="btn-primary" style="font-size: 13px; padding: 10px 18px; text-decoration: none;">
-        + Publicar Peludito en {{ source.name }}
-      </a>
-      {% endif %}
     </div>
 
     {% if animals %}

@@ -19,8 +19,6 @@ from app.config import settings
 from app.database import get_db
 from app.main import app
 
-pytestmark = pytest.mark.usefixtures("public_animal_form")
-
 TEST_ADMIN_PASSWORD = "test_admin_password_123"
 TEST_ADMIN_PASSWORD_HASH = bcrypt.hashpw(
     TEST_ADMIN_PASSWORD.encode("utf-8"), bcrypt.gensalt()
@@ -323,13 +321,6 @@ async def test_sterilization_new_campaign_form(
 async def test_animals_list_page(client: AsyncClient) -> None:
     """GET /animals/ must return 200 (no DB needed)."""
     response = await client.get("/animals/")
-    assert response.status_code == 200
-
-
-@pytest.mark.asyncio
-async def test_animals_new_form(client: AsyncClient) -> None:
-    """GET /animals/new must return 200 (no DB needed)."""
-    response = await client.get("/animals/new")
     assert response.status_code == 200
 
 

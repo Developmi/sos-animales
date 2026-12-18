@@ -127,10 +127,9 @@ async def publish_campaign(
 ) -> Response:
     try:
         data, address = _validated(fields)
-        result = await create_new_campaign(db, source.id, data, address, commit=False)
+        campaign = await create_new_campaign(db, source.id, data, address, commit=False)
     except ValueError as error:
         return _rejected(request, error)
-    campaign = result["campaign"]
     audit.record(db, source.id, "campaign_created", "campaign", campaign.id)
     await db.commit()
     if settings.ADMIN_EMAIL:

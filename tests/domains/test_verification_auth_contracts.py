@@ -755,7 +755,6 @@ class TestSourcesRouter:
             species="canino",
             municipality="Bogotá",
             foto_url="https://r2.test/rocky.jpg",
-            pin_hash="test_hashed_pin",
             status="available",
             is_sterilized=True,
         )

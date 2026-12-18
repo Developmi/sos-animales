@@ -1,10 +1,9 @@
 """Tests for animals domain tools and business logic.
 
 Covers:
-- create_animal_profile: profile creation with photo + PIN.
+- create_animal_profile: profile creation with photo.
 - list_animals_by_filters: filters by municipality, species, and status.
 - get_animal_detail: detail retrieval with source relationship.
-- mark_as_adopted: PIN verification and status transition.
 """
 
 from datetime import date
@@ -17,7 +16,6 @@ from app.domains.animals.tools import (
     create_animal_profile,
     get_animal_detail,
     list_animals_by_filters,
-    mark_as_adopted,
 )
 from app.domains.sources.models import Source
 
@@ -43,11 +41,11 @@ async def sample_source(db_session: AsyncSession) -> Source:
 
 
 @pytest.mark.asyncio
-async def test_create_animal_profile_returns_animal_and_pin(
+async def test_create_animal_profile_returns_the_animal(
     db_session: AsyncSession,
     sample_source: Source,
 ) -> None:
-    """Creating a profile returns animal entity + 4-digit raw PIN."""
+    """Creating a profile returns the animal entity."""
     data = {
         "name": "Luna",
         "species": "canino",
@@ -62,13 +60,9 @@ async def test_create_animal_profile_returns_animal_and_pin(
         db_session, sample_source.id, data, "https://ejemplo.com/foto.jpg"
     )
 
-    assert "animal" in result
-    assert "raw_pin" in result
-    assert result["animal"].name == "Luna"
-    assert result["animal"].species == "canino"
-    assert result["animal"].status == "available"
-    assert len(result["raw_pin"]) == 4
-    assert result["raw_pin"].isdigit()
+    assert result.name == "Luna"
+    assert result.species == "canino"
+    assert result.status == "available"
 
 
 # ── TC-02: Create profile with governance fields ─────────────────────────────
@@ -97,7 +91,7 @@ async def test_create_animal_profile_with_data_governance_fields(
     result = await create_animal_profile(
         db_session, sample_source.id, data, "https://ejemplo.com/foto.jpg"
     )
-    animal = result["animal"]
+    animal = result
 
     assert animal.sexo == "macho"
     assert animal.etapa_madurez == "joven"
@@ -171,75 +165,6 @@ async def test_list_animals_no_results(
     assert results == []
 
 
-# ── TC-06: Mark as adopted with correct PIN ──────────────────────────────────
-
-
-@pytest.mark.asyncio
-async def test_mark_as_adopted_with_correct_pin(
-    db_session: AsyncSession,
-    sample_source: Source,
-) -> None:
-    """Correct PIN updates status to adopted and records adopted_at timestamp."""
-    data = {
-        "name": "Adoptable",
-        "species": "canino",
-        "municipality": "Bogotá",
-    }
-    result = await create_animal_profile(
-        db_session, sample_source.id, data, "https://ejemplo.com/foto.jpg"
-    )
-    animal = result["animal"]
-    pin = result["raw_pin"]
-
-    success = await mark_as_adopted(db_session, animal.id, pin)
-    assert success
-
-    # Verify database update
-    detail = await get_animal_detail(db_session, animal.id)
-    assert detail is not None
-    assert detail["animal"].status == "adopted"
-    assert detail["animal"].adopted_at is not None
-
-
-# ── TC-07: Mark as adopted with incorrect PIN ────────────────────────────────
-
-
-@pytest.mark.asyncio
-async def test_mark_as_adopted_with_wrong_pin(
-    db_session: AsyncSession,
-    sample_source: Source,
-) -> None:
-    """Incorrect PIN does not change adoption status."""
-    data = {
-        "name": "No Adoptable",
-        "species": "felino",
-        "municipality": "Medellín",
-    }
-    result = await create_animal_profile(
-        db_session, sample_source.id, data, "https://ejemplo.com/foto.jpg"
-    )
-    animal = result["animal"]
-
-    success = await mark_as_adopted(db_session, animal.id, "0000")
-    assert not success
-
-    detail = await get_animal_detail(db_session, animal.id)
-    assert detail is not None
-    assert detail["animal"].status == "available"
-
-
-# ── TC-08: Mark as adopted with nonexistent animal ────────────────────────────
-
-
-@pytest.mark.asyncio
-async def test_mark_as_adopted_nonexistent_animal(
-    db_session: AsyncSession,
-) -> None:
-    """Non-existent animal ID returns False."""
-    success = await mark_as_adopted(db_session, 99999, "1234")
-    assert not success
-
-
 # ── TC-09: Animal detail ─────────────────────────────────────────────────────
 
 
@@ -257,7 +182,7 @@ async def test_get_animal_detail_returns_animal_and_source(
     result = await create_animal_profile(
         db_session, sample_source.id, data, "https://ejemplo.com/foto.jpg"
     )
-    animal_id = result["animal"].id
+    animal_id = result.id
 
     detail = await get_animal_detail(db_session, animal_id)
     assert detail is not None
@@ -296,40 +221,7 @@ async def test_create_animal_profile_with_age_months(
     result = await create_animal_profile(
         db_session, sample_source.id, data, "https://placeholder.com/toby.jpg"
     )
-    animal = result["animal"]
+    animal = result
     assert animal.id is not None
     assert animal.age_months == 3
     assert animal.name == "Cachorrito Toby"
-
-
-@pytest.mark.asyncio
-async def test_deactivate_animal_profile_with_pin(
-    db_session: AsyncSession, sample_source: Source
-) -> None:
-    """Deactivating an animal profile with correct PIN sets status to inactive."""
-    from app.domains.animals.tools import deactivate_animal_profile
-
-    data = {
-        "name": "Peludo Para Desactivar",
-        "species": "felino",
-        "municipality": "Bogotá",
-        "is_sterilized": True,
-    }
-    result = await create_animal_profile(
-        db_session, sample_source.id, data, "https://placeholder.com/cat.jpg"
-    )
-    animal = result["animal"]
-    raw_pin = result["raw_pin"]
-
-    # Incorrect PIN fails
-    wrong = await deactivate_animal_profile(db_session, animal.id, "0000")
-    assert wrong is False
-
-    # Correct PIN succeeds and sets status to inactive
-    success = await deactivate_animal_profile(db_session, animal.id, raw_pin)
-    assert success is True
-    assert animal.status == "inactive"
-
-    # Non-existent animal returns False
-    not_found = await deactivate_animal_profile(db_session, 999999, raw_pin)
-    assert not_found is False
