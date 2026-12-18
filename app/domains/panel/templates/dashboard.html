@@ -25,6 +25,11 @@
           </form>
         {% endif %}
         <a href="/panel/animales/{{ animal.id }}">Editar</a>
+        {% if animal.id in reactivable %}
+          <form method="post" action="/panel/animales/{{ animal.id }}/disponible" style="display: inline;">
+            <button type="submit" class="btn-secondary">Volver a disponible</button>
+          </form>
+        {% endif %}
         {% if animal.status != 'adopted' %}
           <form method="post" action="/panel/animales/{{ animal.id }}/adoptado" style="display: inline;">
             <button type="submit" class="btn-secondary">Marcar adoptado</button>

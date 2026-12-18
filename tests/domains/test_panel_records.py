@@ -291,6 +291,61 @@ async def test_mark_adopted_and_retire(
     ]
 
 
+@pytest.mark.parametrize("status", ["inactive", "in_treatment"])
+@pytest.mark.asyncio
+async def test_retired_or_in_treatment_animal_goes_back_to_available(
+    panel_client: AsyncClient,
+    db_session: AsyncSession,
+    source: Source,
+    status: str,
+) -> None:
+    await _create(panel_client)
+    [animal] = await _animals(db_session, source.id)
+    animal.status = status
+    animal.expires_at = datetime.now(UTC) - timedelta(days=1)
+    animal.renewal_notified_at = datetime.now(UTC)
+    await db_session.commit()
+    path = f"/panel/animales/{animal.id}/disponible"
+    assert path in (await panel_client.get("/panel")).text
+
+    response = await panel_client.post(path, headers=ORIGIN)
+    assert response.status_code == 303
+    await db_session.refresh(animal)
+    assert (animal.status, animal.renewal_notified_at) == ("available", None)
+    assert animal.expires_at > datetime.now(UTC) + timedelta(days=59)
+    assert await _actions(db_session, source.id) == [
+        ("animal_created", "animal", animal.id),
+        ("animal_available", "animal", animal.id),
+    ]
+
+
+@pytest.mark.parametrize(
+    "actions", [("adoptado",), ("adoptado", "retirar")], ids=["adopted", "retired"]
+)
+@pytest.mark.asyncio
+async def test_adopted_animal_stays_adopted(
+    panel_client: AsyncClient,
+    db_session: AsyncSession,
+    source: Source,
+    actions: tuple[str, ...],
+) -> None:
+    await _create(panel_client)
+    [animal] = await _animals(db_session, source.id)
+    for action in actions:
+        await panel_client.post(f"/panel/animales/{animal.id}/{action}", headers=ORIGIN)
+    await db_session.refresh(animal)
+    before = animal.status
+    path = f"/panel/animales/{animal.id}/disponible"
+    assert path not in (await panel_client.get("/panel")).text
+
+    response = await panel_client.post(path, headers=ORIGIN)
+    assert response.status_code == 400
+    await db_session.refresh(animal)
+    assert animal.status == before
+    recorded = [a for a, _, _ in await _actions(db_session, source.id)]
+    assert "animal_available" not in recorded
+
+
 @pytest.mark.asyncio
 async def test_campaign_is_published_and_the_admin_told(
     panel_client: AsyncClient,
@@ -442,7 +497,7 @@ async def test_records_of_another_organization_do_not_exist(
 ) -> None:
     animal_id, campaign_id = theirs
     posts = _record_paths("post")
-    assert len(_record_paths("get")) == 2 and len(posts) == 8
+    assert len(_record_paths("get")) == 2 and len(posts) == 9
     for method in ("get", "post"):
         for template in _record_paths(method):
             for ids in ((animal_id, campaign_id), (999999, 999999)):

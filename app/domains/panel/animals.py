@@ -284,6 +284,26 @@ async def renew(
     return _done()
 
 
+def can_return_to_available(animal: AnimalProfile) -> bool:
+    """Retired or in treatment. An adoption is never undone from the panel."""
+    return animal.status in ("inactive", "in_treatment") and animal.adopted_at is None
+
+
+@router.post("/{animal_id}/disponible")
+async def make_available(
+    request: Request,
+    animal: AnimalProfile = Depends(own_animal),
+    db: AsyncSession = Depends(get_db),
+) -> Response:
+    if not can_return_to_available(animal):
+        return _rejected(request, "Este animal no se puede volver a publicar.")
+    animal.status = "available"
+    renew_animal(animal)
+    audit.record(db, animal.source_id, "animal_available", "animal", animal.id)
+    await db.commit()
+    return _done()
+
+
 @router.post("/{animal_id}/retirar")
 async def retire(
     animal: AnimalProfile = Depends(own_animal), db: AsyncSession = Depends(get_db)

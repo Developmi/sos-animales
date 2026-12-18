@@ -133,7 +133,7 @@ async def dashboard(
     source: Source = Depends(panel_source),
     db: AsyncSession = Depends(get_db),
 ) -> HTMLResponse:
-    animals = await db.scalars(
+    owned = await db.scalars(
         select(AnimalProfile)
         .where(AnimalProfile.source_id == source.id)
         .order_by(AnimalProfile.created_at.desc())
@@ -143,14 +143,16 @@ async def dashboard(
         .where(Campaign.source_id == source.id)
         .order_by(Campaign.starts_at.desc())
     )
+    own_animals = owned.all()
     records = campaigns.all()
     return page(
         request,
         "dashboard.html",
         source=source,
-        animals=animals.all(),
+        animals=own_animals,
         campaigns=records,
         renewable=RENEWABLE,
+        reactivable={a.id for a in own_animals if animals.can_return_to_available(a)},
         hidden_campaigns={
             c.id
             for c in records
