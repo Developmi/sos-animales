@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Organization panel entered through a single-use link sent by email (15 minutes), with a two-hour session, an audit trail and an admin button to send the link.
 - Organizations publish and manage their animals (photos included) and campaigns from the panel; the administrator is told of new campaigns.
-- Organizations can put a retired or in-treatment animal back to available; adoptions are not undone.
+- Organizations can put back to available an in-treatment animal or one they retired themselves; adoptions and records retired by the admin are not undone.
 - Organizations edit their description, logo and WhatsApp from the panel; the public profile shows them.
 - Registration confirms the contact email before reaching the admin, who verifies or rejects with a reason; the organization is told by email.
 - Animals expire after 60 days (`ANIMAL_TTL_DAYS`); organizations renew them from the panel or from an emailed link.
@@ -40,7 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Editing a campaign from the panel renews its freshness date.
 
 ### Fixed
-- The "not in the past" check for campaign dates uses the Colombian clock (`America/Bogota`); stored values are unchanged.
+- Campaign dates are compared with the Colombian clock (`America/Bogota`) when creating, searching and finishing campaigns; stored values are unchanged.
 
 ### Removed
 - The 4-digit management PIN: database columns (migration), adopt and retire routes, rate limits and emails.

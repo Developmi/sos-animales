@@ -17,6 +17,7 @@ from app.config import settings
 from app.domains.sources.models import Source
 from app.domains.sources.tools import is_public_source
 from app.domains.sterilization.models import Campaign, FixedPoint
+from app.shared.clock import campaign_now
 from app.shared.geo import geocode_address
 
 
@@ -106,7 +107,7 @@ async def find_nearby_campaigns(
         .where(
             is_public_source(),
             Campaign.status == "scheduled",
-            Campaign.starts_at >= datetime.now(UTC),
+            Campaign.starts_at >= campaign_now(),
             # Hide stale data: fall back to created_at if last_confirmed_at is null
             func.coalesce(Campaign.last_confirmed_at, Campaign.created_at) >= cutoff,
         )

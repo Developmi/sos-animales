@@ -399,3 +399,21 @@ async def test_a_revoked_cookie_cannot_sign_out_the_new_session(
         "/panel", headers={"Cookie": f"sos_panel={current}"}
     )
     assert response.status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_sign_out_revokes_while_the_organization_is_hidden(
+    panel_client: AsyncClient, db_session: AsyncSession
+) -> None:
+    source = await make_source(db_session)
+    await sign_in(panel_client, db_session, source)
+    copied = panel_client.cookies.get("sos_panel")
+    source.is_active = False
+    await db_session.commit()
+    await panel_client.post("/panel/salir", headers=ORIGIN)
+    source.is_active = True
+    await db_session.commit()
+    panel_client.cookies.clear()
+
+    replay = await panel_client.get("/panel", headers={"Cookie": f"sos_panel={copied}"})
+    assert replay.status_code == 303

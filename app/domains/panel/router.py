@@ -27,7 +27,7 @@ from app.domains.panel.session import (
     panel_source,
     require_origin,
     revoke_sessions,
-    session_source,
+    signed_source,
     start_session,
 )
 from app.domains.sources.models import Source
@@ -152,7 +152,7 @@ async def dashboard(
         animals=own_animals,
         campaigns=records,
         renewable=RENEWABLE,
-        reactivable={a.id for a in own_animals if animals.can_return_to_available(a)},
+        reactivable=await animals.reactivable_ids(db, own_animals),
         hidden_campaigns={
             c.id
             for c in records
@@ -213,7 +213,8 @@ async def renew_from_link(
 
 @router.post("/salir")
 async def sign_out(request: Request, db: AsyncSession = Depends(get_db)) -> Response:
-    source = await session_source(request, db)
+    # Also while the organization is hidden: it may be public again later
+    source = await signed_source(request, db)
     if source is not None:
         await revoke_sessions(db, source.id)
         audit.record(db, source.id, "logout", "source", source.id)

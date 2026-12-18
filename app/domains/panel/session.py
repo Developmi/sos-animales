@@ -90,14 +90,20 @@ async def require_origin(request: Request) -> None:
         raise HTTPException(status_code=403, detail="Solicitud no permitida.")
 
 
-async def session_source(request: Request, db: AsyncSession) -> Source | None:
-    """The signed-in organization, only while it is still verified and active."""
+async def signed_source(request: Request, db: AsyncSession) -> Source | None:
+    """The organization of a live cookie, public or not."""
     session = _read_session(request.cookies.get(COOKIE_NAME, ""))
     if session is None:
         return None
     source_id, version = session
-    source = await get_public_source(db, source_id)
+    source = await db.get(Source, source_id, populate_existing=True)
     return source if source and source.session_version == version else None
+
+
+async def session_source(request: Request, db: AsyncSession) -> Source | None:
+    """The signed-in organization, only while it is still verified and active."""
+    source = await signed_source(request, db)
+    return await get_public_source(db, source.id) if source else None
 
 
 async def panel_source(request: Request, db: AsyncSession = Depends(get_db)) -> Source:

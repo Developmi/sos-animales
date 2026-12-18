@@ -23,6 +23,7 @@ from app.domains.community.tools import resolve_report
 from app.domains.sources.models import Source
 from app.domains.sources.tools import is_public_source
 from app.domains.sterilization.models import Campaign
+from app.shared.clock import campaign_now
 from app.shared.email import send_email
 from app.shared.models.signed_token import SignedToken
 from app.shared.signed_links import Purpose, create_link
@@ -129,7 +130,10 @@ async def expire_animals(db: AsyncSession, now: datetime, dry_run: bool) -> int:
 
 
 async def finish_campaigns(db: AsyncSession, now: datetime, dry_run: bool) -> int:
-    conditions = [Campaign.status.in_(("scheduled", "full")), Campaign.ends_at < now]
+    conditions = [
+        Campaign.status.in_(("scheduled", "full")),
+        Campaign.ends_at < campaign_now(now),
+    ]
     return await _change(db, Campaign, conditions, "finished", dry_run)
 
 
