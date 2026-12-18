@@ -311,7 +311,8 @@ async def test_retired_or_in_treatment_animal_goes_back_to_available(
     response = await panel_client.post(path, headers=ORIGIN)
     assert response.status_code == 303
     await db_session.refresh(animal)
-    assert (animal.status, animal.renewal_notified_at) == ("available", None)
+    assert animal.status == "available"
+    assert animal.renewal_notified_at is None
     assert animal.expires_at > datetime.now(UTC) + timedelta(days=59)
     assert await _actions(db_session, source.id) == [
         ("animal_created", "animal", animal.id),
