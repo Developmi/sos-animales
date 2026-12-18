@@ -8,11 +8,25 @@
 
 from datetime import UTC, datetime
 
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, Select, and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.domains.sources.models import Source
 from app.domains.sources.schemas import SourceRegisterIn
+
+
+def is_public_source() -> ColumnElement[bool]:
+    """The only rule for what the public may see: verified and active."""
+    return and_(Source.status == "verified", Source.is_active.is_(True))
+
+
+def public_sources_query() -> Select[Source]:
+    return select(Source).where(is_public_source())
+
+
+async def get_public_source(db: AsyncSession, source_id: int) -> Source | None:
+    result = await db.execute(public_sources_query().where(Source.id == source_id))
+    return result.scalar_one_or_none()
 
 
 async def register_source(db: AsyncSession, data: SourceRegisterIn) -> Source:
@@ -52,12 +66,12 @@ async def list_sources(
     municipality: str | None = None,
     limit: int = 50,
 ) -> list[Source]:
-    """List active sources, optionally filtered by municipality.
+    """List public sources, optionally filtered by municipality.
 
     ponytail: ilike, upgrade to tsvector if search counts exceed 5k rows.
     """
     # ponytail: ilike for substring match
-    stmt = select(Source).where(Source.is_active)
+    stmt = public_sources_query()
     if municipality:
         stmt = stmt.where(Source.municipality.ilike(f"%{municipality}%"))
     stmt = stmt.order_by(Source.name).limit(limit)

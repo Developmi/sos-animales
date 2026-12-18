@@ -7,6 +7,7 @@
 - POST /animals/{id}/adopt — mark animal as adopted with PIN.
 """
 
+import logging
 from datetime import date
 
 from fastapi import (
@@ -22,7 +23,6 @@ from fastapi import (
 )
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
@@ -38,7 +38,7 @@ from app.domains.animals.tools import (
     upload_photo_to_r2,
     validate_image_file,
 )
-from app.domains.sources.models import Source
+from app.domains.sources.tools import get_public_source, public_sources_query
 from app.shared.email import send_pin_email_sync
 from app.shared.geo import get_grouped_municipalities
 from app.shared.ip_privacy import is_terms_accepted
@@ -50,7 +50,15 @@ from app.shared.security import (
     reset_pin_attempts,
 )
 
+logger = logging.getLogger(__name__)
+
 router = APIRouter(prefix="/animals", tags=["animals"])
+
+
+def require_public_animal_form() -> None:
+    if not settings.PUBLIC_ANIMAL_FORM:
+        raise HTTPException(status_code=404, detail="Página no encontrada")
+
 
 templates = Jinja2Templates(
     directory=["app/domains/animals/templates", "app/shared/templates"]
@@ -84,7 +92,11 @@ async def get_animals_list_htmx(
     )
 
 
-@router.get("/new", response_class=HTMLResponse)
+@router.get(
+    "/new",
+    response_class=HTMLResponse,
+    dependencies=[Depends(require_public_animal_form)],
+)
 async def new_animal_form(
     request: Request,
     source_id: int | None = Query(None),
@@ -92,7 +104,7 @@ async def new_animal_form(
 ) -> HTMLResponse:
     """Render form to publish an animal for adoption."""
     try:
-        result = await db.execute(select(Source).where(Source.is_active))
+        result = await db.execute(public_sources_query())
         sources = result.scalars().all()
         grouped = await get_grouped_municipalities(db)
     except Exception:
@@ -110,65 +122,27 @@ async def new_animal_form(
 
 
 def _render_animal_error_card(title: str, message: str) -> str:
-    return f"""
-    <div class="creation-card" style="max-width: 680px; margin: 30px auto; padding: 32px 24px; text-align: center; border-left: 4px solid #BE123C;">
-      <div style="width: 48px; height: 48px; margin: 0 auto 16px; background: #FFF1F2; color: #BE123C; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px;">
-        ⚠️
-      </div>
-      <h3 style="font-size: 20px; font-weight: 800; color: #9F1239; margin-bottom: 8px;">{title}</h3>
-      <p style="font-size: 14px; color: var(--color-text-secondary); margin-bottom: 24px; line-height: 1.5;">{message}</p>
-      <a href="/animals/new" class="btn-secondary" style="text-decoration: none; padding: 10px 20px; font-size: 13px;">
-        ← Volver al Formulario
-      </a>
-    </div>
-    """
+    return templates.get_template("animal_error_card.html").render(
+        title=title, message=message
+    )
 
 
 def _render_animal_success_card(
-    animal_id: int, animal_name: str, municipality: str, contact_email: str
+    animal_id: int, animal_name: str, municipality: str, contact_email: str | None
 ) -> str:
-    return f"""
-    <div class="creation-card" style="text-align: center; padding: 48px 32px; max-width: 680px; margin: 30px auto;">
-      <div style="width: 64px; height: 64px; margin: 0 auto 20px; background: rgba(13, 148, 136, 0.12); color: var(--color-teal); border: 2px solid var(--color-teal-border); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px;">
-        ✓
-      </div>
-
-      <span class="brand-badge" style="background: rgba(13, 148, 136, 0.1); color: var(--color-teal); border: 1px solid var(--color-teal-border); border-radius: 9999px; padding: 4px 14px; font-weight: 700; font-size: 12px;">
-        ¡PERFIL CREADO EXITOSAMENTE!
-      </span>
-
-      <h2 style="font-size: 28px; font-weight: 800; color: var(--color-text-main); margin: 14px 0 8px;">
-        ¡{animal_name} ya está en adopción!
-      </h2>
-
-      <p style="font-size: 15px; color: var(--color-text-secondary); max-width: 520px; margin: 0 auto 24px; line-height: 1.6;">
-        El caso ha sido registrado en la red nacional. La ciudadanía ya puede encontrarlo en el directorio de adopciones de <strong>{municipality.title()}</strong>.
-      </p>
-
-      <div style="background: #F8FAFC; border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 32px; text-align: left; display: flex; gap: 14px; align-items: flex-start;">
-        <div style="font-size: 24px; flex-shrink: 0;">🔑</div>
-        <div>
-          <strong style="color: var(--color-text-main); font-size: 14px;">PIN de Gestión Despachado:</strong>
-          <p style="margin: 4px 0 0; font-size: 13px; color: var(--color-text-secondary); line-height: 1.5;">
-            Enviamos el código PIN secreto de administración al correo <strong>{contact_email}</strong>.<br>
-            Lo necesitarás cuando {animal_name} encuentre su familia definitiva para marcarlo como <em>Adoptado</em>.
-          </p>
-        </div>
-      </div>
-
-      <div style="display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;">
-        <a href="/animals/{animal_id}" class="btn-primary" style="text-decoration: none; padding: 12px 24px; font-size: 14px;">
-          Ver Ficha de {animal_name} →
-        </a>
-        <a href="/animals/new" class="btn-secondary" style="text-decoration: none; padding: 12px 20px; font-size: 14px;">
-          Publicar Otro Peludito
-        </a>
-      </div>
-    </div>
-    """
+    return templates.get_template("animal_success_card.html").render(
+        animal_id=animal_id,
+        animal_name=animal_name,
+        municipality=municipality,
+        contact_email=contact_email,
+    )
 
 
-@router.post("/", response_class=HTMLResponse)
+@router.post(
+    "/",
+    response_class=HTMLResponse,
+    dependencies=[Depends(require_public_animal_form)],
+)
 async def post_new_animal(
     request: Request,
     source_id: int = Form(...),
@@ -220,10 +194,9 @@ async def post_new_animal(
             status_code=429,
         )
 
-    # 0. Validate that source exists and is active
-    source_result = await db.execute(select(Source).where(Source.id == source_id))
-    source = source_result.scalar_one_or_none()
-    if not source or not source.is_active:
+    # 0. Only verified, active sources can receive animals
+    source = await get_public_source(db, source_id)
+    if not source:
         return HTMLResponse(
             content=_render_animal_error_card(
                 "Fuente no disponible",
@@ -248,9 +221,13 @@ async def post_new_animal(
     # 2. Upload mandatory primary photo and optional gallery photos
     try:
         foto_url = await upload_photo_to_r2(foto)
-    except Exception as e:
+    except Exception:
+        logger.exception("Photo upload failed")
         return HTMLResponse(
-            content=_render_animal_error_card("Error al procesar fotografía", str(e)),
+            content=_render_animal_error_card(
+                "Error al procesar fotografía",
+                "No pudimos guardar la foto. Intenta de nuevo más tarde.",
+            ),
             status_code=500,
         )
     extras = [f for f in [foto_2, foto_3, foto_4, foto_5] if f and f.filename]
@@ -293,9 +270,12 @@ async def post_new_animal(
             microchip=microchip,
             source_url=source_url,
         )
-    except Exception as e:
+    except Exception:
+        logger.warning("Rejected animal form data", exc_info=True)
         return HTMLResponse(
-            content=_render_animal_error_card("Error en los datos ingresados", str(e)),
+            content=_render_animal_error_card(
+                "Error en los datos ingresados", "Revisa los campos del formulario."
+            ),
             status_code=400,
         )
 
@@ -313,12 +293,13 @@ async def post_new_animal(
     pin = result["raw_pin"]
 
     # 4. Dispatch management PIN via email in background (zero plaintext exposure in HTML)
-    contact_email = (
-        source.contact_email
-        if source and source.contact_email
-        else "contacto@sos-animales.org"
-    )
-    background_tasks.add_task(send_pin_email_sync, contact_email, animal.name, pin)
+    contact_email = source.contact_email
+    if contact_email:
+        background_tasks.add_task(send_pin_email_sync, contact_email, animal.name, pin)
+    else:
+        logger.warning(
+            "No contact email for source %s; animal PIN was not sent", source.id
+        )
 
     # 5. Return success confirmation without exposing plaintext PIN
     return HTMLResponse(

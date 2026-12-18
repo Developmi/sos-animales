@@ -53,6 +53,8 @@ from app.domains.animals.tools import create_animal_profile
 from app.domains.sources.models import Source
 from app.main import app
 
+pytestmark = pytest.mark.usefixtures("public_animal_form")
+
 # ─────────────────────────────────────────────────────────────────────────────
 # FIXTURES & HELPERS
 # ─────────────────────────────────────────────────────────────────────────────

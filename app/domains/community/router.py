@@ -6,15 +6,19 @@
 - POST /community/{update_id}/vote — cast vote with anti-spam rate limiting.
 """
 
+import logging
+
 from fastapi import APIRouter, Depends, Form, Query, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
+from markupsafe import Markup
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.database import get_db
 from app.domains.community.schemas import CommunityUpdateCreate
 from app.domains.community.tools import cast_vote, get_entity_updates, register_update
+from app.shared.errors import public_message
 from app.shared.ip_privacy import (
     VOTER_COOKIE_NAME,
     get_or_create_voter_token,
@@ -28,6 +32,8 @@ from app.shared.security import (
     has_voted_recently,
     mark_as_voted,
 )
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/community", tags=["community"])
 
@@ -93,8 +99,14 @@ async def post_update(
             db, update_type, note, campaign_id, animal_id
         )
     except Exception as e:
+        logger.warning("Community report rejected", exc_info=True)
+        message = public_message(
+            e, "No pudimos registrar el reporte. Revisa los datos."
+        )
         return HTMLResponse(
-            content=f"<div style='background: #FFF1F2; border: 1px solid #FECDD3; border-radius: 8px; padding: 14px; color: #E11D48; font-size: 13px;'><strong>Error de validación:</strong> {e!s}</div>",
+            content=Markup(
+                "<div style='background: #FFF1F2; border: 1px solid #FECDD3; border-radius: 8px; padding: 14px; color: #E11D48; font-size: 13px;'><strong>Error de validación:</strong> {}</div>"
+            ).format(message),
             status_code=400,
         )
 

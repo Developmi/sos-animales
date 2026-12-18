@@ -6,6 +6,7 @@
 - GET /sterilization/fixed-points/new & POST /sterilization/fixed-points/new — fixed veterinary points
 """
 
+import logging
 from datetime import datetime
 
 from fastapi import (
@@ -19,13 +20,14 @@ from fastapi import (
 )
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
+from markupsafe import Markup
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.database import get_db
 from app.domains.auth.middleware import require_auth
-from app.domains.sources.models import Source
+from app.domains.sources.tools import public_sources_query
 from app.domains.sterilization.schemas import CampaignCreate, FixedPointCreate
 from app.domains.sterilization.tools import (
     confirm_entity_freshness,
@@ -36,9 +38,12 @@ from app.domains.sterilization.tools import (
     get_freshness_status,
 )
 from app.shared.email import send_pin_email_sync
+from app.shared.errors import public_message
 from app.shared.geo import get_active_municipalities, get_grouped_municipalities
 from app.shared.models.location import Department, Municipality
 from app.shared.security import check_action_rate_limit, get_client_ip
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/sterilization", tags=["sterilization"])
 
@@ -55,7 +60,7 @@ async def new_campaign_form(
 ) -> HTMLResponse:
     """Render creation form for publishing a sterilization campaign."""
     try:
-        result = await db.execute(select(Source).where(Source.is_active))
+        result = await db.execute(public_sources_query())
         sources = result.scalars().all()
         grouped = await get_grouped_municipalities(db)
     except Exception:
@@ -105,8 +110,11 @@ async def post_new_campaign(
             db, source_id, campaign_data.model_dump(), address
         )
     except Exception as e:
+        logger.warning("Campaign creation failed", exc_info=True)
         return HTMLResponse(
-            content=f"<article><header>Error de Validación</header><p>{e!s}</p></article>",
+            content=Markup(
+                "<article><header>Error de Validación</header><p>{}</p></article>"
+            ).format(public_message(e, "Revisa los datos de la jornada.")),
             status_code=400,
         )
 
@@ -114,7 +122,19 @@ async def post_new_campaign(
     pin = result["raw_pin"]
     contact_email = result["contact_email"]
 
-    background_tasks.add_task(send_pin_email_sync, contact_email, camp.title, pin)
+    if contact_email:
+        background_tasks.add_task(send_pin_email_sync, contact_email, camp.title, pin)
+        pin_notice = Markup(
+            "✅ <strong>Te enviamos el PIN de administración al correo:</strong> <mark>{email}</mark><br>"
+            "<small>Revisa tu bandeja de entrada o spam. Lo necesitarás si debes cancelar o modificar la jornada.</small>"
+        ).format(email=contact_email)
+    else:
+        logger.warning(
+            "No contact email for source %s; campaign PIN was not sent", source_id
+        )
+        pin_notice = Markup(
+            "⚠️ La organización no tiene correo registrado; no se envió el PIN."
+        )
 
     msg_mapa = (
         "📍 Ubicación detectada en el mapa."
@@ -124,10 +144,10 @@ async def post_new_campaign(
 
     # Success confirmation message
     return HTMLResponse(
-        content=f"<article><header style='background-color: var(--pico-primary-background); color: white;'>¡Jornada Publicada!</header>"
-        f"La jornada <strong>{camp.title}</strong> está en línea.<br>{msg_mapa}<br><br>"
-        f"✅ <strong>Te enviamos el PIN de administración al correo:</strong> <mark>{contact_email}</mark><br>"
-        f"<small>Revisa tu bandeja de entrada o spam. Lo necesitarás si debes cancelar o modificar la jornada.</small></article>"
+        content=Markup(
+            "<article><header style='background-color: var(--pico-primary-background); color: white;'>¡Jornada Publicada!</header>"
+            "La jornada <strong>{title}</strong> está en línea.<br>{msg_mapa}<br><br>{pin_notice}</article>"
+        ).format(title=camp.title, msg_mapa=msg_mapa, pin_notice=pin_notice)
     )
 
 
@@ -156,7 +176,7 @@ async def get_campaigns_htmx(
 async def new_fixed_point_form(
     request: Request, db: AsyncSession = Depends(get_db)
 ) -> HTMLResponse:
-    result = await db.execute(select(Source).where(Source.is_active))
+    result = await db.execute(public_sources_query())
     grouped = await get_grouped_municipalities(db)
     return templates.TemplateResponse(
         request,
@@ -193,12 +213,17 @@ async def post_new_fixed_point(
         )
         fp = await create_new_fixed_point(db, source_id, fp_data.model_dump())
     except Exception as e:
+        logger.warning("Fixed point creation failed", exc_info=True)
         return HTMLResponse(
-            content=f"<article><header>Error</header><p>{e!s}</p></article>",
+            content=Markup("<article><header>Error</header><p>{}</p></article>").format(
+                public_message(e, "Revisa los datos del punto.")
+            ),
             status_code=400,
         )
     return HTMLResponse(
-        f"<article><header>¡Punto Fijo Registrado!</header>El punto <strong>{fp.name}</strong> aparecerá ahora en el mapa de {fp.municipality}.</article>"
+        Markup(
+            "<article><header>¡Punto Fijo Registrado!</header>El punto <strong>{name}</strong> aparecerá ahora en el mapa de {municipality}.</article>"
+        ).format(name=fp.name, municipality=fp.municipality)
     )
 
 
@@ -290,7 +315,8 @@ async def get_department_options(
     departments = result.scalars().all()
 
     options_html = "".join(
-        f'<option value="{d.name.lower()}">{d.name}</option>' for d in departments
+        Markup('<option value="{}">{}</option>').format(d.name.lower(), d.name)
+        for d in departments
     )
     return HTMLResponse(options_html)
 
@@ -319,5 +345,7 @@ async def get_active_municipality_options(
     for m in munis:
         val = m.lower()
         is_sel = " selected" if sel_norm and _norm(val) == sel_norm else ""
-        options.append(f'<option value="{val}"{is_sel}>{m}</option>')
+        options.append(
+            Markup('<option value="{}"{}>{}</option>').format(val, Markup(is_sel), m)
+        )
     return HTMLResponse("".join(options))

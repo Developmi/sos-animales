@@ -13,7 +13,21 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.domains.animals.models import AnimalProfile
 from app.domains.community.models import CommunityUpdate
+from app.domains.sources.models import Source
+from app.domains.sources.tools import is_public_source
 from app.domains.sterilization.models import Campaign
+
+
+async def _is_public(
+    db: AsyncSession, model: type[Campaign] | type[AnimalProfile], entity_id: int
+) -> bool:
+    """True when the record exists and its organization is publicly visible."""
+    result = await db.execute(
+        select(model.id)
+        .join(Source, model.source_id == Source.id)
+        .where(model.id == entity_id, is_public_source())
+    )
+    return result.scalar_one_or_none() is not None
 
 
 async def register_update(
@@ -26,15 +40,11 @@ async def register_update(
     """Register a new community report."""
 
     if campaign_id is not None:
-        result = await db.execute(select(Campaign).where(Campaign.id == campaign_id))
-        if not result.scalar_one_or_none():
+        if not await _is_public(db, Campaign, campaign_id):
             raise ValueError(f"Campaign with id {campaign_id} does not exist")
 
     if animal_id is not None:
-        result = await db.execute(
-            select(AnimalProfile).where(AnimalProfile.id == animal_id)
-        )
-        if not result.scalar_one_or_none():
+        if not await _is_public(db, AnimalProfile, animal_id):
             raise ValueError(f"Animal with id {animal_id} does not exist")
 
     new_update = CommunityUpdate(
@@ -69,6 +79,11 @@ async def get_entity_updates(
     db: AsyncSession, campaign_id: int | None = None, animal_id: int | None = None
 ) -> list[CommunityUpdate]:
     """Retrieve community updates ordered by vote count and creation timestamp."""
+    if campaign_id and not await _is_public(db, Campaign, campaign_id):
+        return []
+    if animal_id and not await _is_public(db, AnimalProfile, animal_id):
+        return []
+
     query = select(CommunityUpdate)
 
     if campaign_id:
@@ -91,6 +106,14 @@ async def cast_vote(db: AsyncSession, update_id: int) -> CommunityUpdate | None:
     update_obj = result.scalar_one_or_none()
 
     if not update_obj:
+        return None
+    if update_obj.campaign_id and not await _is_public(
+        db, Campaign, update_obj.campaign_id
+    ):
+        return None
+    if update_obj.animal_id and not await _is_public(
+        db, AnimalProfile, update_obj.animal_id
+    ):
         return None
 
     update_obj.votes += 1

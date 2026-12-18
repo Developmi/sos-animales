@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Security
+- Public pages show only verified and active organizations, including their animals, campaigns and municipalities.
+- The anonymous animal publishing form is closed by default (`PUBLIC_ANIMAL_FORM=false`).
+- Escaped user data in HTML responses and inline handlers; error pages no longer expose exception text.
+- Organization registration requires a valid contact email; removed the placeholder recipient addresses.
+
+### Added
+- `MEDIA_PUBLIC_ORIGIN` for the development proxy CSP `img-src`.
+
 ## [1.3.1] - 2026-12-15
 
 ### Security

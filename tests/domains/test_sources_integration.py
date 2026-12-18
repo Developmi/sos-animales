@@ -16,6 +16,7 @@ import jwt
 import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
@@ -74,6 +75,8 @@ async def test_source_profile_renders_animals_campaigns_and_normalized_whatsapp(
     sample_foundation: Source,
 ) -> None:
     """Validate that source profile renders its animals, campaigns, and normalizes WhatsApp without duplicate country codes."""
+    sample_foundation.status = "verified"
+    await db_session.commit()
     # Create an animal for this source
     await create_animal_profile(
         db_session,
@@ -156,6 +159,7 @@ async def test_sources_list_filters_by_municipality(
             type="verified_shelter",
             municipality="Bogotá",
             department="Cundinamarca",
+            contact_email="bogota@example.org",
         ),
     )
     await register_source(
@@ -165,8 +169,13 @@ async def test_sources_list_filters_by_municipality(
             type="verified_shelter",
             municipality="Medellín",
             department="Antioquia",
+            contact_email="medellin@example.org",
         ),
     )
+
+    for registered in (await db_session.execute(select(Source))).scalars():
+        registered.status = "verified"
+    await db_session.commit()
 
     # Filter by Bogota
     res_bog = await app_client.get("/sources/?municipality=Bogotá")

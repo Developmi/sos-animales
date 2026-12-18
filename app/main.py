@@ -23,6 +23,7 @@ from fastapi.responses import (
 )
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from markupsafe import escape
 from pydantic import ValidationError
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -272,7 +273,7 @@ async def http_exception_handler(
     <main class="container" style="padding-top: 3rem;">
         <article style="text-align: center;">
             <header><h1>{exc.status_code}</h1><h2>Error</h2></header>
-            <p>{detail_msg}</p>
+            <p>{escape(detail_msg)}</p>
             <a href="/" role="button">← Volver al inicio</a>
         </article>
     </main>
@@ -296,7 +297,7 @@ async def validation_exception_handler(
         ]
         summary = "Datos inválidos: " + ", ".join(error_messages)
         return HTMLResponse(
-            content=f"<div class='alert-box' style='color: #E11D48; padding: 12px; background: #FFF1F2; border-radius: 8px;'>{summary}</div>",
+            content=f"<div class='alert-box' style='color: #E11D48; padding: 12px; background: #FFF1F2; border-radius: 8px;'>{escape(summary)}</div>",
             status_code=422,
         )
     return JSONResponse(status_code=422, content={"detail": exc.errors()})

@@ -50,6 +50,7 @@ networks:
 | Variable | Default | Description |
 | :--- | :--- | :--- |
 | `UPSTREAM_HOST` | `web:8000` | Target FastAPI application host and port within the internal network. |
+| `MEDIA_PUBLIC_ORIGIN` | empty | Public origin of the photo bucket (for example `https://media.example.org`), added to the CSP `img-src`. This file is for development; the production CSP is defined in the private infrastructure repository. |
 
 ---
 

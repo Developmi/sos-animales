@@ -19,6 +19,8 @@ from app.config import settings
 from app.database import get_db
 from app.main import app
 
+pytestmark = pytest.mark.usefixtures("public_animal_form")
+
 TEST_ADMIN_PASSWORD = "test_admin_password_123"
 TEST_ADMIN_PASSWORD_HASH = bcrypt.hashpw(
     TEST_ADMIN_PASSWORD.encode("utf-8"), bcrypt.gensalt()

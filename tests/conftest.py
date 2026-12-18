@@ -27,6 +27,12 @@ def reset_security_rate_limits() -> None:
     security._pin_global_attempts.clear()
 
 
+@pytest.fixture
+def public_animal_form(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Open the public animal form, which is closed by default."""
+    monkeypatch.setattr(settings, "PUBLIC_ANIMAL_FORM", True, raising=False)
+
+
 @pytest_asyncio.fixture
 async def engine() -> AsyncGenerator[AsyncEngine, None]:
     # Use TEST_DATABASE_URL if defined, otherwise fallback to settings.DATABASE_URL
