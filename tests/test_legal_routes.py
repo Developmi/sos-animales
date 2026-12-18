@@ -114,3 +114,58 @@ async def test_validation_error_handler_returns_422_json(
     response = await client.get(invalid_route, headers={"accept": "application/json"})
     assert response.status_code == 422
     assert "detail" in response.json()
+
+
+async def _privacy(client: AsyncClient) -> str:
+    response = await client.get("/legal/privacy")
+    assert response.status_code == 200
+    return " ".join(response.text.split())
+
+
+@pytest.mark.asyncio
+async def test_privacy_policy_names_processors_and_the_voter_digest(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "EMAIL_PROVIDER", "resend")
+    monkeypatch.setattr(settings, "PLAUSIBLE_DOMAIN", "sos-animales.test")
+    monkeypatch.setattr(settings, "PLAUSIBLE_URL", "https://plausible.test/script.js")
+    text = await _privacy(client)
+    for processor in (
+        "Cloudflare Turnstile",
+        "Cloudflare R2",
+        "Resend",
+        "Plausible Analytics",
+        "OpenStreetMap",
+        "Unsplash",
+    ):
+        assert processor in text
+    assert "resumen criptográfico con clave" in text
+    assert "/24" in text and "/64" in text
+    for fact in (
+        "sos_voter_token",
+        "sos_panel",
+        "access_token",
+        "cookie-consent",
+        "Ley 1581 de 2012",
+        "Superintendencia de Industria y Comercio",
+        "GPS",
+    ):
+        assert fact in text
+    assert "SOS Animales Colombia" in text
+    assert "!" not in text.split("<h1", 1)[1].split("</main>")[0].replace("<!--", "")
+
+
+@pytest.mark.asyncio
+async def test_privacy_policy_only_names_the_services_in_use(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "EMAIL_PROVIDER", "smtp")
+    monkeypatch.setattr(settings, "PLAUSIBLE_DOMAIN", None)
+    text = await _privacy(client)
+    assert "SMTP" in text
+    assert "Resend" not in text
+    assert "Plausible Analytics" not in text
