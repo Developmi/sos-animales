@@ -145,6 +145,8 @@ PRODUCTION = {
     "R2_SECRET_ACCESS_KEY": "secret",
     "R2_BUCKET_NAME": "bucket",
     "R2_PUBLIC_URL": "https://media.example.org",
+    "TURNSTILE_SITE_KEY": "0x4real",
+    "TURNSTILE_SECRET_KEY": "0x4secret",
     "MEDIA_PUBLIC_ORIGIN": "https://media.example.org",
 }
 

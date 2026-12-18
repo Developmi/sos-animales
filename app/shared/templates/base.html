@@ -27,6 +27,8 @@
 
     <!-- HTMX Offline Vendored (Zero-CDN) -->
     <script src="{{ url_for('static', path='js/vendor/htmx.min.js') }}"></script>
+    <script src="{{ url_for('static', path='js/turnstile.js') }}"></script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=renderTurnstileWidgets" async defer></script>
     <script>
       // Permite que HTMX intercambie y muestre respuestas de error (400, 422, 500) formateadas
       document.addEventListener("DOMContentLoaded", function() {

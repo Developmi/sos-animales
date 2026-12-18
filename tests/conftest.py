@@ -1,6 +1,7 @@
 """Shared pytest fixtures across all domain test suites."""
 
 import io
+import itertools
 import os
 from collections.abc import AsyncGenerator
 from pathlib import Path
@@ -24,7 +25,6 @@ from app.shared import security
 def reset_security_rate_limits() -> None:
     """Ensure in-memory rate-limit fallbacks are clean for every test."""
     security._action_fallback.clear()
-    security._vote_fallback.clear()
     security._create_update_fallback.clear()
     security._pin_attempts.clear()
     security._pin_global_attempts.clear()
@@ -92,3 +92,12 @@ def isolated_media_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Never write test photos into the working tree."""
     monkeypatch.setattr(settings, "MEDIA_LOCAL_DIR", str(tmp_path / "media"))
     monkeypatch.setattr(settings, "R2_ENDPOINT", None)
+
+
+_networks = itertools.count()
+
+
+def next_ip() -> str:
+    """An address on a network no other vote has used."""
+    number = next(_networks)
+    return f"10.{number // 256 % 256}.{number % 256}.1"

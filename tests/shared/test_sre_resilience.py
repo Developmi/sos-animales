@@ -23,9 +23,7 @@ from app.main import app
 from app.shared.media import ProcessedImage, store_images
 from app.shared.security import (
     _pin_attempts,
-    _vote_fallback,
     check_pin_rate_limit,
-    check_rate_limit,
     record_failed_pin_attempt,
 )
 
@@ -42,27 +40,6 @@ async def app_client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, No
     ) as ac:
         yield ac
     app.dependency_overrides.clear()
-
-
-@pytest.mark.asyncio
-async def test_valkey_mid_request_outage_fallback_in_rate_limit() -> None:
-    """If Valkey raises ConnectionError mid-request, check_rate_limit must fall back to in-memory gracefully."""
-    mock_valkey = MagicMock()
-    mock_valkey.set.side_effect = ConnectionError("Valkey cluster connection dropped")
-
-    test_ip = "192.168.1.99"
-    test_update_id = 8888
-    # Clear previous fallback state
-    _vote_fallback.pop((test_ip, test_update_id), None)
-
-    with patch("app.shared.cache.valkey_client", mock_valkey):
-        # First vote should succeed using in-memory fallback
-        allowed_1 = await check_rate_limit(test_ip, test_update_id, window_seconds=900)
-        assert allowed_1 is True
-
-        # Second vote within window should be blocked by in-memory fallback
-        allowed_2 = await check_rate_limit(test_ip, test_update_id, window_seconds=900)
-        assert allowed_2 is False
 
 
 @pytest.mark.asyncio

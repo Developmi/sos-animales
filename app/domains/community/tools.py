@@ -1,21 +1,23 @@
 """Pure business logic functions for the community domain.
 
 - register_update: records a new community update report.
-- add_vote / cast_vote: registers community vote and updates consensus status when reaching threshold.
+- cast_vote: registers one vote per network and browser, then applies the consensus.
 - get_entity_updates: retrieves existing updates for a campaign or animal ordered by vote count.
 """
 
 from datetime import UTC, datetime
 
-from sqlalchemy import select
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.domains.animals.models import AnimalProfile
-from app.domains.community.models import CommunityUpdate
+from app.domains.community.models import CommunityUpdate, CommunityVote
 from app.domains.sources.models import Source
 from app.domains.sources.tools import is_public_source
 from app.domains.sterilization.models import Campaign
+from app.shared.ip_privacy import network_group, vote_key
 
 
 async def _is_public(
@@ -30,14 +32,49 @@ async def _is_public(
     return result.scalar_one_or_none() is not None
 
 
+class DuplicateVoteError(Exception):
+    """This network or browser already voted on the report."""
+
+
+def _vote_rows(update_id: int, ip: str, cookie_id: str | None) -> list[CommunityVote]:
+    voters = [("net", network_group(ip))]
+    if cookie_id:
+        voters.append(("cookie", f"cookie:{cookie_id}"))
+    return [
+        CommunityVote(
+            update_id=update_id, kind=kind, voter_key=vote_key(update_id, voter)
+        )
+        for kind, voter in voters
+    ]
+
+
+async def voted_update_ids(
+    db: AsyncSession, update_ids: list[int], ip: str, cookie_id: str | None
+) -> list[int]:
+    """The reports among `update_ids` that this voter already counted for."""
+    keys = [
+        row.voter_key
+        for update_id in update_ids
+        for row in _vote_rows(update_id, ip, cookie_id)
+    ]
+    result = await db.execute(
+        select(CommunityVote.update_id)
+        .where(CommunityVote.voter_key.in_(keys))
+        .distinct()
+    )
+    return list(result.scalars().all())
+
+
 async def register_update(
     db: AsyncSession,
     update_type: str,
+    voter_ip: str,
     note: str | None = None,
     campaign_id: int | None = None,
     animal_id: int | None = None,
+    cookie_id: str | None = None,
 ) -> CommunityUpdate:
-    """Register a new community report."""
+    """Register a new community report; its author is the first voter."""
 
     if campaign_id is not None:
         if not await _is_public(db, Campaign, campaign_id):
@@ -56,23 +93,11 @@ async def register_update(
     )
 
     db.add(new_update)
+    await db.flush()
+    db.add_all(_vote_rows(new_update.id, voter_ip, cookie_id))
     await db.commit()
     await db.refresh(new_update)
     return new_update
-
-
-async def add_vote(db: AsyncSession, update_id: int) -> int | None:
-    """Increment vote count on an existing update and return total votes."""
-    result = await db.execute(
-        select(CommunityUpdate).where(CommunityUpdate.id == update_id)
-    )
-    update_obj = result.scalar_one_or_none()
-
-    if update_obj:
-        update_obj.votes += 1
-        await db.commit()
-        return update_obj.votes
-    return None
 
 
 async def get_entity_updates(
@@ -98,10 +123,16 @@ async def get_entity_updates(
     return list(result.scalars().all())
 
 
-async def cast_vote(db: AsyncSession, update_id: int) -> CommunityUpdate | None:
-    """Cast a vote. If consensus threshold is met, update official entity status."""
+async def cast_vote(
+    db: AsyncSession, update_id: int, ip: str, cookie_id: str | None = None
+) -> CommunityUpdate | None:
+    """Cast a vote. If consensus threshold is met, update official entity status.
+
+    Raises DuplicateVoteError when the network or the browser already voted.
+    """
+    # The row lock keeps concurrent votes from counting past each other
     result = await db.execute(
-        select(CommunityUpdate).where(CommunityUpdate.id == update_id)
+        select(CommunityUpdate).where(CommunityUpdate.id == update_id).with_for_update()
     )
     update_obj = result.scalar_one_or_none()
 
@@ -116,7 +147,19 @@ async def cast_vote(db: AsyncSession, update_id: int) -> CommunityUpdate | None:
     ):
         return None
 
-    update_obj.votes += 1
+    db.add_all(_vote_rows(update_id, ip, cookie_id))
+    try:
+        await db.flush()
+    except IntegrityError as error:
+        await db.rollback()
+        raise DuplicateVoteError from error
+    counted = await db.execute(
+        select(func.count(CommunityVote.voter_key.distinct())).where(
+            CommunityVote.update_id == update_id, CommunityVote.kind == "net"
+        )
+    )
+    # Read cache for listing and ordering
+    update_obj.votes = counted.scalar_one()
 
     # --- Conflict resolution mechanism ---
     if update_obj.votes >= settings.COMMUNITY_VOTE_THRESHOLD:

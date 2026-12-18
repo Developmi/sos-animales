@@ -42,6 +42,7 @@ from app.shared.errors import public_message
 from app.shared.geo import get_active_municipalities, get_grouped_municipalities
 from app.shared.models.location import Department, Municipality
 from app.shared.security import check_action_rate_limit, get_client_ip
+from app.shared.turnstile import require_turnstile
 
 logger = logging.getLogger(__name__)
 
@@ -257,7 +258,11 @@ async def campaign_detail_page(
     )
 
 
-@router.post("/confirm/{entity_type}/{entity_id}", response_class=HTMLResponse)
+@router.post(
+    "/confirm/{entity_type}/{entity_id}",
+    response_class=HTMLResponse,
+    dependencies=[Depends(require_turnstile)],
+)
 async def confirm_freshness(
     request: Request,
     entity_type: str,

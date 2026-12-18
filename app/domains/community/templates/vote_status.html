@@ -1,5 +1,6 @@
 <!-- Fragmento: muestra cuántos votos lleva una actualización vs. el mínimo requerido -->
 {% import "macros/icons.html" as icons %}
+{% import "macros/turnstile.html" as turnstile with context %}
 
 {% if update.votes >= threshold %}
   <span class="vote-btn-done" title="Verificado colectivamente por la comunidad">
@@ -10,12 +11,10 @@
     {{ icons.check("", 13) }} <span>Voto registrado ({{ update.votes }}/{{ threshold }})</span>
   </span>
 {% else %}
-  <button 
-    type="button"
-    class="vote-btn-active" 
-    hx-post="/community/{{ update.id }}/vote" 
-    hx-swap="outerHTML" 
-    title="Validar y confirmar este reporte ciudadano">
-    {{ icons.paw_heart("", 13) }} <span>Validar reporte ({{ update.votes }}/{{ threshold }})</span>
-  </button>
+  <form hx-post="/community/{{ update.id }}/vote" hx-swap="outerHTML" style="margin: 0;">
+    {{ turnstile.widget() }}
+    <button type="submit" class="vote-btn-active" title="Validar y confirmar este reporte ciudadano">
+      {{ icons.paw_heart("", 13) }} <span>Validar reporte ({{ update.votes }}/{{ threshold }})</span>
+    </button>
+  </form>
 {% endif %}

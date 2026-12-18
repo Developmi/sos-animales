@@ -3,11 +3,8 @@
 - generate_pin: generates secure 4-digit numeric PIN (secrets.randbelow).
 - hash_pin: hashes PIN with bcrypt (plaintext PIN is never persisted).
 - verify_pin: verifies raw PIN against stored bcrypt hash.
-- check_rate_limit: verifies anonymized IP/subnet + optional voter token rate limits against Valkey.
 - check_create_update_rate_limit: limits creation of community reports per actor and target entity.
 - check_action_rate_limit: generic sliding/window rate limiter for public write endpoints.
-- mark_as_voted: records a vote in Valkey using anonymized actor digest.
-- has_voted_recently: checks if an actor has recently voted without altering state.
 - check_pin_rate_limit: limits PIN brute-force attempts per actor AND enforces a global per-entity circuit breaker.
 - reset_pin_attempts: clears failed PIN attempts after successful verification.
 - get_client_ip: resolves real client IP behind trusted reverse proxies (TRUSTED_PROXY_IPS CIDR).
@@ -29,7 +26,6 @@ from app.shared.ip_privacy import anonymize_ip, resolve_trusted_client_ip
 logger = logging.getLogger(__name__)
 
 # ponytail: in-memory fallback when Valkey is down, keyed by anonymized digest
-_vote_fallback: dict[tuple[str, int], float] = {}
 _create_update_fallback: dict[tuple[str, str], float] = {}
 _action_fallback: dict[tuple[str, str], list[float]] = {}
 _pin_attempts: dict[tuple[str, int], list[float]] = {}
@@ -56,111 +52,6 @@ def hash_pin(pin: str) -> str:
 def verify_pin(plain_pin: str, hashed_pin: str) -> bool:
     """Verify if raw plaintext PIN matches the stored bcrypt hash."""
     return bcrypt.checkpw(plain_pin.encode("utf-8"), hashed_pin.encode("utf-8"))
-
-
-async def check_rate_limit(
-    ip: str,
-    update_id: int,
-    window_seconds: int = 900,
-    voter_token: str | None = None,
-) -> bool:
-    """Check if an actor (anonymized IP/subnet and optional signed voter cookie) has voted within window.
-
-    Uses Valkey with SET NX for atomic enforcement and falls back to in-memory dictionary.
-    Returns True if allowed to vote, False if blocked by either network digest or voter cookie.
-    """
-    ip_hash = anonymize_ip(ip)
-    key = f"rate_limit:{ip_hash}:{update_id}"
-    voter_key = f"rate_limit:voter:{voter_token}:{update_id}" if voter_token else None
-    valkey = cache.valkey_client or geo.valkey_client
-    try:
-        if valkey is None:
-            raise RuntimeError("Valkey client not initialized")
-        if voter_key is not None and await valkey.exists(voter_key) > 0:
-            return False
-        was_set = await valkey.set(key, "1", ex=window_seconds, nx=True)
-        if was_set is not True:
-            return False
-        if voter_key is not None:
-            await valkey.set(voter_key, "1", ex=window_seconds, nx=True)
-        return True
-    except Exception as e:
-        logger.warning(
-            "Valkey unreachable in check_rate_limit, using memory fallback: %s", e
-        )
-        now = time.time()
-        mem_key = (ip_hash, update_id)
-        voter_mem_key = (f"voter:{voter_token}", update_id) if voter_token else None
-
-        if mem_key in _vote_fallback and now - _vote_fallback[mem_key] < window_seconds:
-            return False
-        if (
-            voter_mem_key is not None
-            and voter_mem_key in _vote_fallback
-            and now - _vote_fallback[voter_mem_key] < window_seconds
-        ):
-            return False
-
-        _vote_fallback[mem_key] = now
-        if voter_mem_key is not None:
-            _vote_fallback[voter_mem_key] = now
-
-        if len(_vote_fallback) > 1000:
-            stale = [k for k, v in _vote_fallback.items() if now - v >= window_seconds]
-            for k in stale:
-                del _vote_fallback[k]
-        return True
-
-
-async def mark_as_voted(
-    ip: str, update_id: int, voter_token: str | None = None
-) -> None:
-    """Record that an actor has voted (used for report creators to seed their initial vote)."""
-    ip_hash = anonymize_ip(ip)
-    key = f"rate_limit:{ip_hash}:{update_id}"
-    voter_key = f"rate_limit:voter:{voter_token}:{update_id}" if voter_token else None
-    valkey = cache.valkey_client or geo.valkey_client
-    try:
-        if valkey is None:
-            raise RuntimeError("Valkey client not initialized")
-        await valkey.set(key, "1", ex=900, nx=True)
-        if voter_key is not None:
-            await valkey.set(voter_key, "1", ex=900, nx=True)
-    except Exception as e:
-        logger.warning("Valkey unreachable in mark_as_voted: %s", e)
-        now = time.time()
-        _vote_fallback[(ip_hash, update_id)] = now
-        if voter_token is not None:
-            _vote_fallback[(f"voter:{voter_token}", update_id)] = now
-
-
-async def has_voted_recently(
-    ip: str, update_id: int, voter_token: str | None = None
-) -> bool:
-    """Query whether the actor is currently rate-limited (key exists in Valkey or memory fallback)."""
-    ip_hash = anonymize_ip(ip)
-    key = f"rate_limit:{ip_hash}:{update_id}"
-    voter_key = f"rate_limit:voter:{voter_token}:{update_id}" if voter_token else None
-    valkey = cache.valkey_client or geo.valkey_client
-    try:
-        if valkey is None:
-            raise RuntimeError("Valkey client not initialized")
-        if await valkey.exists(key) > 0:
-            return True
-        if voter_key is not None and await valkey.exists(voter_key) > 0:
-            return True
-        return False
-    except Exception as e:
-        logger.warning("Valkey unreachable in has_voted_recently: %s", e)
-        now = time.time()
-        mem_key = (ip_hash, update_id)
-        if mem_key in _vote_fallback and now - _vote_fallback[mem_key] < 900:
-            return True
-        if voter_token is not None:
-            v_key = (f"voter:{voter_token}", update_id)
-            if v_key in _vote_fallback and now - _vote_fallback[v_key] < 900:
-                return True
-        return False
 
 
 async def check_pin_rate_limit(

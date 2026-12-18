@@ -28,6 +28,7 @@ from app.shared.errors import public_message
 from app.shared.geo import get_grouped_municipalities
 from app.shared.ip_privacy import is_terms_accepted
 from app.shared.security import check_action_rate_limit, get_client_ip
+from app.shared.turnstile import require_turnstile
 
 logger = logging.getLogger(__name__)
 
@@ -56,7 +57,11 @@ async def get_register_form(
     )
 
 
-@router.post("/register", response_class=HTMLResponse)
+@router.post(
+    "/register",
+    response_class=HTMLResponse,
+    dependencies=[Depends(require_turnstile)],
+)
 async def post_register_form(
     request: Request,
     name: str = Form(...),

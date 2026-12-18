@@ -3,7 +3,6 @@ IPv6 /64 Subnet Normalization, Signed Voter Cookie, and Global Per-Entity PIN Ci
 """
 
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
 
 import pytest
 from pydantic import ValidationError
@@ -93,21 +92,6 @@ def test_ipv6_64_subnet_normalization_and_hmac_anonymization() -> None:
     token_v4 = anonymize_ip(raw_ipv4)
     assert raw_ipv4 not in token_v4
     assert len(token_v4) == 32
-
-
-@pytest.mark.asyncio
-async def test_valkey_keys_never_store_raw_ip(monkeypatch: pytest.MonkeyPatch) -> None:
-    """All rate-limit keys stored in Valkey must use the HMAC-SHA256 anonymized digest, never plaintext IP."""
-    mock_valkey = AsyncMock()
-    mock_valkey.set = AsyncMock(return_value=True)
-    monkeypatch.setattr(cache, "valkey_client", mock_valkey)
-
-    raw_ip = "203.0.113.88"
-    await security.check_rate_limit(raw_ip, update_id=42)
-
-    called_key = mock_valkey.set.call_args[0][0]
-    assert raw_ip not in called_key
-    assert called_key.startswith("rate_limit:")
 
 
 @pytest.mark.asyncio

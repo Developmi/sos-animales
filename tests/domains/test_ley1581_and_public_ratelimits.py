@@ -14,7 +14,6 @@ from app.domains.community import router as community_router
 from app.domains.sources import router as sources_router
 from app.domains.sterilization import router as sterilization_router
 from app.shared import cache, security
-from app.shared.ip_privacy import VOTER_COOKIE_NAME
 from tests.conftest import jpeg_bytes
 
 
@@ -141,39 +140,6 @@ async def test_community_update_requires_accept_terms(
     )
     assert resp.status_code == 400
     assert "Ley 1581" in bytes(resp.body).decode("utf-8")
-
-
-@pytest.mark.asyncio
-async def test_community_vote_blocks_ip_rotation_via_signed_voter_cookie(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """A voter who rotates IP (4G airplane mode) but keeps sos_voter_token cookie cannot vote twice."""
-    monkeypatch.setattr(cache, "valkey_client", None)
-    security._vote_fallback.clear()
-
-    fake_update = SimpleNamespace(id=99, votes=1, update_type="confirmed")
-    monkeypatch.setattr(
-        community_router, "cast_vote", AsyncMock(return_value=fake_update)
-    )
-    db = AsyncMock()
-
-    # First vote from IP 1 (no cookie yet) -> succeeds and sets signed cookie
-    req1 = _make_req("203.0.113.41", cookies={})
-    resp1 = await community_router.vote_for_update_htmx(
-        request=req1, update_id=99, db=db
-    )
-    set_cookie_header = resp1.headers.get("set-cookie", "")
-    assert VOTER_COOKIE_NAME in set_cookie_header
-
-    # Extract cookie value
-    cookie_val = set_cookie_header.split(f"{VOTER_COOKIE_NAME}=")[1].split(";")[0]
-
-    # Second vote from a DIFFERENT IP (203.0.113.42) carrying the same signed voter cookie -> BLOCKED
-    req2 = _make_req("203.0.113.42", cookies={VOTER_COOKIE_NAME: cookie_val})
-    resp2 = await community_router.vote_for_update_htmx(
-        request=req2, update_id=99, db=db
-    )
-    assert "Ya votaste" in bytes(resp2.body).decode("utf-8")
 
 
 @pytest.mark.asyncio

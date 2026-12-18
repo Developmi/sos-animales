@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `MEDIA_PUBLIC_ORIGIN` for the development proxy CSP `img-src`.
 - Photo pipeline: content validation, metadata and GPS removal, WebP resize and thumbnails.
 - `APP_ENV`: production refuses to start without object storage.
+- Cloudflare Turnstile on public forms.
+- One community vote per network (IPv4 /24, IPv6 /64) and browser, stored as keyed digests.
 
 ### Removed
 - The external placeholder image used when R2 was not configured.

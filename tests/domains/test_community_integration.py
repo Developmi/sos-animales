@@ -27,6 +27,7 @@ from app.domains.sources.models import Source
 from app.domains.sterilization.models import Campaign
 from app.domains.sterilization.tools import create_new_campaign
 from app.main import app
+from tests.conftest import next_ip
 
 
 @pytest_asyncio.fixture
@@ -187,6 +188,7 @@ async def test_vote_for_update_rate_limiting_blocks_second_vote(
         update_type="adopted",
         note="Fue adoptada por una familia de Bosa",
         animal_id=animal.id,
+        voter_ip=next_ip(),
     )
 
     # First vote from test client (IP: 127.0.0.1)
@@ -199,7 +201,7 @@ async def test_vote_for_update_rate_limiting_blocks_second_vote(
     # Second vote from the same IP must be rejected
     res2 = await app_client.post(f"/community/{update.id}/vote")
     assert res2.status_code == 200
-    assert "ya votaste" in res2.text.lower()
+    assert "ya registraste" in res2.text.lower()
 
 
 @pytest.mark.asyncio
@@ -239,11 +241,12 @@ async def test_confirmed_vote_at_threshold_updates_campaign_freshness(
         update_type="confirmed",
         note="Vecinos confirman que la jornada sigue en pie",
         campaign_id=camp.id,
+        voter_ip=next_ip(),
     )
 
     # Vote until community consensus threshold is reached
     for _ in range(settings.COMMUNITY_VOTE_THRESHOLD - 1):
-        await cast_vote(db_session, update.id)
+        await cast_vote(db_session, update.id, next_ip())
 
     # Refresh campaign and verify last_confirmed_at was updated
     stmt = select(Campaign).where(Campaign.id == camp.id)

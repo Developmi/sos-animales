@@ -39,6 +39,10 @@ class Settings(BaseSettings):
     SMTP_PASSWORD: str = ""
     FROM_EMAIL: str = "noreply@sos-animales.org"
 
+    # Cloudflare Turnstile; the defaults are Cloudflare's always-pass test keys
+    TURNSTILE_SITE_KEY: str | None = "1x00000000000000000000AA"
+    TURNSTILE_SECRET_KEY: str | None = "1x0000000000000000000000000000000AA"
+
     # "production" refuses to start without object storage
     APP_ENV: Literal["development", "production"] = "development"
     # Photo directory in development when R2 is not configured
@@ -132,6 +136,12 @@ class Settings(BaseSettings):
                 "MEDIA_PUBLIC_ORIGIN",
             )
             if not getattr(self, name)
+        ]
+        missing += [
+            name
+            for name in ("TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY")
+            # Cloudflare's test keys all carry a long run of zeros
+            if not (value := getattr(self, name)) or "0000000000000000" in value
         ]
         if missing:
             raise ValueError(f"APP_ENV=production requires: {', '.join(missing)}")
