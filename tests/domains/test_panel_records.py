@@ -1,7 +1,7 @@
 """What a signed-in organization can do with its own animals and campaigns."""
 
 from collections.abc import AsyncGenerator
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from unittest.mock import AsyncMock
@@ -344,6 +344,57 @@ async def test_adopted_animal_stays_adopted(
     assert animal.status == before
     recorded = [a for a, _, _ in await _actions(db_session, source.id)]
     assert "animal_available" not in recorded
+
+
+@pytest.mark.asyncio
+async def test_editing_a_campaign_confirms_it_again(
+    panel_client: AsyncClient, db_session: AsyncSession, source: Source
+) -> None:
+    await panel_client.post("/panel/jornadas", data=CAMPAIGN, headers=ORIGIN)
+    [campaign] = await _campaigns(db_session, source.id)
+    old = datetime.now(UTC) - timedelta(days=30)
+    campaign.created_at = campaign.last_confirmed_at = old
+    await db_session.commit()
+
+    refused = await panel_client.post(
+        f"/panel/jornadas/{campaign.id}",
+        data=CAMPAIGN | {"species": []},
+        headers=ORIGIN,
+    )
+    assert refused.status_code == 400
+    await db_session.refresh(campaign)
+    assert campaign.last_confirmed_at == old
+
+    await panel_client.post(
+        f"/panel/jornadas/{campaign.id}", data=CAMPAIGN, headers=ORIGIN
+    )
+    await db_session.refresh(campaign)
+    assert campaign.last_confirmed_at is not None
+    assert campaign.last_confirmed_at > datetime.now(UTC) - timedelta(minutes=1)
+    assert "oculta al público" not in (await panel_client.get("/panel")).text
+
+
+@pytest.mark.asyncio
+async def test_campaign_date_is_compared_with_the_colombian_clock(
+    panel_client: AsyncClient, db_session: AsyncSession, source: Source
+) -> None:
+    now = datetime.now(timezone(timedelta(hours=-5))).replace(second=0, microsecond=0)
+    past = (now - timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M")
+    soon = (now + timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M")
+
+    refused = await panel_client.post(
+        "/panel/jornadas", data=CAMPAIGN | {"starts_at": past}, headers=ORIGIN
+    )
+    assert refused.status_code == 400
+    response = await panel_client.post(
+        "/panel/jornadas", data=CAMPAIGN | {"starts_at": soon}, headers=ORIGIN
+    )
+    assert response.status_code == 303
+    # Stored and shown as typed, as before
+    [campaign] = await _campaigns(db_session, source.id)
+    assert campaign.starts_at.astimezone(UTC).strftime("%Y-%m-%dT%H:%M") == soon
+    form = await panel_client.get(f"/panel/jornadas/{campaign.id}")
+    assert f'value="{soon}"' in form.text
 
 
 @pytest.mark.asyncio
