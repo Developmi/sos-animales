@@ -27,7 +27,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.database import get_db
 from app.domains.auth.middleware import require_auth
-from app.domains.sources.tools import public_sources_query
+from app.domains.sources.tools import get_public_source, public_sources_query
 from app.domains.sterilization.schemas import CampaignCreate, FixedPointCreate
 from app.domains.sterilization.tools import (
     confirm_entity_freshness,
@@ -51,6 +51,12 @@ templates = Jinja2Templates(
     directory=["app/domains/sterilization/templates", "app/shared/templates"]
 )
 templates.env.globals["settings"] = settings
+
+
+async def _require_public_source(db: AsyncSession, source_id: int) -> None:
+    """Records of a non-public source would be invisible, so refuse to create them."""
+    if not await get_public_source(db, source_id):
+        raise ValueError("La organización debe estar verificada y activa")
 
 
 @router.get("/new", response_class=HTMLResponse)
@@ -106,6 +112,7 @@ async def post_new_campaign(
             booking_url=booking_url,
             source_url=source_url,
         )
+        await _require_public_source(db, source_id)
         result = await create_new_campaign(
             db, source_id, campaign_data.model_dump(), address
         )
@@ -211,6 +218,7 @@ async def post_new_fixed_point(
             requirements=requirements,
             source_url=source_url,
         )
+        await _require_public_source(db, source_id)
         fp = await create_new_fixed_point(db, source_id, fp_data.model_dump())
     except Exception as e:
         logger.warning("Fixed point creation failed", exc_info=True)

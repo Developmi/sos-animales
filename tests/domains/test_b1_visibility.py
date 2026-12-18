@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
 from app.domains.animals.models import AnimalProfile
+from app.domains.auth.middleware import require_auth
 from app.domains.community.models import CommunityUpdate
 from app.domains.sources.models import Source
 from app.domains.sterilization.models import Campaign
@@ -137,6 +138,7 @@ async def test_public_source_and_its_records_are_visible_and_escaped(
         assert XSS not in response.text
     listing = await client.get("/animals/list?municipality=Zzqville")
     assert str(escape(XSS)) in listing.text
+    assert f"/animals/{animal_id}'" in listing.text
     assert "Zzqville" in await get_active_municipalities(db_session)
 
 
@@ -152,7 +154,8 @@ async def test_profile_does_not_put_names_inside_inline_javascript(
     await db_session.commit()
 
     response = await client.get(f"/animals/{animal_id}")
-    assert not re.search(r'onclick="[^"]*x&#39;\)', response.text)
+    assert "Foto de x\\u0027);alert(1)" in response.text
+    assert "Foto de x');alert" not in response.text
 
 
 async def test_public_animal_form_is_closed_by_default(client: AsyncClient) -> None:
@@ -232,7 +235,8 @@ async def test_key_handlers_do_not_put_names_inside_javascript_strings(
     await db_session.commit()
 
     response = await client.get(f"/animals/{animal_id}")
-    assert not re.search(r'onkeydown="[^"]*x&#39;\)', response.text)
+    handlers = re.findall(r"onkeydown='([^']*)'", response.text)
+    assert any("Foto de x\\u0027);alert(1)" in h for h in handlers)
 
 
 @pytest.mark.parametrize(("status", "active"), HIDDEN)
@@ -259,3 +263,28 @@ async def test_hidden_records_cannot_be_reported_listed_voted_or_renewed(
     assert (
         await client.post(f"/sterilization/confirm/campaign/{campaign_id}")
     ).status_code == 404
+
+
+@pytest.mark.parametrize(
+    "path", ["/sterilization/new", "/sterilization/fixed-points/new"]
+)
+async def test_admin_cannot_publish_under_a_non_public_source(
+    client: AsyncClient, db_session: AsyncSession, path: str
+) -> None:
+    source = await make_source(db_session, "pending", True)
+    app.dependency_overrides[require_auth] = lambda: None
+    response = await client.post(
+        path,
+        data={
+            "source_id": str(source.id),
+            "title": "Jornada Zzq",
+            "name": "Punto Zzq",
+            "municipality": "Zzqville",
+            "address": "Calle 1",
+            "schedule_text": "Lunes",
+            "starts_at": "2027-01-10T10:00:00",
+            "species": "canino",
+        },
+    )
+    assert response.status_code == 400
+    assert "verificada y activa" in response.text

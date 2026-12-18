@@ -428,3 +428,28 @@ async def test_admin_source_edit_keeps_a_valid_contact_email(
     changed = stored != "old@example.org"
     assert ("changed the contact email" in caplog.text) is changed
     assert "new@example.org" not in caplog.text
+
+
+async def test_admin_must_add_an_email_to_a_source_that_has_none(
+    admin_client: AsyncClient, db_session: AsyncSession
+) -> None:
+    source = Source(
+        name="Sin Correo Admin Zzq",
+        type="community",
+        municipality="Zzqville",
+        department="Antioquia",
+        status="verified",
+    )
+    db_session.add(source)
+    await db_session.commit()
+
+    response = await admin_client.post(
+        f"/admin/sources/{source.id}/edit",
+        data={
+            "name": source.name,
+            "type": "community",
+            "municipality": "Zzqville",
+            "department": "Antioquia",
+        },
+    )
+    assert response.status_code == 400
