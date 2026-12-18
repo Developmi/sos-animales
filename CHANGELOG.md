@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The anonymous animal publishing form is closed by default (`PUBLIC_ANIMAL_FORM=false`).
 - Escaped user data in HTML responses and inline handlers; error pages no longer expose exception text.
 - Organization registration requires a valid contact email; removed the placeholder recipient addresses.
+- The admin organization editor also requires a valid contact email and logs when it changes.
 
 ### Added
 - `MEDIA_PUBLIC_ORIGIN` for the development proxy CSP `img-src`.

@@ -1,4 +1,5 @@
 import hmac
+import logging
 from datetime import UTC, datetime, timedelta
 
 import bcrypt
@@ -7,6 +8,7 @@ from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 from markupsafe import escape
+from pydantic import EmailStr, TypeAdapter, ValidationError
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -20,6 +22,10 @@ from app.domains.sources.models import Source
 from app.domains.sterilization.models import Campaign, FixedPoint
 from app.shared import maintenance
 from app.shared.security import get_client_ip
+
+logger = logging.getLogger(__name__)
+
+_EMAIL: TypeAdapter[str] = TypeAdapter(EmailStr)
 
 router = APIRouter(tags=["auth"])
 
@@ -254,7 +260,6 @@ async def admin_post_source_edit(
     type: str = Form(...),
     municipality: str = Form(...),
     department: str = Form(...),
-    contact_email: str | None = Form(None),
     contact_whatsapp: str | None = Form(None),
     status: str = Form("pending"),
     is_active: bool = Form(False),
@@ -266,11 +271,26 @@ async def admin_post_source_edit(
     ).scalar_one_or_none()
     if not source:
         raise HTTPException(status_code=404, detail="Fundación no encontrada")
+    # An omitted field keeps the current address; an empty or malformed one is refused.
+    # Read the raw form: FastAPI turns an empty field into the default.
+    sent = (await request.form()).get("contact_email")
+    try:
+        new_email = _EMAIL.validate_python(
+            source.contact_email if sent is None else str(sent).strip()
+        )
+    except ValidationError:
+        raise HTTPException(
+            status_code=400,
+            detail="El correo de contacto es obligatorio y debe ser válido",
+        ) from None
+    if new_email != source.contact_email:
+        logger.info("Admin changed the contact email of source %s", source.id)
+
     source.name = name
     source.type = type
     source.municipality = municipality
     source.department = department
-    source.contact_email = contact_email or None
+    source.contact_email = new_email
     source.contact_whatsapp = contact_whatsapp or None
     source.status = status
     source.is_active = is_active
