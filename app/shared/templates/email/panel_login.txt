@@ -1,0 +1,9 @@
+Hola,
+
+Este es el enlace de acceso al panel de {{ name }} en SOS Animales:
+
+{{ link }}
+
+Sirve una sola vez y vence en 15 minutos. Si no lo pediste, ignora este mensaje.
+
+SOS Animales Colombia

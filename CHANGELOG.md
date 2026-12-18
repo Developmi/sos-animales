@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Cloudflare Turnstile on public forms.
 - Community votes only flag a report; the organization confirms or rejects it through a single-use link valid for 72 hours.
 - One community vote per network (IPv4 /24, IPv6 /64) and browser, stored as keyed digests.
+- Organization panel entered through a single-use link sent by email (15 minutes), with a two-hour session, an audit trail and an admin button to send the link.
 
 ### Removed
 - The external placeholder image used when R2 was not configured.

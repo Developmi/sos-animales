@@ -11,6 +11,7 @@ from app.config import settings
 from app.database import Base
 from app.domains.animals import models as animals_models  # noqa: F401
 from app.domains.community import models as community_models  # noqa: F401
+from app.domains.panel import models as panel_models  # noqa: F401
 
 # Import domain models so Base.metadata is fully populated for autogenerate
 from app.domains.sources import models as sources_models  # noqa: F401

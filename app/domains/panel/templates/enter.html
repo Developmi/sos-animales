@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Entrar al panel | SOS Animales Colombia{% endblock %}
+
+{% block content %}
+<section style="max-width: 560px; margin: 32px auto; text-align: center;">
+  <h1 style="font-size: 22px;">Entrar al panel</h1>
+  <form method="post" action="/panel/entrar/{{ token }}">
+    <button type="submit" class="btn-primary">Entrar</button>
+  </form>
+</section>
+{% endblock %}

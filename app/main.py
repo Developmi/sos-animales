@@ -37,6 +37,8 @@ from app.domains.animals.router import router as animals_router
 from app.domains.auth.router import router as auth_router
 from app.domains.community.review_router import router as review_router
 from app.domains.community.router import router as community_router
+from app.domains.panel.router import router as panel_router
+from app.domains.panel.session import PanelLoginRequired
 from app.domains.sources.router import router as sources_router
 from app.domains.sterilization.router import router as sterilization_router
 from app.domains.verification.router import router as verification_router
@@ -148,6 +150,7 @@ app.include_router(animals_router)
 app.include_router(community_router)
 app.include_router(verification_router)
 app.include_router(review_router)
+app.include_router(panel_router)
 app.include_router(auth_router)
 
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
@@ -290,6 +293,11 @@ async def http_exception_handler(
             status_code=exc.status_code,
         )
     return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
+
+
+@app.exception_handler(PanelLoginRequired)
+async def panel_login_handler(request: Request, exc: PanelLoginRequired) -> Response:
+    return RedirectResponse(url="/panel/acceso", status_code=303)
 
 
 @app.exception_handler(ValidationError)

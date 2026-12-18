@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Panel | SOS Animales Colombia{% endblock %}
+
+{% block content %}
+<section style="max-width: 760px; margin: 32px auto;">
+  <h1 style="font-size: 22px;">{{ source.name }}</h1>
+  <form method="post" action="/panel/salir">
+    <button type="submit" class="btn-secondary">Salir</button>
+  </form>
+
+  <h2 style="font-size: 18px;">Animales</h2>
+  <ul>
+    {% for animal in animals %}
+      <li>{{ animal.name }} ({{ animal.status }})</li>
+    {% else %}
+      <li>No hay animales registrados.</li>
+    {% endfor %}
+  </ul>
+
+  <h2 style="font-size: 18px;">Jornadas</h2>
+  <ul>
+    {% for campaign in campaigns %}
+      <li>{{ campaign.title }} ({{ campaign.status }})</li>
+    {% else %}
+      <li>No hay jornadas registradas.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

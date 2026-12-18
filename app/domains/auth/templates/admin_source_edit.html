@@ -65,4 +65,10 @@
       </button>
     </div>
   </form>
+
+  {% if source.status == 'verified' and source.is_active and source.contact_email %}
+  <form method="post" action="/admin/sources/{{ source.id }}/access-link" style="margin-top: 10px; display: flex; justify-content: flex-end;">
+    <button type="submit" class="btn-secondary" style="font-size: 13px; padding: 8px 20px;">Enviar enlace de acceso</button>
+  </form>
+  {% endif %}
 </div>

@@ -4,10 +4,12 @@ import io
 import itertools
 import os
 from collections.abc import AsyncGenerator
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
 import pytest_asyncio
+from httpx import ASGITransport, AsyncClient
 from PIL import Image
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
@@ -17,8 +19,11 @@ from sqlalchemy.ext.asyncio import (
 )
 
 from app.config import settings
-from app.database import Base
-from app.shared import security
+from app.database import Base, get_db
+from app.domains.sources.models import Source
+from app.main import app
+from app.shared import cache, email, security
+from app.shared.signed_links import Purpose, create_link
 
 
 @pytest.fixture(autouse=True)
@@ -101,3 +106,66 @@ def next_ip() -> str:
     """An address on a network no other vote has used."""
     number = next(_networks)
     return f"10.{number // 256 % 256}.{number % 256}.1"
+
+
+ORIGIN = {"Origin": "http://localhost:8000"}
+Sent = list[tuple[str, str, str]]
+
+
+@pytest.fixture
+def outbox(monkeypatch: pytest.MonkeyPatch) -> Sent:
+    """Record emails as (recipient, subject, text) instead of sending them."""
+    sent: Sent = []
+
+    class Recorder:
+        def send(self, to: str, subject: str, text: str, html: str) -> bool:
+            sent.append((to, subject, text))
+            return True
+
+    monkeypatch.setattr(email, "get_email_provider", lambda: Recorder())
+    return sent
+
+
+@pytest_asyncio.fixture
+async def panel_client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
+    """The app over the test transaction, with a real Valkey for the panel."""
+    valkey = cache.init_valkey(settings.VALKEY_URL)
+    async for key in valkey.scan_iter("panel_access:*"):
+        await valkey.delete(key)
+
+    async def override() -> AsyncGenerator[AsyncSession, None]:
+        yield db_session
+
+    app.dependency_overrides[get_db] = override
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://test"
+    ) as http:
+        yield http
+    app.dependency_overrides.pop(get_db, None)
+    await cache.close_valkey()
+
+
+async def make_source(db: AsyncSession, **changes: object) -> Source:
+    values: dict[str, object] = {
+        "name": f"Fundación {next_ip()}",
+        "type": "verified_shelter",
+        "status": "verified",
+        "is_active": True,
+        "municipality": "Bogotá",
+        "department": "Cundinamarca",
+        "contact_email": "huellas@example.org",
+    }
+    source = Source(**(values | changes))
+    db.add(source)
+    await db.commit()
+    return source
+
+
+async def sign_in(client: AsyncClient, db: AsyncSession, source: Source) -> None:
+    """Follow a real access link and keep the session cookie in the client."""
+    token = await create_link(
+        db, Purpose.PANEL_LOGIN, "source", source.id, timedelta(minutes=15)
+    )
+    await db.commit()
+    response = await client.post(f"/panel/entrar/{token}", headers=ORIGIN)
+    assert response.status_code == 303

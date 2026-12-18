@@ -4,7 +4,15 @@ from datetime import UTC, datetime, timedelta
 
 import bcrypt
 import jwt
-from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    Form,
+    HTTPException,
+    Query,
+    Request,
+)
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 from markupsafe import escape
@@ -18,7 +26,10 @@ from app.domains.animals.models import AnimalProfile
 from app.domains.auth import rate_limit
 from app.domains.auth.middleware import require_auth
 from app.domains.community.models import CommunityUpdate
+from app.domains.panel import audit
+from app.domains.panel.access import send_access_link
 from app.domains.sources.models import Source
+from app.domains.sources.tools import get_public_source
 from app.domains.sterilization.models import Campaign, FixedPoint
 from app.shared import maintenance
 from app.shared.security import get_client_ip
@@ -296,6 +307,25 @@ async def admin_post_source_edit(
     source.is_active = is_active
     await db.commit()
     await db.refresh(source)
+    return RedirectResponse(url="/admin/sources", status_code=303)
+
+
+@router.post("/admin/sources/{source_id}/access-link")
+async def admin_send_access_link(
+    source_id: int,
+    background_tasks: BackgroundTasks,
+    _: None = Depends(require_auth),
+    db: AsyncSession = Depends(get_db),
+) -> Response:
+    """Support: send an organization its panel access link."""
+    source = await get_public_source(db, source_id)
+    if source is None or not source.contact_email:
+        raise HTTPException(
+            status_code=400,
+            detail="La organización debe estar verificada, activa y tener correo",
+        )
+    audit.record(db, source.id, "admin_access_link", "source", source.id)
+    await send_access_link(db, source, background_tasks)
     return RedirectResponse(url="/admin/sources", status_code=303)
 
 
