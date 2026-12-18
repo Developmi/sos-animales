@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The admin organization editor also requires a valid contact email and logs when it changes.
 
 ### Added
+- Link previews (Open Graph) on the home page, animals, campaigns and organizations.
+- Open data page `/datos` with CSV files of public records, without contact data, under CC BY 4.0.
+- Daily demand counters without personal data; contact buttons go through `/animals/{id}/contactar`.
+- Prometheus metrics on a separate port (`METRICS_PORT`).
 - Registration confirms the contact email before reaching the admin, who verifies or rejects with a reason; the organization is told by email.
 - Organizations edit their description, logo and WhatsApp from the panel; the public profile shows them.
 - Animals expire after 60 days (`ANIMAL_TTL_DAYS`); organizations renew them from the panel or from an emailed link.

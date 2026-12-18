@@ -3,6 +3,11 @@
 
 {% block title %}{{ source.name }} | SOS Animales Colombia{% endblock %}
 
+{% block meta %}
+  {% import "macros/meta.html" as og %}
+  {{ og.tags(settings.BASE_URL, source.name, source.description or ("Organización de protección animal en " ~ source.municipality ~ "."), "/sources/" ~ source.id, source.logo_url) }}
+{% endblock %}
+
 {% block content %}
 <div class="container shelter-single-view">
   <a href="/sources/" class="breadcrumb-back">

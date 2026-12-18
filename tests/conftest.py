@@ -97,6 +97,12 @@ def isolated_maintenance_flag(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
     monkeypatch.setattr(maintenance, "SENTINEL_FILE_PATH", tmp_path / "maintenance")
 
 
+@pytest.fixture(autouse=True)
+def no_metrics_port(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Test runs must not fight over a real port."""
+    monkeypatch.setattr(settings, "METRICS_PORT", 0, raising=False)
+
+
 _networks = itertools.count()
 
 

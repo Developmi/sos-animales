@@ -35,6 +35,7 @@ from app.domains.sources.tools import (
     register_source,
 )
 from app.domains.sterilization.models import Campaign
+from app.shared import demand
 from app.shared.errors import public_message
 from app.shared.geo import get_grouped_municipalities
 from app.shared.ip_privacy import is_terms_accepted
@@ -124,6 +125,7 @@ async def post_register_form(
         )
         source = await register_source(db, data)
         await send_confirmation(db, source, background_tasks)
+        await demand.record(db, "source_registration")
     except Exception as e:
         logger.warning("Source registration failed", exc_info=True)
         message = public_message(

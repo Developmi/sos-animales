@@ -7,6 +7,7 @@ import httpx
 from fastapi import HTTPException, Request
 
 from app.config import settings
+from app.shared.metrics import TURNSTILE_REJECTED
 from app.shared.security import get_client_ip
 
 logger = logging.getLogger(__name__)
@@ -49,6 +50,7 @@ async def require_turnstile(request: Request) -> None:
     if not await verify_turnstile(
         token if isinstance(token, str) else None, get_client_ip(request)
     ):
+        TURNSTILE_REJECTED.inc()
         raise HTTPException(
             status_code=403,
             detail="No pudimos verificar que eres una persona. Recarga la página e intenta de nuevo.",

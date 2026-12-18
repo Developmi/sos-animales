@@ -37,12 +37,13 @@ from app.domains.animals.router import router as animals_router
 from app.domains.auth.router import router as auth_router
 from app.domains.community.review_router import router as review_router
 from app.domains.community.router import router as community_router
+from app.domains.opendata.router import router as opendata_router
 from app.domains.panel.router import router as panel_router
 from app.domains.panel.session import PanelLoginRequired
 from app.domains.sources.router import router as sources_router
 from app.domains.sterilization.router import router as sterilization_router
 from app.domains.verification.router import router as verification_router
-from app.shared import cache, geo, maintenance
+from app.shared import cache, geo, maintenance, metrics
 
 # ── Global Logging Configuration ──────────────────────────────────────────
 logging.basicConfig(
@@ -77,8 +78,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             "Valkey not reachable on startup (%s); client retained for auto-reconnect",
             e,
         )
+    stop_metrics = metrics.serve(settings.METRICS_PORT)
     yield
     # Shutdown
+    stop_metrics()
     await cache.close_valkey()
     geo.valkey_client = None
     await engine.dispose()
@@ -144,6 +147,10 @@ app.add_middleware(MaintenanceMiddleware)
 # Reverse proxy header support (X-Forwarded-For / X-Forwarded-Proto) via validated CIDR ranges
 app.add_middleware(ProxyHeadersMiddleware, trusted_hosts=settings.TRUSTED_PROXY_IPS)
 
+# Added last, so it is outermost and also sees maintenance responses
+app.add_middleware(metrics.MetricsMiddleware)
+
+app.include_router(opendata_router)
 app.include_router(sources_router)
 app.include_router(sterilization_router)
 app.include_router(animals_router)

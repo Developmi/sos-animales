@@ -33,6 +33,7 @@ from app.domains.sources.models import Source
 from app.domains.sources.tools import get_public_source, public_sources_query
 from app.domains.sterilization.models import Campaign
 from app.domains.sterilization.tools import get_freshness_status
+from app.shared import demand
 from app.shared.security import get_client_ip
 from app.shared.signed_links import LinkError, Purpose, consume_link, open_link
 from app.shared.turnstile import require_turnstile
@@ -119,6 +120,7 @@ async def enter_panel(
         return _gone(request)
     audit.record(db, source.id, "login", "source", source.id)
     await db.commit()
+    await demand.record(db, "panel_login")
     response = RedirectResponse("/panel", status_code=303)
     start_session(response, source.id)
     return response

@@ -5,6 +5,9 @@
 - GET /animals/{id} — detailed animal profile.
 """
 
+from typing import Literal
+from urllib.parse import quote
+
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
@@ -13,6 +16,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.database import get_db
 from app.domains.animals.tools import get_animal_detail, list_animals_by_filters
+from app.shared import demand
+from app.shared.phone import whatsapp_number
 
 router = APIRouter(prefix="/animals", tags=["animals"])
 
@@ -42,6 +47,12 @@ async def get_animals_list_htmx(
 ) -> HTMLResponse:
     """HTMX fragment returning the profile grid."""
     animals = await list_animals_by_filters(db, municipality, species, status=status)
+    # The catalog's first load sends no filters; that is a visit, not a search
+    if municipality is not None or species is not None:
+        dimension = await demand.search_dimension(db, municipality, species)
+        await demand.record(db, "search", dimension)
+        if not animals:
+            await demand.record(db, "search_empty", dimension)
 
     return templates.TemplateResponse(
         request=request, name="profile_list.html", context={"animals": animals}
@@ -63,8 +74,38 @@ async def animal_detail_page(
     if not detail:
         raise HTTPException(status_code=404, detail="Animal no encontrado")
 
+    await demand.record(db, "animal_view", str(animal_id))
     return templates.TemplateResponse(
         request=request,
         name="profile_detail.html",
         context={"animal": detail["animal"], "source": detail["source"]},
     )
+
+
+@router.get("/{animal_id}/contactar")
+async def contact_organization(
+    animal_id: int,
+    canal: Literal["whatsapp", "email"],
+    db: AsyncSession = Depends(get_db),
+) -> RedirectResponse:
+    """Count the click and send the visitor to the organization's channel."""
+    detail = await get_animal_detail(db, animal_id)
+    if not detail:
+        raise HTTPException(status_code=404, detail="Animal no encontrado")
+    animal, source = detail["animal"], detail["source"]
+    text = (
+        f"Hola, vi a {animal.name} en SOS Animales Colombia "
+        "y deseo iniciar el proceso de adopción"
+    )
+    target = None
+    if canal == "whatsapp":
+        number = whatsapp_number(source.contact_whatsapp or "")
+        if number:
+            target = f"https://wa.me/{number}?text={quote(text)}"
+    elif source.contact_email:
+        subject = quote(f"Adopción de {animal.name}")
+        target = f"mailto:{quote(source.contact_email, safe='@')}?subject={subject}"
+    if target is None:
+        raise HTTPException(status_code=404, detail="Canal no disponible")
+    await demand.record(db, "contact_click", str(animal_id))
+    return RedirectResponse(target, status_code=302)

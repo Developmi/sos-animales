@@ -72,6 +72,9 @@ class Settings(BaseSettings):
     # Days an animal stays published before its organization must renew it
     ANIMAL_TTL_DAYS: int = 60
 
+    # Port for Prometheus metrics, never published by the proxy; 0 turns it off
+    METRICS_PORT: int = 9100
+
     # Freshness policy (days)
     FRESHNESS_DAYS: int = 5
     FRESHNESS_HIDE_DAYS: int = 15

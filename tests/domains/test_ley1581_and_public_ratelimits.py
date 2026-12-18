@@ -61,6 +61,7 @@ async def test_sources_register_enforces_rate_limit(
         sources_router, "register_source", AsyncMock(return_value=MagicMock())
     )
     monkeypatch.setattr(sources_router, "send_confirmation", AsyncMock())
+    monkeypatch.setattr("app.shared.demand.record", AsyncMock())
     db = AsyncMock()
 
     for _ in range(10):

@@ -9,6 +9,7 @@ import httpx
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from app.config import settings
+from app.shared.metrics import EMAILS
 
 logger = logging.getLogger(__name__)
 
@@ -254,12 +255,14 @@ def send_email(
     to: str, subject: str, template: str, context: dict[str, object]
 ) -> bool:
     """Render `templates/email/<template>.{txt,html}` and send it."""
-    return get_email_provider().send(
+    sent = get_email_provider().send(
         to,
         " ".join(subject.split()),  # user data must not add mail headers
         _templates.get_template(f"{template}.txt").render(context),
         _templates.get_template(f"{template}.html").render(context),
     )
+    EMAILS.labels("sent" if sent else "failed").inc()
+    return sent
 
 
 def test_smtp_connection(to_email: str | None = None) -> tuple[bool, str]:

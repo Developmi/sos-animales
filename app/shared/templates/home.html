@@ -3,6 +3,11 @@
 
 {% block title %}SOS Animales Colombia | Red Colaborativa de Bienestar Animal{% endblock %}
 
+{% block meta %}
+  {% import "macros/meta.html" as og %}
+  {{ og.tags(settings.BASE_URL, "SOS Animales Colombia", "Adopción, esterilización y organizaciones de protección animal en Colombia.", "/") }}
+{% endblock %}
+
 {% block content %}
 <!-- Hero Banner Area -->
 <section class="banner-hero-container">

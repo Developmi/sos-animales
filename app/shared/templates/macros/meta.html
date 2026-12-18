@@ -1,0 +1,12 @@
+{# Open Graph tags; `path` and relative images are made absolute with BASE_URL #}
+{% macro tags(base_url, title, description, path, image=None) %}
+  {% set base = base_url.rstrip('/') %}
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ title }}">
+  <meta property="og:description" content="{{ description | truncate(200) }}">
+  <meta property="og:url" content="{{ base }}{{ path }}">
+  {% if image %}
+    <meta property="og:image" content="{{ image if '://' in image else base ~ image }}">
+  {% endif %}
+  <meta name="twitter:card" content="summary_large_image">
+{% endmacro %}

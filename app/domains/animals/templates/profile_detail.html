@@ -3,6 +3,11 @@
 
 {% block title %}Conoce a {{ animal.name }} | SOS Animales Colombia{% endblock %}
 
+{% block meta %}
+  {% import "macros/meta.html" as og %}
+  {{ og.tags(settings.BASE_URL, "Conoce a " ~ animal.name, animal.description or (animal.name ~ " busca un hogar en " ~ animal.municipality ~ "."), "/animals/" ~ animal.id, animal.foto_thumb_url or animal.foto_url) }}
+{% endblock %}
+
 {% block content %}
 <div class="container profile-view">
   <a href="/animals/" class="breadcrumb-back">
@@ -172,18 +177,19 @@
         </p>
 
         <div class="shelter-contact-actions">
-          {% if source and (source.contact_whatsapp or source.contact_phone) %}
-            {% set whatsapp_num = (source.contact_whatsapp or source.contact_phone) | replace('+', '') | replace(' ', '') | replace('-', '') %}
-            {% if not whatsapp_num.startswith('57') and whatsapp_num | length == 10 %}
-              {% set whatsapp_num = '57' + whatsapp_num %}
-            {% endif %}
+          {% if source and source.contact_whatsapp %}
             <a 
-              href="https://wa.me/{{ whatsapp_num }}?text={{ ('Hola, vi a ' + animal.name + ' en SOS Animales Colombia y deseo iniciar el proceso de adopción') | urlencode }}" 
+              href="/animals/{{ animal.id }}/contactar?canal=whatsapp" 
               target="_blank" 
-              rel="noopener noreferrer" 
+              rel="nofollow noopener noreferrer" 
               class="btn-primary" 
               style="background: #25D366; border-color: #25D366; box-shadow: 0 4px 14px rgba(37, 211, 102, 0.35); text-decoration: none;">
               {{ icons.whatsapp("", 18) }} Contactar por WhatsApp
+            </a>
+          {% endif %}
+          {% if source and source.contact_email %}
+            <a href="/animals/{{ animal.id }}/contactar?canal=email" rel="nofollow" class="btn-secondary" style="text-decoration: none;">
+              {{ icons.mail("", 18) }} Escribir por correo
             </a>
           {% endif %}
           {% if source %}
