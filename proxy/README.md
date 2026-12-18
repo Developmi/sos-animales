@@ -59,3 +59,7 @@ networks:
 When deploying behind Tailscale on a private VPS:
 1. Ensure `ports: - "127.0.0.1:80:80"` (or your Tailscale interface IP) is bound to prevent unwanted public access.
 2. Caddy automatically passes the client IP through `X-Forwarded-For`, which FastAPI uses for its daily-salted HMAC privacy hashing and voting rate limiting.
+
+## Metrics
+
+The application serves Prometheus metrics on `METRICS_PORT` (9100 by default), a separate port that this proxy does not publish. Keep it that way: scraping over the private network is configured in the private infrastructure repository.

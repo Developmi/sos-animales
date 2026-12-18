@@ -67,3 +67,4 @@ docs/
 *.md
 *.txt
 *.bak
+var/

@@ -13,10 +13,12 @@ from datetime import datetime
 from sqlalchemy import (
     CheckConstraint,
     DateTime,
+    Enum,
     ForeignKey,
     Integer,
     String,
     Text,
+    UniqueConstraint,
     func,
 )
 from sqlalchemy.orm import Mapped, mapped_column
@@ -26,6 +28,10 @@ from app.database import Base
 
 class CommunityUpdate(Base):  # type: ignore[misc]
     __tablename__ = "community_updates"
+    # Not stored: true on the instance returned by the vote that flagged it
+    just_flagged = False
+    # Not stored: whether resolving the report altered the reported record
+    changed = False
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
 
@@ -41,6 +47,17 @@ class CommunityUpdate(Base):  # type: ignore[misc]
     update_type: Mapped[str] = mapped_column(String(30), nullable=False)
     note: Mapped[str | None] = mapped_column(Text, nullable=True)
 
+    # pending -> flagged -> confirmed | rejected | auto_applied
+    status: Mapped[str] = mapped_column(
+        String(20), nullable=False, default="pending", server_default="pending"
+    )
+    flagged_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    resolved_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
     # Community vote counter
     votes: Mapped[int] = mapped_column(Integer, default=0)
 
@@ -55,4 +72,32 @@ class CommunityUpdate(Base):  # type: ignore[misc]
             "(campaign_id IS NULL AND animal_id IS NOT NULL)",
             name="check_single_target",
         ),
+    )
+
+
+class CommunityVote(Base):  # type: ignore[misc]
+    """One voter of one report, stored only as a keyed digest."""
+
+    __tablename__ = "community_votes"
+    __table_args__ = (
+        UniqueConstraint("update_id", "voter_key", name="uq_community_vote_voter"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    update_id: Mapped[int] = mapped_column(
+        ForeignKey("community_updates.id", ondelete="CASCADE"), nullable=False
+    )
+    voter_key: Mapped[str] = mapped_column(String(64), nullable=False)
+    kind: Mapped[str] = mapped_column(
+        Enum(
+            "net",
+            "cookie",
+            name="community_vote_kind",
+            native_enum=False,
+            create_constraint=True,
+        ),
+        nullable=False,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
     )

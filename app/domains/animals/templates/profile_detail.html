@@ -3,6 +3,11 @@
 
 {% block title %}Conoce a {{ animal.name }} | SOS Animales Colombia{% endblock %}
 
+{% block meta %}
+  {% import "macros/meta.html" as og %}
+  {{ og.tags(settings.BASE_URL, "Conoce a " ~ animal.name, animal.description or (animal.name ~ " busca un hogar en " ~ animal.municipality ~ "."), "/animals/" ~ animal.id, animal.foto_thumb_url or animal.foto_url) }}
+{% endblock %}
+
 {% block content %}
 <div class="container profile-view">
   <a href="/animals/" class="breadcrumb-back">
@@ -172,18 +177,19 @@
         </p>
 
         <div class="shelter-contact-actions">
-          {% if source and (source.contact_whatsapp or source.contact_phone) %}
-            {% set whatsapp_num = (source.contact_whatsapp or source.contact_phone) | replace('+', '') | replace(' ', '') | replace('-', '') %}
-            {% if not whatsapp_num.startswith('57') and whatsapp_num | length == 10 %}
-              {% set whatsapp_num = '57' + whatsapp_num %}
-            {% endif %}
+          {% if source and source.contact_whatsapp %}
             <a 
-              href="https://wa.me/{{ whatsapp_num }}?text={{ ('Hola, vi a ' + animal.name + ' en SOS Animales Colombia y deseo iniciar el proceso de adopción') | urlencode }}" 
+              href="/animals/{{ animal.id }}/contactar?canal=whatsapp" 
               target="_blank" 
-              rel="noopener noreferrer" 
+              rel="nofollow noopener noreferrer" 
               class="btn-primary" 
               style="background: #25D366; border-color: #25D366; box-shadow: 0 4px 14px rgba(37, 211, 102, 0.35); text-decoration: none;">
               {{ icons.whatsapp("", 18) }} Contactar por WhatsApp
+            </a>
+          {% endif %}
+          {% if source and source.contact_email %}
+            <a href="/animals/{{ animal.id }}/contactar?canal=email" rel="nofollow" class="btn-secondary" style="text-decoration: none;">
+              {{ icons.mail("", 18) }} Escribir por correo
             </a>
           {% endif %}
           {% if source %}
@@ -196,7 +202,7 @@
     </div>
   </div>
 
-  <!-- Community Updates & PIN Management Section -->
+  <!-- Community Updates -->
   <section class="community-section" aria-labelledby="community-title" style="margin-top: 40px;">
     <h2 id="community-title" style="font-size: 20px; font-weight: 800; color: var(--color-text-main); margin-bottom: 6px;">
       Actualizaciones y Trazabilidad Comunitaria
@@ -227,57 +233,6 @@
       </div>
     </details>
 
-    <!-- PIN Management Accordion -->
-    {% if animal.status == 'available' %}
-      <details class="pin-accordion" style="margin-top: 24px;">
-        <summary class="pin-accordion-summary">
-          <span>¿Eres la fundación o rescatista de {{ animal.name }}? Gestionar o dar de baja con tu PIN</span>
-          {{ icons.chevron_down("", 18) }}
-        </summary>
-        <div class="pin-accordion-body">
-          <p style="font-size: 13px; color: var(--color-text-secondary); margin-bottom: 12px;">
-            Ingresa el código PIN de 4 dígitos enviado a tu correo para gestionar este caso:
-          </p>
-          <div class="pin-input-group" style="display: flex; flex-direction: column; gap: 12px;">
-            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-              <input 
-                type="password" 
-                id="animal-pin-input-{{ animal.id }}"
-                name="pin"
-                class="pin-input" 
-                placeholder="••••" 
-                maxlength="4" 
-                required
-                aria-label="Código PIN de 4 dígitos"
-              />
-              <button 
-                type="button" 
-                class="btn-primary"
-                hx-post="/animals/{{ animal.id }}/adopt"
-                hx-include="#animal-pin-input-{{ animal.id }}"
-                hx-target="#adopt-result"
-                hx-swap="innerHTML"
-              >
-                {{ icons.key_pin("", 18) }} Marcar como Adoptado
-              </button>
-              <button 
-                type="button" 
-                class="btn-secondary"
-                style="color: #BE123C; border-color: #FECDD3;"
-                hx-post="/animals/{{ animal.id }}/deactivate"
-                hx-include="#animal-pin-input-{{ animal.id }}"
-                hx-target="#adopt-result"
-                hx-swap="innerHTML"
-                hx-confirm="¿Deseas retirar y dar de baja esta publicación?"
-              >
-                {{ icons.trash("", 16) }} Dar de baja publicación
-              </button>
-            </div>
-          </div>
-          <div id="adopt-result" style="margin-top: 12px;"></div>
-        </div>
-      </details>
-    {% endif %}
   </section>
 </div>
 

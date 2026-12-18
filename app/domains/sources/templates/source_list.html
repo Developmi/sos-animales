@@ -84,7 +84,7 @@
             </a>
             {% if s.contact_whatsapp %}
               <a 
-                href="https://wa.me/57{{ s.contact_whatsapp | replace('+', '') | replace(' ', '') }}?text=Hola,%20los%20contacto%20a%20trav%C3%A9s%20del%20directorio%20de%20SOS%20Animales%20Colombia" 
+                href="https://wa.me/{{ s.contact_whatsapp | whatsapp_number }}?text=Hola,%20los%20contacto%20a%20trav%C3%A9s%20del%20directorio%20de%20SOS%20Animales%20Colombia" 
                 target="_blank" 
                 rel="noopener noreferrer" 
                 class="btn-secondary" 

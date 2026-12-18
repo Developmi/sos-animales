@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% import "macros/turnstile.html" as turnstile with context %}
+
+{% block title %}Acceso para organizaciones | SOS Animales Colombia{% endblock %}
+
+{% block content %}
+<section style="max-width: 560px; margin: 32px auto;">
+  <h1 style="font-size: 22px;">Acceso para organizaciones</h1>
+  <p>Escribe el correo de contacto de tu organización verificada. Te enviaremos un enlace de acceso que vence en 15 minutos.</p>
+  <form method="post" action="/panel/acceso">
+    <label class="form-label" for="access-email">Correo</label>
+    <input id="access-email" type="email" name="email" maxlength="255" required class="form-control">
+    {{ turnstile.widget() }}
+    <button type="submit" class="btn-primary" style="margin-top: 12px;">Enviar enlace</button>
+  </form>
+</section>
+{% endblock %}

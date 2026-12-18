@@ -38,6 +38,8 @@
         <option value="available" {% if animal.status == 'available' %}selected{% endif %}>Disponible para Adopción</option>
         <option value="adopted" {% if animal.status == 'adopted' or animal.status == 'ADOPTADO' %}selected{% endif %}>Adoptado (Caso Exitoso)</option>
         <option value="in_treatment" {% if animal.status == 'in_treatment' %}selected{% endif %}>En Tratamiento / Recuperación</option>
+        <option value="inactive" {% if animal.status == 'inactive' %}selected{% endif %}>Retirado</option>
+        <option value="expired" {% if animal.status == 'expired' %}selected{% endif %}>Vencido</option>
       </select>
     </div>
 

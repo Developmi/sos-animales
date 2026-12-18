@@ -1,5 +1,3 @@
-from collections.abc import Generator
-from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -7,28 +5,6 @@ from httpx import ASGITransport, AsyncClient
 
 from app.main import app
 from app.shared import maintenance
-
-
-@pytest.fixture(autouse=True)
-def clean_maintenance_state(
-    monkeypatch: pytest.MonkeyPatch,
-) -> Generator[None, None, None]:
-    """Ensure clean maintenance state before each test."""
-    flag_file = Path("/tmp/sos_maintenance.flag")
-    if flag_file.exists():
-        try:
-            flag_file.unlink()
-        except OSError:
-            pass
-
-    # Reset in-memory flag or mock
-    yield
-
-    if flag_file.exists():
-        try:
-            flag_file.unlink()
-        except OSError:
-            pass
 
 
 @pytest.mark.asyncio

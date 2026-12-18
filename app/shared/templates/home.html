@@ -3,6 +3,11 @@
 
 {% block title %}SOS Animales Colombia | Red Colaborativa de Bienestar Animal{% endblock %}
 
+{% block meta %}
+  {% import "macros/meta.html" as og %}
+  {{ og.tags(settings.BASE_URL, "SOS Animales Colombia", "Adopción, esterilización y organizaciones de protección animal en Colombia.", "/") }}
+{% endblock %}
+
 {% block content %}
 <!-- Hero Banner Area -->
 <section class="banner-hero-container">
@@ -61,13 +66,11 @@
         <div class="category-sublabel">Red nacional</div>
       </a>
 
-      {% if settings.PUBLIC_ANIMAL_FORM %}
-      <a href="/animals/new" class="category-card" role="button" tabindex="0">
+      <a href="/panel/acceso" class="category-card" role="button" tabindex="0">
         <div class="category-icon-wrapper">{{ icons.key_pin("", 24) }}</div>
-        <div class="category-label">Publicar con PIN</div>
-        <div class="category-sublabel">Gestión segura 4 dígitos</div>
+        <div class="category-label">Organizaciones</div>
+        <div class="category-sublabel">Acceso por correo</div>
       </a>
-      {% endif %}
     </div>
   </div>
 </section>
@@ -135,8 +138,8 @@
       <div class="trust-item blue-theme">
         <div class="trust-icon-box">{{ icons.key_pin("", 24) }}</div>
         <div>
-          <h3 class="trust-title">Gestión Descentralizada con PIN</h3>
-          <p class="trust-text">Los rescatistas gestionan y cierran sus casos con un código de seguridad único de 4 dígitos, sin contraseñas.</p>
+          <h3 class="trust-title">Gestión sin contraseñas</h3>
+          <p class="trust-text">Las organizaciones verificadas publican y cierran sus casos desde un panel al que entran con un enlace enviado a su correo.</p>
         </div>
       </div>
     </div>

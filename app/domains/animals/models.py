@@ -7,7 +7,7 @@
 - source_id: FK to Source (shelter/rescuer).
 """
 
-from datetime import date, datetime
+from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy import (
     Boolean,
@@ -23,7 +23,12 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.config import settings
 from app.database import Base
+
+
+def default_expiry() -> datetime:
+    return datetime.now(UTC) + timedelta(days=settings.ANIMAL_TTL_DAYS)
 
 
 class AnimalProfile(Base):  # type: ignore[misc]
@@ -46,16 +51,21 @@ class AnimalProfile(Base):  # type: ignore[misc]
     )  # 'pequeno', 'mediano', 'grande'
 
     foto_url: Mapped[str] = mapped_column(String(500), nullable=False)
+    # Small version of the primary photo for lists; empty for older records
+    foto_thumb_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     # Additional photos (up to 4). foto_url remains primary photo.
     foto_urls: Mapped[list[str] | None] = mapped_column(ARRAY(String), nullable=True)
 
-    pin_hash: Mapped[str | None] = mapped_column(
-        String(255), nullable=True
-    )  # bcrypt hash of 4-digit management PIN
-
     status: Mapped[str] = mapped_column(
         String(20), default="available", index=True
-    )  # available, adopted, in_treatment
+    )  # available, adopted, in_treatment, inactive, expired
+    expires_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=default_expiry
+    )
+    # When the organization was warned about the coming expiry
+    renewal_notified_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     is_sterilized: Mapped[bool] = mapped_column(Boolean, default=False)
 
     description: Mapped[str | None] = mapped_column(Text, nullable=True)

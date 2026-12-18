@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} | SOS Animales Colombia{% endblock %}
+
+{% block content %}
+<section style="max-width: 560px; margin: 32px auto; text-align: center;">
+  <h1 style="font-size: 22px;">{{ title }}</h1>
+  <p>{{ text }}</p>
+  <p><a href="/panel">Ir al panel</a></p>
+</section>
+{% endblock %}

@@ -1,10 +1,11 @@
 """Tests for legal routes, custom error handlers, and template wiring."""
 
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Iterator
 
 import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
+from pydantic import BaseModel
 
 from app.main import app
 
@@ -82,24 +83,34 @@ async def test_campaign_form_smoke(client: AsyncClient) -> None:
     assert response.status_code == 200
 
 
+@pytest.fixture
+def invalid_route() -> Iterator[str]:
+    """A route that fails inside its body, as a schema check would."""
+
+    class Payload(BaseModel):
+        count: int
+
+    async def fail() -> None:
+        Payload.model_validate({"count": "x"})
+
+    app.add_api_route("/test-invalid", fail)
+    yield "/test-invalid"
+    app.router.routes.pop()
+
+
 @pytest.mark.asyncio
-async def test_validation_error_handler_returns_422_html(client: AsyncClient) -> None:
-    response = await client.post(
-        "/animals/1/adopt",
-        data={"pin": "invalid-pin-too-long"},
-        headers={"accept": "text/html"},
-    )
+async def test_validation_error_handler_returns_422_html(
+    client: AsyncClient, invalid_route: str
+) -> None:
+    response = await client.get(invalid_route, headers={"accept": "text/html"})
     assert response.status_code == 422
     assert "Datos inválidos" in response.text
 
 
 @pytest.mark.asyncio
-async def test_validation_error_handler_returns_422_json(client: AsyncClient) -> None:
-    response = await client.post(
-        "/animals/1/adopt",
-        data={"pin": "invalid-pin-too-long"},
-        headers={"accept": "application/json"},
-    )
+async def test_validation_error_handler_returns_422_json(
+    client: AsyncClient, invalid_route: str
+) -> None:
+    response = await client.get(invalid_route, headers={"accept": "application/json"})
     assert response.status_code == 422
-    data = response.json()
-    assert "detail" in data
+    assert "detail" in response.json()

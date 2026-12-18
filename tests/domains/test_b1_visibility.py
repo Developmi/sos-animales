@@ -90,13 +90,12 @@ async def test_non_public_source_is_not_listed(
     assert source.name not in response.text
 
 
-async def test_fixed_point_and_animal_forms_hide_pending_source(
+async def test_publishing_forms_hide_pending_source(
     client: AsyncClient,
     db_session: AsyncSession,
-    public_animal_form: None,
 ) -> None:
     source = await make_source(db_session, "pending", True)
-    for path in ("/animals/new", "/sterilization/fixed-points/new"):
+    for path in ("/sterilization/new", "/sterilization/fixed-points/new"):
         response = await client.get(path)
         assert response.status_code == 200
         assert source.name not in response.text
@@ -156,13 +155,6 @@ async def test_profile_does_not_put_names_inside_inline_javascript(
     response = await client.get(f"/animals/{animal_id}")
     assert "Foto de x\\u0027);alert(1)" in response.text
     assert "Foto de x');alert" not in response.text
-
-
-async def test_public_animal_form_is_closed_by_default(client: AsyncClient) -> None:
-    assert (await client.get("/animals/new")).status_code == 404
-    assert (await client.post("/animals/", data={})).status_code == 404
-    home = await client.get("/")
-    assert 'href="/animals/new' not in home.text
 
 
 @pytest.mark.parametrize("email", ["", "not-an-email", None])

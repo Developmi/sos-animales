@@ -3,7 +3,7 @@
 - find_nearby_campaigns: search campaigns by municipality, species, and status.
 - get_campaign_detail: full campaign detail joined with responsible source.
 - create_new_fixed_point: register fixed sterilization clinic/location.
-- create_new_campaign: register new campaign event with geocoding and management PIN.
+- create_new_campaign: register new campaign event with geocoding.
 - confirm_entity_freshness: update freshness timestamp.
 """
 
@@ -18,7 +18,6 @@ from app.domains.sources.models import Source
 from app.domains.sources.tools import is_public_source
 from app.domains.sterilization.models import Campaign, FixedPoint
 from app.shared.geo import geocode_address
-from app.shared.security import generate_pin, hash_pin
 
 
 async def create_new_fixed_point(
@@ -142,25 +141,48 @@ async def get_campaign_detail(
     return None
 
 
-async def create_new_campaign(
-    db: AsyncSession, source_id: int, data: dict[str, Any], address: str
-) -> dict[str, Any]:
-    """Create a new campaign calculating geographical coordinates automatically."""
-
+async def _require_free_title(
+    db: AsyncSession, source_id: int, title: str, campaign_id: int | None = None
+) -> None:
     existing = await db.execute(
-        select(Campaign).where(
-            Campaign.title == data["title"],
+        select(Campaign.id).where(
+            Campaign.title == title,
             Campaign.source_id == source_id,
+            Campaign.id != (campaign_id or 0),
         )
     )
-    if existing.scalar_one_or_none():
+    if existing.first():
         raise ValueError("Ya existe una jornada con ese título para esta fuente")
+
+
+async def update_campaign(
+    db: AsyncSession, campaign: Campaign, data: dict[str, Any], address: str
+) -> None:
+    """Apply the owner's changes, locating the address again if it moved."""
+    await _require_free_title(db, campaign.source_id, data["title"], campaign.id)
+    if (address, data["municipality"]) != (campaign.address, campaign.municipality):
+        campaign.lat, campaign.lng = await geocode_address(
+            address, data["municipality"]
+        )
+    campaign.address = address
+    for field, value in data.items():
+        if field != "data_origin":
+            setattr(campaign, field, value)
+
+
+async def create_new_campaign(
+    db: AsyncSession,
+    source_id: int,
+    data: dict[str, Any],
+    address: str,
+    commit: bool = True,
+) -> Campaign:
+    """Create a new campaign calculating geographical coordinates automatically."""
+
+    await _require_free_title(db, source_id, data["title"])
 
     # 1. Geocode coordinates from address and municipality
     lat, lng = await geocode_address(address, data["municipality"])
-
-    # 2. Cryptographic security PIN
-    raw_pin = generate_pin()
 
     new_camp = Campaign(
         source_id=source_id,
@@ -176,21 +198,16 @@ async def create_new_campaign(
         requirements=data.get("requirements"),
         booking_url=data.get("booking_url"),
         status="scheduled",
-        pin_hash=hash_pin(raw_pin),
         data_origin=data.get("data_origin", "source_submitted"),
         source_url=data.get("source_url"),
     )
 
     db.add(new_camp)
-    await db.commit()
+    # With commit=False the caller adds to the same transaction and commits
+    await (db.commit() if commit else db.flush())
     await db.refresh(new_camp)
 
-    # Fetch organizing source contact email
-    result = await db.execute(select(Source).where(Source.id == source_id))
-    source = result.scalar_one_or_none()
-    contact_email = source.contact_email if source else None
-
-    return {"campaign": new_camp, "raw_pin": raw_pin, "contact_email": contact_email}
+    return new_camp
 
 
 async def confirm_entity_freshness(

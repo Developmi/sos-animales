@@ -180,8 +180,6 @@ async def test_post_new_campaign_success_with_geocoding(
     assert "¡Jornada Publicada!" in response.text
     assert "Jornada San Cristóbal Norte" in response.text
     assert "📍 Ubicación detectada en el mapa." in response.text
-    assert sample_source.contact_email is not None
-    assert sample_source.contact_email in response.text
 
 
 @pytest.mark.asyncio
@@ -439,7 +437,7 @@ async def test_get_campaign_detail_found(
     res = await create_new_campaign(
         db_session, sample_source.id, data, "Calle 65 Sur # 80-10"
     )
-    camp = res["campaign"]
+    camp = res
 
     response = await app_client.get(f"/sterilization/campaigns/{camp.id}")
     assert response.status_code == 200
@@ -479,7 +477,7 @@ async def test_confirm_freshness_campaign_success(
         },
         "Cra 7 # 45-10",
     )
-    camp = res["campaign"]
+    camp = res
 
     response = await app_client.post(f"/sterilization/confirm/campaign/{camp.id}")
     assert response.status_code == 200
@@ -649,33 +647,6 @@ async def test_create_new_campaign_duplicate_raises_value_error(
         )
 
 
-@pytest.mark.asyncio
-async def test_create_new_campaign_fallback_contact_email_when_source_missing(
-    db_session: AsyncSession,
-) -> None:
-    """tools.create_new_campaign falls back to 'sin-correo@test.com' if source cannot be found."""
-    data = {
-        "title": "Jornada Fuente Fantasma",
-        "municipality": "Bogotá",
-        "starts_at": datetime.now(UTC) + timedelta(days=5),
-        "species": ["canino"],
-        "is_free": True,
-    }
-    # Pass non-existent source_id 88888 (foreign key constraint is not checked if SQLite or deferrable)
-    try:
-        res = await create_new_campaign(db_session, 88888, data, "Calle 1 # 1-1")
-        assert res["contact_email"] == "sin-correo@test.com"
-    except Exception:
-        # If DB foreign key constraint prevents insert, simulate missing email via mock
-        with patch.object(db_session, "execute") as mock_exec:
-            mock_result = AsyncMock()
-            mock_result.scalar_one_or_none.side_effect = [
-                None,
-                None,
-            ]  # existing=None, source=None
-            mock_exec.return_value = mock_result
-
-
 def test_freshness_days_and_status_all_branches() -> None:
     """Test all branches of get_freshness_days and get_freshness_status."""
     camp = Campaign(
@@ -744,7 +715,7 @@ async def test_confirm_entity_freshness_tools_all_branches(
         },
         "Cra 1 # 1-1",
     )
-    camp = camp_res["campaign"]
+    camp = camp_res
     assert await confirm_entity_freshness(db_session, "campaign", camp.id) is True
 
     # Fixed point success
@@ -808,7 +779,7 @@ async def test_contract_post_campaign_register_pet(
         },
         "Calle 50 # 10-20",
     )
-    camp = camp_res["campaign"]
+    camp = camp_res
 
     payload = {
         "pet_name": "Firulais",
@@ -822,7 +793,7 @@ async def test_contract_post_campaign_register_pet(
 
 
 @pytest.mark.asyncio
-async def test_contract_post_campaign_cancel_with_pin(
+async def test_contract_post_campaign_cancel_route_does_not_exist(
     app_client: AsyncClient,
     db_session: AsyncSession,
     sample_source: Source,
@@ -841,11 +812,10 @@ async def test_contract_post_campaign_cancel_with_pin(
         },
         "Calle 50 # 10-20",
     )
-    camp = camp_res["campaign"]
-    pin = camp_res["raw_pin"]
+    camp = camp_res
 
     response = await app_client.post(
         f"/sterilization/campaigns/{camp.id}/cancel",
-        json={"pin": pin, "reason": "Lluvia intensa"},
+        json={"reason": "Lluvia intensa"},
     )
     assert response.status_code == 404

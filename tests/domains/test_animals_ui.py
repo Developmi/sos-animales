@@ -12,8 +12,6 @@ from app.domains.animals.tools import create_animal_profile
 from app.domains.sources.models import Source
 from app.main import app
 
-pytestmark = pytest.mark.usefixtures("public_animal_form")
-
 
 @pytest_asyncio.fixture
 async def app_client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
@@ -64,7 +62,7 @@ async def test_animal_detail_has_lightbox_modal_and_trigger(
         },
         "https://r2.sos-animales.org/luna_main.jpg",
     )
-    animal = res["animal"]
+    animal = res
 
     resp = await app_client.get(f"/animals/{animal.id}")
     assert resp.status_code == 200
@@ -108,7 +106,7 @@ async def test_animal_gallery_renders_all_photos_when_three_uploaded(
         },
         "https://r2.sos-animales.org/rocky_main.jpg",
     )
-    animal = res["animal"]
+    animal = res
 
     resp = await app_client.get(f"/animals/{animal.id}")
     assert resp.status_code == 200
@@ -151,7 +149,7 @@ async def test_animal_gallery_renders_when_two_photos_uploaded(
         },
         "https://r2.sos-animales.org/max_main.jpg",
     )
-    animal = res["animal"]
+    animal = res
 
     resp = await app_client.get(f"/animals/{animal.id}")
     assert resp.status_code == 200
@@ -161,18 +159,3 @@ async def test_animal_gallery_renders_when_two_photos_uploaded(
     assert 'class="gallery-thumbs"' in html
     assert "max_main.jpg" in html
     assert "max_extra1.jpg" in html
-
-
-@pytest.mark.asyncio
-async def test_animal_form_has_client_side_terms_validation(
-    app_client: AsyncClient,
-) -> None:
-    """Phase 4: profile_form.html must validate pet-accept-terms in handleAnimalFormSubmit."""
-    resp = await app_client.get("/animals/new")
-    assert resp.status_code == 200
-    html = resp.text
-
-    assert "pet-accept-terms" in html
-    assert "terms.checked" in html, (
-        "handleAnimalFormSubmit must check terms.checked before submitting"
-    )

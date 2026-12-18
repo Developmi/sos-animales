@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Security
+- Retired and expired animals no longer appear on any public page.
+- Booking and reference links must be http or https addresses.
 - Public pages show only verified and active organizations, including their animals, campaigns and municipalities.
 - The anonymous animal publishing form is closed by default (`PUBLIC_ANIMAL_FORM=false`).
 - Escaped user data in HTML responses and inline handlers; error pages no longer expose exception text.
@@ -16,7 +18,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The admin organization editor also requires a valid contact email and logs when it changes.
 
 ### Added
+- Link previews (Open Graph) on the home page, animals, campaigns and organizations.
+- Open data page `/datos` with CSV files of public records, without contact data, under CC BY 4.0.
+- Daily demand counters without personal data; contact buttons go through `/animals/{id}/contactar`.
+- Prometheus metrics on a separate port (`METRICS_PORT`).
+- Registration confirms the contact email before reaching the admin, who verifies or rejects with a reason; the organization is told by email.
+- Organizations edit their description, logo and WhatsApp from the panel; the public profile shows them.
+- Animals expire after 60 days (`ANIMAL_TTL_DAYS`); organizations renew them from the panel or from an emailed link.
+- `python -m app.cli housekeeping` for the private cron: expiry warnings, expired animals, finished campaigns, unanswered reports and purge.
+- `RUN_MIGRATIONS` and `RUN_SEED` switch off those start-up steps.
 - `MEDIA_PUBLIC_ORIGIN` for the development proxy CSP `img-src`.
+- Photo pipeline: content validation, metadata and GPS removal, WebP resize and thumbnails.
+- `APP_ENV`: production refuses to start without object storage.
+- Cloudflare Turnstile on public forms.
+- Community votes only flag a report; the organization confirms or rejects it through a single-use link valid for 72 hours.
+- One community vote per network (IPv4 /24, IPv6 /64) and browser, stored as keyed digests.
+- Organizations publish and manage their animals (photos included) and campaigns from the panel; the administrator is told of new campaigns.
+- Organization panel entered through a single-use link sent by email (15 minutes), with a two-hour session, an audit trail and an admin button to send the link.
+
+### Removed
+- The 4-digit management PIN: database columns (migration), adopt and retire routes, rate limits and emails.
+- The anonymous animal publishing form and `PUBLIC_ANIMAL_FORM`; `/animals/new` redirects to the panel access page.
+- The external placeholder image used when R2 was not configured.
 
 ## [1.3.1] - 2026-12-15
 

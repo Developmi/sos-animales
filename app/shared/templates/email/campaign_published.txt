@@ -1,0 +1,7 @@
+Hola,
+
+{{ source }} publicó la jornada "{{ title }}" desde su panel:
+
+{{ link }}
+
+SOS Animales Colombia

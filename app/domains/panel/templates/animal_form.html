@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% import "_fields.html" as f %}
+
+{% block title %}{% if animal %}Editar animal{% else %}Publicar animal{% endif %} | SOS Animales Colombia{% endblock %}
+
+{% block content %}
+{% set a = animal %}
+<section style="max-width: 640px; margin: 32px auto;">
+  <p><a href="/panel">Volver al panel</a></p>
+  <h1 style="font-size: 22px;">{% if a %}Editar {{ a.name }}{% else %}Publicar animal{% endif %}</h1>
+
+  <form method="post" action="{% if a %}/panel/animales/{{ a.id }}{% else %}/panel/animales{% endif %}"
+        {% if not a %}enctype="multipart/form-data"{% endif %}>
+    {% if not a %}
+      <label class="form-label" for="fotos">Fotos * (entre 1 y {{ max_photos }}; la primera es la principal)</label>
+      <input id="fotos" type="file" name="fotos" accept="image/jpeg,image/png,image/webp" multiple required class="form-control">
+    {% endif %}
+    {{ f.text("name", "Nombre *", a.name if a else "", required=true) }}
+    {{ f.select("species", "Especie *", [("canino", "Canino"), ("felino", "Felino")], a.species if a else "canino") }}
+    {{ f.municipality(grouped_municipalities, a.municipality if a else "") }}
+    {{ f.text("breed", "Raza", a.breed if a else "") }}
+    {{ f.text("age_months", "Edad en meses", a.age_months if a else "", type="number") }}
+    {{ f.select("sexo", "Sexo", [("", "Sin dato"), ("macho", "Macho"), ("hembra", "Hembra")], (a.sexo if a else "") or "") }}
+    {{ f.select("size", "Tamaño", [("", "Sin dato"), ("pequeno", "Pequeño"), ("mediano", "Mediano"), ("grande", "Grande")], (a.size if a else "") or "") }}
+    {{ f.text("fecha_nacimiento", "Fecha de nacimiento", a.fecha_nacimiento if a else "", type="date") }}
+    {{ f.select("etapa_madurez", "Etapa", [("", "Sin dato"), ("cachorro", "Cachorro"), ("joven", "Joven"), ("adulto", "Adulto"), ("geronte", "Mayor")], (a.etapa_madurez if a else "") or "") }}
+    {% set yes_no = [("", "Sin dato"), ("true", "Sí"), ("false", "No")] %}
+    {% set kids = "" if not a or a.compatible_ninos is none else ("true" if a.compatible_ninos else "false") %}
+    {% set pets = "" if not a or a.compatible_otros_animales is none else ("true" if a.compatible_otros_animales else "false") %}
+    {{ f.select("compatible_ninos", "Convive con niños", yes_no, kids) }}
+    {{ f.select("compatible_otros_animales", "Convive con otros animales", yes_no, pets) }}
+    <label class="form-label">
+      <input type="checkbox" name="is_sterilized" value="true" {% if a and a.is_sterilized %}checked{% endif %}>
+      Está esterilizado
+    </label>
+    {{ f.text("condiciones_especiales", "Condiciones especiales (separadas por comas)", (a.condiciones_especiales or []) | join(", ") if a else "") }}
+    {{ f.text("microchip", "Microchip", a.microchip if a else "") }}
+    {{ f.text("source_url", "Enlace de referencia", a.source_url if a else "", type="url") }}
+    <label class="form-label" for="description">Descripción</label>
+    <textarea id="description" name="description" rows="4" class="form-control">{{ (a.description if a else "") or "" }}</textarea>
+    <button type="submit" class="btn-primary" style="margin-top: 12px;">Guardar</button>
+  </form>
+
+  {% if a %}
+    <h2 style="font-size: 18px;">Fotos</h2>
+    {% for url in photos %}
+      <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 8px;">
+        <img src="{{ url }}" alt="Foto {{ loop.index }} de {{ a.name }}" style="width: 96px; height: 96px; object-fit: cover;">
+        {% if photos | length > 1 %}
+          <form method="post" action="/panel/animales/{{ a.id }}/fotos/quitar">
+            <input type="hidden" name="url" value="{{ url }}">
+            <button type="submit" class="btn-secondary">Quitar</button>
+          </form>
+        {% endif %}
+      </div>
+    {% endfor %}
+    {% if photos | length < max_photos %}
+      <form method="post" action="/panel/animales/{{ a.id }}/fotos" enctype="multipart/form-data">
+        <label class="form-label" for="new-photos">Agregar fotos</label>
+        <input id="new-photos" type="file" name="fotos" accept="image/jpeg,image/png,image/webp" multiple required class="form-control">
+        <button type="submit" class="btn-secondary">Agregar</button>
+      </form>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

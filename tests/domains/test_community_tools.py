@@ -10,9 +10,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.domains.animals.models import AnimalProfile
-from app.domains.community.tools import cast_vote, get_entity_updates, register_update
+from app.domains.community.tools import (
+    cast_vote,
+    get_entity_updates,
+    register_update,
+    resolve_report,
+)
 from app.domains.sources.models import Source
 from app.domains.sterilization.models import Campaign
+from tests.conftest import next_ip
 
 
 @pytest_asyncio.fixture
@@ -75,7 +81,7 @@ async def test_register_update_creates_with_defaults(
     db_session: AsyncSession, sample_campaign: Campaign
 ) -> None:
     update = await register_update(
-        db_session, "full", note="Sin cupos", campaign_id=sample_campaign.id
+        db_session, "full", next_ip(), note="Sin cupos", campaign_id=sample_campaign.id
     )
     assert update.id is not None
     assert update.votes == 1
@@ -91,7 +97,7 @@ async def test_register_update_creates_with_defaults(
 async def test_register_update_requires_xor_target(db_session: AsyncSession) -> None:
     try:
         with pytest.raises(IntegrityError):
-            await register_update(db_session, "full", note="sin target")
+            await register_update(db_session, "full", next_ip(), note="sin target")
     finally:
         await db_session.rollback()
 
@@ -116,7 +122,7 @@ async def test_register_update_with_animal_id_succeeds(
     await db_session.refresh(animal)
 
     update = await register_update(
-        db_session, "confirmed", note="test", animal_id=animal.id
+        db_session, "confirmed", next_ip(), note="test", animal_id=animal.id
     )
     assert update.id is not None
     assert update.animal_id == animal.id
@@ -132,9 +138,9 @@ async def test_cast_vote_increments(
     db_session: AsyncSession, sample_campaign: Campaign
 ) -> None:
     update = await register_update(
-        db_session, "full", note="test", campaign_id=sample_campaign.id
+        db_session, "full", next_ip(), note="test", campaign_id=sample_campaign.id
     )
-    result = await cast_vote(db_session, update.id)
+    result = await cast_vote(db_session, update.id, next_ip())
     assert result is not None
     assert result.votes == 2
 
@@ -144,7 +150,7 @@ async def test_cast_vote_increments(
 
 @pytest.mark.asyncio
 async def test_cast_vote_nonexistent_id(db_session: AsyncSession) -> None:
-    result = await cast_vote(db_session, 99999)
+    result = await cast_vote(db_session, 99999, next_ip())
     assert result is None
 
 
@@ -159,13 +165,14 @@ async def test_cast_vote_reaches_threshold_changes_campaign_status(
         pytest.skip("COMMUNITY_VOTE_THRESHOLD must be >= 3 for this test")
     # Create update with update_type that triggers status override
     update = await register_update(
-        db_session, "cancelled", note="test", campaign_id=sample_campaign.id
+        db_session, "cancelled", next_ip(), note="test", campaign_id=sample_campaign.id
     )
     # Vote up to (threshold - 1), so one more vote hits the threshold
     for _ in range(settings.COMMUNITY_VOTE_THRESHOLD - 2):
-        await cast_vote(db_session, update.id)
+        await cast_vote(db_session, update.id, next_ip())
 
-    result = await cast_vote(db_session, update.id)
+    result = await cast_vote(db_session, update.id, next_ip())
+    await resolve_report(db_session, update.id, accept=True)
     assert result is not None
     assert result.votes == settings.COMMUNITY_VOTE_THRESHOLD
 
@@ -187,11 +194,11 @@ async def test_cast_vote_threshold_confirmed_type_does_not_change_campaign(
     if settings.COMMUNITY_VOTE_THRESHOLD < 3:
         pytest.skip("COMMUNITY_VOTE_THRESHOLD must be >= 3 for this test")
     update = await register_update(
-        db_session, "confirmed", campaign_id=sample_campaign.id
+        db_session, "confirmed", next_ip(), campaign_id=sample_campaign.id
     )
     for _ in range(settings.COMMUNITY_VOTE_THRESHOLD - 2):
-        await cast_vote(db_session, update.id)
-    await cast_vote(db_session, update.id)
+        await cast_vote(db_session, update.id, next_ip())
+    await cast_vote(db_session, update.id, next_ip())
 
     stmt = select(Campaign).where(Campaign.id == sample_campaign.id)
     camp = (await db_session.execute(stmt)).scalar_one()
@@ -205,10 +212,14 @@ async def test_cast_vote_threshold_confirmed_type_does_not_change_campaign(
 async def test_get_entity_updates_filters_and_orders(
     db_session: AsyncSession, sample_campaign: Campaign
 ) -> None:
-    update1 = await register_update(db_session, "full", campaign_id=sample_campaign.id)
-    await register_update(db_session, "wrong_info", campaign_id=sample_campaign.id)
+    update1 = await register_update(
+        db_session, "full", next_ip(), campaign_id=sample_campaign.id
+    )
+    await register_update(
+        db_session, "wrong_info", next_ip(), campaign_id=sample_campaign.id
+    )
     # Vote on update1 so it has more votes → should appear first
-    await cast_vote(db_session, update1.id)
+    await cast_vote(db_session, update1.id, next_ip())
 
     results = await get_entity_updates(db_session, campaign_id=sample_campaign.id)
     assert len(results) == 2
@@ -246,8 +257,8 @@ async def test_get_entity_updates_by_animal_id(
     await db_session.commit()
     await db_session.refresh(animal)
 
-    await register_update(db_session, "confirmed", animal_id=animal.id)
-    await register_update(db_session, "wrong_info", animal_id=animal.id)
+    await register_update(db_session, "confirmed", next_ip(), animal_id=animal.id)
+    await register_update(db_session, "wrong_info", next_ip(), animal_id=animal.id)
 
     results = await get_entity_updates(db_session, animal_id=animal.id)
     assert len(results) == 2
@@ -263,11 +274,12 @@ async def test_cast_vote_adopted_threshold_changes_animal_status(
 ) -> None:
     """adopted update reaching threshold should set animal.status='adopted'."""
     update = await register_update(
-        db_session, "adopted", note="test", animal_id=sample_animal.id
+        db_session, "adopted", next_ip(), note="test", animal_id=sample_animal.id
     )
     for _ in range(settings.COMMUNITY_VOTE_THRESHOLD - 2):
-        await cast_vote(db_session, update.id)
-    await cast_vote(db_session, update.id)
+        await cast_vote(db_session, update.id, next_ip())
+    await cast_vote(db_session, update.id, next_ip())
+    await resolve_report(db_session, update.id, accept=True)
 
     stmt = select(AnimalProfile).where(AnimalProfile.id == sample_animal.id)
     animal = (await db_session.execute(stmt)).scalar_one()
@@ -284,11 +296,12 @@ async def test_cast_vote_in_treatment_threshold_changes_animal_status(
 ) -> None:
     """in_treatment update reaching threshold should set animal.status='in_treatment'."""
     update = await register_update(
-        db_session, "in_treatment", note="test", animal_id=sample_animal.id
+        db_session, "in_treatment", next_ip(), note="test", animal_id=sample_animal.id
     )
     for _ in range(settings.COMMUNITY_VOTE_THRESHOLD - 2):
-        await cast_vote(db_session, update.id)
-    await cast_vote(db_session, update.id)
+        await cast_vote(db_session, update.id, next_ip())
+    await cast_vote(db_session, update.id, next_ip())
+    await resolve_report(db_session, update.id, accept=True)
 
     stmt = select(AnimalProfile).where(AnimalProfile.id == sample_animal.id)
     animal = (await db_session.execute(stmt)).scalar_one()
@@ -304,11 +317,11 @@ async def test_cast_vote_confirmed_does_not_change_animal_status(
 ) -> None:
     """confirmed update (not in ['adopted','in_treatment']) should NOT change status."""
     update = await register_update(
-        db_session, "confirmed", note="test", animal_id=sample_animal.id
+        db_session, "confirmed", next_ip(), note="test", animal_id=sample_animal.id
     )
     for _ in range(settings.COMMUNITY_VOTE_THRESHOLD - 2):
-        await cast_vote(db_session, update.id)
-    await cast_vote(db_session, update.id)
+        await cast_vote(db_session, update.id, next_ip())
+    await cast_vote(db_session, update.id, next_ip())
 
     stmt = select(AnimalProfile).where(AnimalProfile.id == sample_animal.id)
     animal = (await db_session.execute(stmt)).scalar_one()
@@ -324,7 +337,7 @@ async def test_cast_vote_adopted_below_threshold_does_not_change_status(
 ) -> None:
     """adopted update below threshold should NOT change animal status."""
     await register_update(
-        db_session, "adopted", note="test", animal_id=sample_animal.id
+        db_session, "adopted", next_ip(), note="test", animal_id=sample_animal.id
     )
     # Only one vote (update starts with 1, we add none) = below threshold
 
@@ -517,7 +530,7 @@ async def test_create_animal_profile_passes_all_fields(
     result = await create_animal_profile(
         db_session, sample_source.id, data, "https://example.com/photo.jpg"
     )
-    animal = result["animal"]
+    animal = result
 
     assert animal.sexo == "hembra"
     assert animal.compatible_ninos is True

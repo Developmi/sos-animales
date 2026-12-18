@@ -30,6 +30,7 @@
         <option value="scheduled" {% if campaign.status == 'scheduled' %}selected{% endif %}>Programada (Próxima)</option>
         <option value="full" {% if campaign.status == 'full' %}selected{% endif %}>Cupos Agotados</option>
         <option value="completed" {% if campaign.status == 'completed' %}selected{% endif %}>Finalizada / Completada</option>
+        <option value="finished" {% if campaign.status == 'finished' %}selected{% endif %}>Finalizada por fecha</option>
         <option value="cancelled" {% if campaign.status == 'cancelled' %}selected{% endif %}>Cancelada</option>
       </select>
     </div>

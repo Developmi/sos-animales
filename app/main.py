@@ -35,11 +35,15 @@ from app.config import settings
 from app.database import engine, get_db
 from app.domains.animals.router import router as animals_router
 from app.domains.auth.router import router as auth_router
+from app.domains.community.review_router import router as review_router
 from app.domains.community.router import router as community_router
+from app.domains.opendata.router import router as opendata_router
+from app.domains.panel.router import router as panel_router
+from app.domains.panel.session import PanelLoginRequired
 from app.domains.sources.router import router as sources_router
 from app.domains.sterilization.router import router as sterilization_router
 from app.domains.verification.router import router as verification_router
-from app.shared import cache, geo, maintenance
+from app.shared import cache, geo, maintenance, metrics
 
 # ── Global Logging Configuration ──────────────────────────────────────────
 logging.basicConfig(
@@ -74,8 +78,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             "Valkey not reachable on startup (%s); client retained for auto-reconnect",
             e,
         )
+    stop_metrics = metrics.serve(settings.METRICS_PORT)
     yield
     # Shutdown
+    stop_metrics()
     await cache.close_valkey()
     geo.valkey_client = None
     await engine.dispose()
@@ -141,14 +147,26 @@ app.add_middleware(MaintenanceMiddleware)
 # Reverse proxy header support (X-Forwarded-For / X-Forwarded-Proto) via validated CIDR ranges
 app.add_middleware(ProxyHeadersMiddleware, trusted_hosts=settings.TRUSTED_PROXY_IPS)
 
+# Added last, so it is outermost and also sees maintenance responses
+app.add_middleware(metrics.MetricsMiddleware)
+
+app.include_router(opendata_router)
 app.include_router(sources_router)
 app.include_router(sterilization_router)
 app.include_router(animals_router)
 app.include_router(community_router)
 app.include_router(verification_router)
+app.include_router(review_router)
+app.include_router(panel_router)
 app.include_router(auth_router)
 
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
+if settings.APP_ENV == "development":
+    app.mount(
+        "/media",
+        StaticFiles(directory=settings.MEDIA_LOCAL_DIR, check_dir=False),
+        name="media",
+    )
 
 
 @app.get("/favicon.ico", include_in_schema=False)
@@ -282,6 +300,11 @@ async def http_exception_handler(
             status_code=exc.status_code,
         )
     return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
+
+
+@app.exception_handler(PanelLoginRequired)
+async def panel_login_handler(request: Request, exc: PanelLoginRequired) -> Response:
+    return RedirectResponse(url="/panel/acceso", status_code=303)
 
 
 @app.exception_handler(ValidationError)

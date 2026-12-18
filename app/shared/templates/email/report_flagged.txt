@@ -1,0 +1,10 @@
+Hola,
+
+La comunidad de SOS Animales reportó sobre "{{ name }}": {{ label }}.
+
+Revisa el reporte y confírmalo o descártalo en este enlace, válido por 72 horas y de un solo uso:
+{{ link }}
+
+Si no respondes en ese plazo, el cambio se aplica automáticamente.
+
+SOS Animales Colombia

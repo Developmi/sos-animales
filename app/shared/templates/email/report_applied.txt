@@ -1,0 +1,7 @@
+Hola,
+
+El reporte sobre "{{ name }}" ({{ label }}) no tuvo respuesta en 72 horas y se aplicó automáticamente.
+
+Si el cambio no es correcto, corrígelo desde el panel o escribe a la administración.
+
+SOS Animales Colombia

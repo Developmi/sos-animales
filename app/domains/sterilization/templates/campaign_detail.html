@@ -3,6 +3,11 @@
 
 {% block title %}{{ campaign.title }} | SOS Animales Colombia{% endblock %}
 
+{% block meta %}
+  {% import "macros/meta.html" as og %}
+  {{ og.tags(settings.BASE_URL, campaign.title, "Jornada de esterilización en " ~ campaign.municipality ~ " el " ~ campaign.starts_at.strftime("%d/%m/%Y") ~ ".", "/sterilization/campaigns/" ~ campaign.id) }}
+{% endblock %}
+
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', path='css/vendor/leaflet.css') }}" />
 <script src="{{ url_for('static', path='js/vendor/leaflet.js') }}"></script>

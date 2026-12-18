@@ -59,9 +59,6 @@ class Campaign(Base):  # type: ignore[misc]
     # Status: scheduled, full, completed, cancelled
     status: Mapped[str] = mapped_column(String(20), default="scheduled", index=True)
 
-    # bcrypt hash of the 4-digit management PIN
-    pin_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
-
     last_confirmed_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )

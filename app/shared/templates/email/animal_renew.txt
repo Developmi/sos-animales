@@ -1,0 +1,10 @@
+Hola, {{ name }}.
+
+La publicación de {{ animal }} en SOS Animales vence el {{ expires }}.
+
+Si sigue en adopción, renuévala en este enlace, válido por 7 días y de un solo uso:
+{{ link }}
+
+Si no la renuevas, deja de aparecer en el catálogo público. Desde tu panel puedes volver a publicarla.
+
+SOS Animales Colombia

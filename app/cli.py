@@ -2,9 +2,12 @@
 
 import argparse
 import asyncio
+import json
 import sys
 from collections.abc import Sequence
+from datetime import UTC, datetime
 
+from app import housekeeping
 from app.config import settings
 from app.shared import maintenance
 from app.shared.email import test_smtp_connection
@@ -64,6 +67,16 @@ def handle_test_smtp(args: argparse.Namespace) -> int:
     return 1
 
 
+async def handle_housekeeping(args: argparse.Namespace) -> int:
+    """Run the periodic job and print one JSON line with its counters."""
+    now: datetime = args.now or datetime.now(UTC)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=UTC)
+    result = await housekeeping.run(now, args.dry_run)
+    print(json.dumps(result))
+    return housekeeping.exit_code(result)
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build root CLI parser with subcommands."""
     parser = argparse.ArgumentParser(
@@ -104,6 +117,20 @@ def build_parser() -> argparse.ArgumentParser:
             help="Destinatario opcional para enviar un correo de prueba real",
         )
 
+    job_parser = subparsers.add_parser(
+        "housekeeping",
+        help="Tareas periódicas: vencimientos, reportes sin respuesta y purga",
+    )
+    job_parser.add_argument(
+        "--dry-run", action="store_true", help="Solo contar, sin escribir ni enviar"
+    )
+    job_parser.add_argument(
+        "--now",
+        type=datetime.fromisoformat,
+        default=None,
+        help="Fecha y hora ISO que se toma como actual (UTC si no lleva zona)",
+    )
+
     return parser
 
 
@@ -117,6 +144,9 @@ async def main(args: Sequence[str] | None = None) -> int:
 
     if parsed_args.subcommand in ("test-smtp", "test-email"):
         return handle_test_smtp(parsed_args)
+
+    if parsed_args.subcommand == "housekeeping":
+        return await handle_housekeeping(parsed_args)
 
     parser.print_help()
     return 1

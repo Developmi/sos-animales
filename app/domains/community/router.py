@@ -3,12 +3,12 @@
 - GET /community/update — render reporting form.
 - POST /community/update — submit community report.
 - GET /community/list — list community reports for an entity.
-- POST /community/{update_id}/vote — cast vote with anti-spam rate limiting.
+- POST /community/{update_id}/vote — one vote per network and browser.
 """
 
 import logging
 
-from fastapi import APIRouter, Depends, Form, Query, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Form, Query, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
@@ -16,8 +16,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.database import get_db
+from app.domains.community.review import REPORT_LABELS, queue_flag_notice
 from app.domains.community.schemas import CommunityUpdateCreate
-from app.domains.community.tools import cast_vote, get_entity_updates, register_update
+from app.domains.community.tools import (
+    DuplicateVoteError,
+    cast_vote,
+    get_entity_updates,
+    register_update,
+    voted_update_ids,
+)
 from app.shared.errors import public_message
 from app.shared.ip_privacy import (
     VOTER_COOKIE_NAME,
@@ -25,13 +32,8 @@ from app.shared.ip_privacy import (
     is_terms_accepted,
     verify_voter_token,
 )
-from app.shared.security import (
-    check_create_update_rate_limit,
-    check_rate_limit,
-    get_client_ip,
-    has_voted_recently,
-    mark_as_voted,
-)
+from app.shared.security import check_create_update_rate_limit, get_client_ip
+from app.shared.turnstile import require_turnstile
 
 logger = logging.getLogger(__name__)
 
@@ -41,6 +43,7 @@ templates = Jinja2Templates(
     directory=["app/domains/community/templates", "app/shared/templates"]
 )
 templates.env.globals["settings"] = settings
+templates.env.globals["report_labels"] = REPORT_LABELS
 
 
 @router.get("/update", response_class=HTMLResponse)
@@ -57,7 +60,11 @@ async def get_update_form(
     )
 
 
-@router.post("/update", response_class=HTMLResponse)
+@router.post(
+    "/update",
+    response_class=HTMLResponse,
+    dependencies=[Depends(require_turnstile)],
+)
 async def post_update(
     request: Request,
     update_type: str = Form(...),
@@ -95,8 +102,8 @@ async def post_update(
                 content="<div style='background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 8px; padding: 14px; color: #B45309; font-size: 13px;'><strong>⏳ Límite alcanzado:</strong> Ya enviaste un reporte recientemente para este caso. Espera 15 minutos antes de enviar otro.</div>",
                 status_code=429,
             )
-        new_update = await register_update(
-            db, update_type, note, campaign_id, animal_id
+        await register_update(
+            db, update_type, client_ip, note, campaign_id, animal_id, voter_id
         )
     except Exception as e:
         logger.warning("Community report rejected", exc_info=True)
@@ -109,9 +116,6 @@ async def post_update(
             ).format(message),
             status_code=400,
         )
-
-    # 2. Block the creator from immediate self-voting
-    await mark_as_voted(client_ip, new_update.id, voter_token=voter_id)
 
     # Build confirmation response
     response = templates.TemplateResponse(
@@ -152,11 +156,7 @@ async def list_updates_htmx(
     voter_id = verify_voter_token(raw_cookie)
 
     # Identify report IDs the actor has already voted for
-    voted_ids = [
-        u.id
-        for u in updates
-        if await has_voted_recently(client_ip, u.id, voter_token=voter_id)
-    ]
+    voted_ids = await voted_update_ids(db, [u.id for u in updates], client_ip, voter_id)
 
     return templates.TemplateResponse(
         request=request,
@@ -169,9 +169,16 @@ async def list_updates_htmx(
     )
 
 
-@router.post("/{update_id}/vote", response_class=HTMLResponse)
+@router.post(
+    "/{update_id}/vote",
+    response_class=HTMLResponse,
+    dependencies=[Depends(require_turnstile)],
+)
 async def vote_for_update_htmx(
-    request: Request, update_id: int, db: AsyncSession = Depends(get_db)
+    request: Request,
+    update_id: int,
+    background_tasks: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
 ) -> HTMLResponse:
     """Record vote and return updated status button."""
 
@@ -179,23 +186,21 @@ async def vote_for_update_htmx(
     client_ip = get_client_ip(request)
     voter_id, new_voter_cookie = get_or_create_voter_token(request)
 
-    # 2. Check rate limit window (900 seconds = 15 minutes) across both network digest & voter token
-    if not await check_rate_limit(
-        client_ip, update_id, window_seconds=900, voter_token=voter_id
-    ):
-        # HTMX temporarily replaces vote button with cooldown indicator
+    # 2. One vote per network and browser, enforced by the database
+    try:
+        update_obj = await cast_vote(db, update_id, client_ip, voter_id)
+    except DuplicateVoteError:
         return HTMLResponse(
-            "<span class='vote-btn-cooldown' title='Debes esperar antes de volver a validar'>"
-            "⏳ Ya votaste. Espera 15 min.</span>"
+            "<span class='vote-btn-cooldown'>Ya registraste tu voto en este reporte.</span>"
         )
-
-    # 3. If within rate limits, persist the vote
-    update_obj = await cast_vote(db, update_id)
     if not update_obj:
         return HTMLResponse(
             content="<span class='vote-btn-cooldown'>Reporte no encontrado</span>",
             status_code=404,
         )
+
+    if update_obj.just_flagged:
+        await queue_flag_notice(db, update_obj, background_tasks)
 
     response = templates.TemplateResponse(
         request=request,

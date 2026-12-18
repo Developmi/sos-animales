@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Datos abiertos | SOS Animales Colombia{% endblock %}
+
+{% block content %}
+<section style="max-width: 640px; margin: 32px auto;">
+  <h1 style="font-size: 22px;">Datos abiertos</h1>
+  <p>Registros públicos de SOS Animales en formato CSV. No incluyen correos ni teléfonos.</p>
+  {% set titles = {"animales": "Animales", "campanas": "Jornadas de esterilización", "fundaciones": "Organizaciones"} %}
+  <ul>
+    {% for name in datasets %}
+      <li><a href="/datos/{{ name }}.csv">{{ titles[name] }} (CSV)</a></li>
+    {% endfor %}
+  </ul>
+  <p>Licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="license noopener" target="_blank">CC BY 4.0</a>:
+    puedes usar y compartir los datos citando a SOS Animales Colombia como fuente.</p>
+</section>
+{% endblock %}

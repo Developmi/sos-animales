@@ -95,7 +95,7 @@ async def test_campaign_address_retention_in_db(
         address="Calle 45 Sur # 78K-10, Kennedy",
     )
 
-    campaign: Campaign = result["campaign"]
+    campaign: Campaign = result
     # Entity must retain physical address attribute
     assert hasattr(campaign, "address")
     assert campaign.address == "Calle 45 Sur # 78K-10, Kennedy"
@@ -192,7 +192,7 @@ async def test_campaign_detail_renders_physical_address_in_html(
         data,
         address="Avenida Suba # 115-40",
     )
-    camp = result["campaign"]
+    camp = result
 
     response = await app_client.get(f"/sterilization/campaigns/{camp.id}")
     assert response.status_code == 200

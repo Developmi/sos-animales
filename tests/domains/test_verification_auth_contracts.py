@@ -602,7 +602,7 @@ class TestSourcesRouter:
 
     @pytest.mark.asyncio
     async def test_post_register_form_success(
-        self, async_client: AsyncClient, db_session: AsyncSession
+        self, async_client: AsyncClient, db_session: AsyncSession, outbox: object
     ) -> None:
         """POST /sources/register successfully registers new shelter and returns fragment."""
         payload = {
@@ -619,7 +619,7 @@ class TestSourcesRouter:
         assert response.status_code == 200
         assert "Fundación Animalitos Sanos" in response.text
         assert (
-            "Solicitud enviada con éxito" in response.text
+            "Revisa tu correo" in response.text
             or "proceso de verificación" in response.text.lower()
         )
 
@@ -755,7 +755,6 @@ class TestSourcesRouter:
             species="canino",
             municipality="Bogotá",
             foto_url="https://r2.test/rocky.jpg",
-            pin_hash="test_hashed_pin",
             status="available",
             is_sterilized=True,
         )

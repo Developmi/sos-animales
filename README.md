@@ -47,14 +47,14 @@ Built on an asynchronous **FastAPI + SQLAlchemy 2.0 (`asyncpg`) + PostgreSQL 17*
 In Phase 1 (v1.0.0), the platform operates without public user account registration to eliminate adoption and reporting friction while maintaining strict anti-abuse controls:
 
 - **Official Campaigns & Veterinary Audits:** Creating sterilization campaigns (`POST /sterilization/new`), permanent fixed points (`POST /sterilization/fixed-points`), and veterinary inspection visits (`POST /verification/visit`) requires centralized administrator authentication (`/auth/login`) backed by `bcrypt` and `httpOnly` JWT cookies.
-- **Adoptions & Foundation Self-Registration:** Foundations and shelters can self-register (`POST /sources/register`, entering a `pending` state until audited) and rescuers can publish animals for adoption (`POST /animals/`) linked to an active foundation (`source_id`). Upon publication or community status reporting, the submitter receives a cryptographic 4-digit PIN via transactional email to manage or mark the animal as adopted (`POST /animals/{id}/adopt`) without permanent passwords.
-- **Citizen Interaction & Consensus:** Citizens browse interactive maps, submit PIN-verified status updates (`POST /community/update`), and vote on community updates (`POST /community/vote/{id}`) protected by IP rate limiting in Valkey.
+- **Adoptions & Foundation Self-Registration:** Foundations and shelters can self-register (`POST /sources/register`, entering a `pending` state until audited) Once verified, an organization asks for a single-use access link at `/panel/acceso` and publishes and manages its animals and campaigns from its panel, without permanent passwords.
+- **Citizen Interaction & Consensus:** Citizens browse interactive maps, submit status updates (`POST /community/update`), and vote on community updates (`POST /community/vote/{id}`) protected by IP rate limiting in Valkey.
 
 ### Key Capabilities
 
 - **Security:**
   - Single-admin authentication using `bcrypt` password hashing and `PyJWT` (`HS256`) stored in `httpOnly`, `SameSite=Lax` cookies.
-  - Multi-layer Valkey rate limiting protecting `/auth/login` (5 req/min/IP), community update creation (10 req/hour/target/IP), PIN brute-force validation (5 failed attempts/hour/IP with automatic reset on success), and duplicate voting (24h IP lock).
+  - Multi-layer Valkey rate limiting protecting `/auth/login` (5 req/min/IP), community update creation (10 req/hour/target/IP), panel access link requests (3/hour/email, 10/hour/network, fails closed), and duplicate voting (24h IP lock).
   - Hardened rootless OCI container (`appuser:10001`), `cap_drop: [ALL]`, `no-new-privileges:true`, and SHA-40 pinned GitHub Actions workflows verified by `zizmor`, `actionlint`, `hadolint`, and `Trivy`.
 - **Performance:**
   - 100% non-blocking database I/O powered by `SQLAlchemy[asyncio]` and `asyncpg` against PostgreSQL 17 with `pool_pre_ping=True`.
@@ -206,7 +206,7 @@ flowchart TD
             Sterilization["sterilization (Campaigns & Fixed Points)"]
             Animals["animals (Adoption Profiles & Foundation Link)"]
             Sources["sources (Foundations & Shelters)"]
-            Community["community (PIN Reports & Consensus Voting)"]
+            Community["community (Reports & Consensus Voting)"]
             Verification["verification (Veterinary Visits & Checklists)"]
         end
 
@@ -251,8 +251,9 @@ Each domain inside `app/domains/` encapsulates its own `models.py`, `schemas.py`
 | `sterilization` | Sterilization campaigns, permanent veterinary fixed points, and geographic/price filtering |
 | `sources` | Foundation and shelter directory with `pending` / `verified` / `rejected` lifecycle states |
 | `verification` | Two-tier veterinary verification requests, inspection checklists, and audit visit records |
-| `animals` | Adoptable animal profiles, Cloudflare R2 photo upload, dynamic foundation assignment, and PIN-authorized adoption state transitions |
-| `community` | PIN-authenticated community status updates and IP rate-limited consensus voting |
+| `animals` | Adoptable animal profiles, Cloudflare R2 photo upload, and the public adoption catalog |
+| `panel` | Organization panel: emailed single-use access link, signed session cookie, animal and campaign management, audit trail |
+| `community` | Community status reports and IP rate-limited consensus voting |
 
 ### Data Governance Rules
 
@@ -294,6 +295,12 @@ make logs-web
 
 ---
 
+### Migraciones y tareas periódicas
+
+El contenedor ejecuta las migraciones y la carga de datos al arrancar (`RUN_MIGRATIONS` y `RUN_SEED`, `true` por defecto). En producción van como paso aparte: define ambas en `false` y ejecuta `alembic upgrade head` y `python -m seed` antes de publicar la versión.
+
+`python -m app.cli housekeeping [--dry-run] [--now ISO]` avisa a las organizaciones 7 días antes de que venza un animal, marca los vencidos, finaliza jornadas pasadas, aplica reportes sin respuesta en 72 horas y purga enlaces y votos antiguos. Imprime una línea JSON y sale con 1 si algún paso falló. Prográmalo cada hora.
+
 ## 🔧 Configuration
 
 The root [`.env.example`](./.env.example) file is the **Single Source of Truth (SSOT)** for all environment variables across local development, testing, and Docker Compose deployments. Do not create separate `.env` files inside subdirectories.
@@ -310,6 +317,8 @@ The root [`.env.example`](./.env.example) file is the **Single Source of Truth (
 | **Database** | `DATABASE_ECHO` | `false` | No | Log all generated SQL statements when `true` |
 | **Cache & Rate Limit** | `VALKEY_URL` | `redis://localhost:6379/0` | Yes | Valkey 8 connection URI for rate limiting and caching |
 | **Cache & Rate Limit** | `VALKEY_PORT` | `6379` | No | Host loopback port mapped to Valkey container `6379` |
+| **Security & Auth** | `BASE_URL` | `http://localhost:8000` | Yes (production, https) | Public address used in emailed links; panel form posts must come from it |
+| **Security & Auth** | `ADMIN_EMAIL` | _(empty in template)_ | Yes (production) | Receives copies of reports and new campaigns |
 | **Security & Auth** | `SECRET_KEY` | `change-me-to-a-secure-random-secret-key-at-least-32-chars` | Yes | Internal cryptographic signing secret |
 | **Security & Auth** | `ADMIN_PASSWORD_HASH` | `generate_with_uv_run_python_scripts_hash_admin_py` | Yes | Bcrypt hash of the administrator password |
 | **Security & Auth** | `JWT_SECRET` | `replace-with-a-random-secret-key-at-least-32-chars` | Yes | Secret key used to sign and verify `HS256` admin JWT cookies |
@@ -319,11 +328,11 @@ The root [`.env.example`](./.env.example) file is the **Single Source of Truth (
 | **Governance** | `FRESHNESS_DAYS` | `5` | No | Days before an unconfirmed record displays a staleness warning |
 | **Governance** | `FRESHNESS_HIDE_DAYS` | `15` | No | Days before an unconfirmed record is hidden (must be `> FRESHNESS_DAYS`) |
 | **Email** | `EMAIL_PROVIDER` | `smtp` | No | Active transactional email adapter (`smtp` or `resend`) |
-| **Email** | `SMTP_HOST` | `smtp.gmail.com` | Yes (`smtp`) | SMTP server hostname for transactional 4-digit PIN emails |
+| **Email** | `SMTP_HOST` | `smtp.gmail.com` | Yes (`smtp`) | SMTP server hostname for transactional emails |
 | **Email** | `SMTP_PORT` | `587` | Yes (`smtp`) | SMTP server TLS port |
 | **Email** | `SMTP_USER` | _(empty in template)_ | Yes (`smtp`) | SMTP authentication username |
 | **Email** | `SMTP_PASSWORD` | _(empty in template)_ | Yes (`smtp`) | SMTP authentication password or app password |
-| **Email** | `FROM_EMAIL` | _(empty in template)_ | Yes | Sender email address for PIN notifications |
+| **Email** | `FROM_EMAIL` | _(empty in template)_ | Yes | Sender email address for notifications |
 | **Email** | `RESEND_API_KEY` | _(empty in template)_ | Yes (`resend`) | Resend REST API key when `EMAIL_PROVIDER=resend` |
 | **Cloudflare R2** | `R2_ENDPOINT` | _(optional)_ | No | Cloudflare R2 S3-compatible endpoint URL |
 | **Cloudflare R2** | `R2_ACCESS_KEY_ID` | _(optional)_ | No | R2 API access key ID |

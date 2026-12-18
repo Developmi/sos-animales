@@ -117,6 +117,28 @@ def normalize_ip_subnet(ip_str: str) -> str:
         return cleaned
 
 
+def network_group(ip_str: str) -> str:
+    """The network one voter is assumed to control: IPv4 /24 or IPv6 /64."""
+    cleaned = ip_str.strip()
+    try:
+        address = ipaddress.ip_address(cleaned)
+    except ValueError:
+        return cleaned
+    if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped:
+        address = address.ipv4_mapped
+    prefix = 24 if address.version == 4 else 64
+    return str(ipaddress.ip_network((address, prefix), strict=False))
+
+
+def vote_key(update_id: int, voter: str) -> str:
+    """Unsalted by day on purpose: a voter stays the same voter for a report."""
+    return hmac.new(
+        settings.SECRET_KEY.encode("utf-8"),
+        f"vote:{update_id}:{voter}".encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+
+
 def anonymize_ip(ip_str: str) -> str:
     """Compute irreversible 32-char daily-salted HMAC-SHA256 digest of a normalized IP/subnet."""
     normalized = normalize_ip_subnet(ip_str)

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Renovar publicación | SOS Animales Colombia{% endblock %}
+
+{% block content %}
+<section style="max-width: 560px; margin: 32px auto; text-align: center;">
+  <h1 style="font-size: 22px;">Renovar la publicación de {{ animal }}</h1>
+  <form method="post" action="/panel/renovar/{{ token }}">
+    <button type="submit" class="btn-primary">Renovar</button>
+  </form>
+</section>
+{% endblock %}

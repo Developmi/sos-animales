@@ -22,11 +22,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.database import get_db
 from app.domains.animals.tools import create_animal_profile
-from app.domains.community.tools import cast_vote, register_update
+from app.domains.community.tools import cast_vote, register_update, resolve_report
 from app.domains.sources.models import Source
 from app.domains.sterilization.models import Campaign
 from app.domains.sterilization.tools import create_new_campaign
 from app.main import app
+from tests.conftest import next_ip
 
 
 @pytest_asyncio.fixture
@@ -74,7 +75,7 @@ async def test_post_community_update_success_xor_animal(
         {"name": "Simba", "species": "felino", "municipality": "Bogotá"},
         "https://ejemplo.com/simba.jpg",
     )
-    animal = created["animal"]
+    animal = created
 
     form_data = {
         "update_type": "in_treatment",
@@ -112,7 +113,7 @@ async def test_post_community_update_success_xor_campaign(
         },
         address="Calle 65 Sur # 80-20",
     )
-    camp = camp_result["campaign"]
+    camp = camp_result
 
     form_data = {
         "update_type": "full",
@@ -180,13 +181,14 @@ async def test_vote_for_update_rate_limiting_blocks_second_vote(
         {"name": "Nala", "species": "felino", "municipality": "Bogotá"},
         "https://ejemplo.com/nala.jpg",
     )
-    animal = created["animal"]
+    animal = created
 
     update = await register_update(
         db_session,
         update_type="adopted",
         note="Fue adoptada por una familia de Bosa",
         animal_id=animal.id,
+        voter_ip=next_ip(),
     )
 
     # First vote from test client (IP: 127.0.0.1)
@@ -199,7 +201,7 @@ async def test_vote_for_update_rate_limiting_blocks_second_vote(
     # Second vote from the same IP must be rejected
     res2 = await app_client.post(f"/community/{update.id}/vote")
     assert res2.status_code == 200
-    assert "ya votaste" in res2.text.lower()
+    assert "ya registraste" in res2.text.lower()
 
 
 @pytest.mark.asyncio
@@ -230,7 +232,7 @@ async def test_confirmed_vote_at_threshold_updates_campaign_freshness(
         },
         address="Avenida 1 de Mayo # 68-10",
     )
-    camp = camp_result["campaign"]
+    camp = camp_result
     assert camp.last_confirmed_at is None
 
     # Register community confirmation update
@@ -239,11 +241,13 @@ async def test_confirmed_vote_at_threshold_updates_campaign_freshness(
         update_type="confirmed",
         note="Vecinos confirman que la jornada sigue en pie",
         campaign_id=camp.id,
+        voter_ip=next_ip(),
     )
 
     # Vote until community consensus threshold is reached
     for _ in range(settings.COMMUNITY_VOTE_THRESHOLD - 1):
-        await cast_vote(db_session, update.id)
+        await cast_vote(db_session, update.id, next_ip())
+    await resolve_report(db_session, update.id, accept=True)
 
     # Refresh campaign and verify last_confirmed_at was updated
     stmt = select(Campaign).where(Campaign.id == camp.id)

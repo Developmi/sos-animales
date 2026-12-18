@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Panel | SOS Animales Colombia{% endblock %}
+
+{% block content %}
+<section style="max-width: 760px; margin: 32px auto;">
+  <h1 style="font-size: 22px;">{{ source.name }}</h1>
+  <form method="post" action="/panel/salir">
+    <button type="submit" class="btn-secondary">Salir</button>
+  </form>
+
+  <p><a href="/panel/perfil">Editar el perfil público</a></p>
+
+  <h2 style="font-size: 18px;">Animales</h2>
+  <p><a href="/panel/animales/nuevo" class="btn-primary">Publicar animal</a></p>
+  {% set animal_status = {"available": "disponible", "adopted": "adoptado", "inactive": "retirado", "in_treatment": "en tratamiento", "expired": "vencido"} %}
+  <ul>
+    {% for animal in animals %}
+      <li>
+        {{ animal.name }} ({{ animal_status.get(animal.status, animal.status) }})
+        {% if animal.status in renewable %}
+          <span>Vence el {{ animal.expires_at.strftime('%d/%m/%Y') }}</span>
+          <form method="post" action="/panel/animales/{{ animal.id }}/renovar" style="display: inline;">
+            <button type="submit" class="btn-secondary">Renovar</button>
+          </form>
+        {% endif %}
+        <a href="/panel/animales/{{ animal.id }}">Editar</a>
+        {% if animal.status != 'adopted' %}
+          <form method="post" action="/panel/animales/{{ animal.id }}/adoptado" style="display: inline;">
+            <button type="submit" class="btn-secondary">Marcar adoptado</button>
+          </form>
+        {% endif %}
+        {% if animal.status != 'inactive' %}
+          <form method="post" action="/panel/animales/{{ animal.id }}/retirar" style="display: inline;">
+            <button type="submit" class="btn-secondary">Retirar</button>
+          </form>
+        {% endif %}
+      </li>
+    {% else %}
+      <li>No hay animales registrados.</li>
+    {% endfor %}
+  </ul>
+
+  <h2 style="font-size: 18px;">Jornadas</h2>
+  <p><a href="/panel/jornadas/nueva" class="btn-primary">Publicar jornada</a></p>
+  {% set campaign_status = {"scheduled": "programada", "cancelled": "cancelada", "full": "sin cupos", "completed": "realizada", "finished": "finalizada"} %}
+  <ul>
+    {% for campaign in campaigns %}
+      <li>
+        {{ campaign.title }} ({{ campaign_status.get(campaign.status, campaign.status) }})
+        {% if campaign.id in hidden_campaigns %}
+          <span>(oculta al público: sin confirmación reciente)</span>
+        {% endif %}
+        <a href="/panel/jornadas/{{ campaign.id }}">Editar</a>
+        {% if campaign.status not in ('cancelled', 'finished') %}
+          <form method="post" action="/panel/jornadas/{{ campaign.id }}/cancelar" style="display: inline;">
+            <button type="submit" class="btn-secondary">Cancelar jornada</button>
+          </form>
+        {% endif %}
+      </li>
+    {% else %}
+      <li>No hay jornadas registradas.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}
