@@ -137,7 +137,7 @@
         {% for animal in animals %}
           <article class="pet-card" onclick="window.location.href='/animals/{{ animal.id }}'" tabindex="0" role="button">
             <div class="pet-media">
-              <img src="{{ animal.foto_url }}" alt="Foto de {{ animal.name }}" loading="lazy" />
+              <img src="{{ animal.foto_thumb_url or animal.foto_url }}" alt="Foto de {{ animal.name }}" loading="lazy" />
               <div class="pet-media-chips">
                 {% if animal.is_sterilized %}
                   <span class="pet-chip chip-teal">{{ icons.check("", 14) }} Esterilizado</span>

@@ -17,6 +17,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - `MEDIA_PUBLIC_ORIGIN` for the development proxy CSP `img-src`.
+- Photo pipeline: content validation, metadata and GPS removal, WebP resize and thumbnails.
+- `APP_ENV`: production refuses to start without object storage.
+
+### Removed
+- The external placeholder image used when R2 was not configured.
 
 ## [1.3.1] - 2026-12-15
 

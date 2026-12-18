@@ -1,0 +1,168 @@
+"""B5: photo pipeline. Content is validated, metadata dropped and size bounded."""
+
+import io
+from pathlib import Path
+
+import pytest
+from fastapi import UploadFile
+from PIL import Image
+from pydantic import ValidationError
+
+from app.config import Settings, settings
+from app.shared.media import process_image, store_images
+
+
+def upload(data: bytes, name: str = "foto.jpg") -> UploadFile:
+    return UploadFile(filename=name, file=io.BytesIO(data))
+
+
+def encode(image: Image.Image, fmt: str, **options: object) -> bytes:
+    buffer = io.BytesIO()
+    image.save(buffer, fmt, **options)
+    return buffer.getvalue()
+
+
+def decode(data: bytes) -> Image.Image:
+    return Image.open(io.BytesIO(data))
+
+
+async def test_exif_and_gps_are_removed_and_orientation_applied() -> None:
+    exif = Image.Exif()
+    exif[0x0112] = 6  # rotate 90 degrees
+    exif[0x010F] = "CameraMaker"
+    exif.get_ifd(0x8825)[1] = "N"
+    exif.get_ifd(0x8825)[2] = (4.0, 36.0, 0.0)
+    data = encode(Image.new("RGB", (40, 20), "red"), "JPEG", exif=exif)
+
+    result = await process_image(upload(data))
+
+    for output in (result.full, result.thumb):
+        image = decode(output)
+        assert image.format == "WEBP"
+        assert dict(image.getexif()) == {}
+        assert not {"exif", "xmp", "icc_profile"} & set(image.info)
+        assert b"CameraMaker" not in output
+    assert decode(result.full).size == (20, 40)
+
+
+async def test_large_photo_is_resized_and_thumbnailed() -> None:
+    data = encode(Image.new("RGB", (8000, 6000), "blue"), "JPEG")
+    result = await process_image(upload(data))
+    assert max(decode(result.full).size) == 1600
+    assert max(decode(result.thumb).size) == 480
+
+
+async def test_png_transparency_is_kept() -> None:
+    data = encode(Image.new("RGBA", (30, 30), (0, 255, 0, 0)), "PNG")
+    result = await process_image(upload(data, "foto.png"))
+    pixel = decode(result.full).convert("RGBA").getpixel((5, 5))
+    assert isinstance(pixel, tuple)
+    assert pixel[3] == 0
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        b"<html><script>alert(1)</script></html>",
+        b"",
+        encode(Image.new("RGB", (10, 10)), "GIF"),
+        encode(Image.new("RGB", (200, 200)), "JPEG")[:100],
+        encode(Image.new("1", (9000, 6000)), "PNG"),
+        encode(
+            Image.new("RGB", (10, 10), "red"),
+            "PNG",
+            save_all=True,
+            append_images=[Image.new("RGB", (10, 10), "blue")],
+        ),
+    ],
+    ids=["html", "empty", "gif", "truncated", "too-many-pixels", "animated"],
+)
+async def test_rejects_anything_but_a_bounded_still_photo(data: bytes) -> None:
+    with pytest.raises(ValueError):
+        await process_image(upload(data))
+
+
+async def test_rejects_files_over_five_megabytes() -> None:
+    with pytest.raises(ValueError, match="5 MB"):
+        await process_image(upload(b"0" * (5 * 1024 * 1024 + 1)))
+
+
+async def test_local_storage_uses_random_names(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "R2_ENDPOINT", None)
+    monkeypatch.setattr(settings, "MEDIA_LOCAL_DIR", str(tmp_path))
+    data = encode(Image.new("RGB", (10, 10)), "JPEG")
+    image = await process_image(upload(data, "../../evil name.php"))
+
+    [(url, thumb_url)] = await store_images([image])
+
+    assert url.startswith("/media/") and url.endswith(".webp")
+    assert thumb_url == url.replace(".webp", "_thumb.webp")
+    assert "evil" not in url
+    assert (tmp_path / url.removeprefix("/media/")).read_bytes() == image.full
+
+
+async def test_r2_storage_sets_content_type_and_cache(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[dict[str, object]] = []
+
+    class FakeS3:
+        def put_object(self, **kwargs: object) -> None:
+            calls.append(kwargs)
+
+    monkeypatch.setattr(settings, "R2_ENDPOINT", "https://r2.invalid")
+    monkeypatch.setattr(settings, "R2_BUCKET_NAME", "bucket")
+    monkeypatch.setattr(settings, "R2_PUBLIC_URL", "https://media.example.org/")
+    monkeypatch.setattr("boto3.client", lambda *args, **kwargs: FakeS3())
+    image = await process_image(upload(encode(Image.new("RGB", (10, 10)), "JPEG")))
+
+    [(url, thumb_url)] = await store_images([image])
+
+    assert url.startswith("https://media.example.org/") and "org//" not in url
+    assert [c["Key"] for c in calls] == [
+        url.rsplit("/", 1)[1],
+        thumb_url.rsplit("/", 1)[1],
+    ]
+    for call in calls:
+        assert call["ContentType"] == "image/webp"
+        assert call["CacheControl"] == "public, max-age=31536000, immutable"
+
+
+PRODUCTION = {
+    "APP_ENV": "production",
+    "R2_ENDPOINT": "https://r2.invalid",
+    "R2_ACCESS_KEY_ID": "id",
+    "R2_SECRET_ACCESS_KEY": "secret",
+    "R2_BUCKET_NAME": "bucket",
+    "R2_PUBLIC_URL": "https://media.example.org",
+    "MEDIA_PUBLIC_ORIGIN": "https://media.example.org",
+}
+
+
+@pytest.mark.parametrize("missing", [k for k in PRODUCTION if k != "APP_ENV"])
+def test_production_refuses_to_start_without_media_settings(missing: str) -> None:
+    values = settings.model_dump() | PRODUCTION | {missing: ""}
+    with pytest.raises(ValidationError, match=missing):
+        Settings(**values)
+
+
+def test_production_starts_with_every_media_setting() -> None:
+    assert Settings(**(settings.model_dump() | PRODUCTION)).APP_ENV == "production"
+
+
+async def test_multi_picture_jpeg_from_phones_is_accepted() -> None:
+    buffer = io.BytesIO()
+    Image.new("RGB", (32, 32), "red").save(
+        buffer,
+        "MPO",
+        save_all=True,
+        append_images=[Image.new("RGB", (32, 32), "blue")],
+    )
+
+    result = await process_image(
+        UploadFile(file=io.BytesIO(buffer.getvalue()), filename="phone.jpg")
+    )
+
+    assert Image.open(io.BytesIO(result.full)).format == "WEBP"

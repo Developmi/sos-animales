@@ -15,6 +15,7 @@ from app.domains.sources import router as sources_router
 from app.domains.sterilization import router as sterilization_router
 from app.shared import cache, security
 from app.shared.ip_privacy import VOTER_COOKIE_NAME
+from tests.conftest import jpeg_bytes
 
 
 def _make_req(
@@ -103,9 +104,7 @@ async def test_animals_new_requires_accept_terms_and_rate_limits(
     security._action_fallback.clear()
     db = AsyncMock()
 
-    dummy_file = UploadFile(
-        filename="dog.jpg", file=io.BytesIO(b"\xff\xd8\xff\xe0" + b"0" * 128)
-    )
+    dummy_file = UploadFile(filename="dog.jpg", file=io.BytesIO(jpeg_bytes()))
 
     # 1. Reject when accept_terms=False
     resp_no_terms = await animals_router.post_new_animal(

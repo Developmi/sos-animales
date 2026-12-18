@@ -9,20 +9,18 @@ Covers:
 """
 
 import asyncio
-import io
 from collections.abc import AsyncGenerator
 from unittest.mock import MagicMock, patch
 
 import pytest
 import pytest_asyncio
-from fastapi import UploadFile
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
 from app.database import get_db
-from app.domains.animals.tools import upload_photo_to_r2
 from app.main import app
+from app.shared.media import ProcessedImage, store_images
 from app.shared.security import (
     _pin_attempts,
     _vote_fallback,
@@ -98,32 +96,24 @@ async def test_r2_configured_failure_does_not_silently_mask_as_fake_placeholder(
 ):
     """If R2_ENDPOINT is configured and upload fails, raise an exception instead of returning silent placeholder."""
     mock_s3 = MagicMock()
-    mock_s3.upload_fileobj.side_effect = RuntimeError(
-        "S3 Network Failure / AccessDenied"
-    )
+    mock_s3.put_object.side_effect = RuntimeError("S3 Network Failure / AccessDenied")
 
-    fake_file = UploadFile(
-        file=io.BytesIO(b"image bytes"),
-        filename="foto_critica.jpg",
-    )
+    image = ProcessedImage(full=b"full", thumb=b"thumb")
 
     with (
         patch(
-            "app.domains.animals.tools.settings.R2_ENDPOINT",
+            "app.shared.media.settings.R2_ENDPOINT",
             "https://r2.production.cloud",
         ),
-        patch("app.domains.animals.tools.settings.R2_ACCESS_KEY_ID", "real_key"),
-        patch("app.domains.animals.tools.settings.R2_SECRET_ACCESS_KEY", "real_secret"),
-        patch("app.domains.animals.tools.settings.R2_BUCKET_NAME", "real_bucket"),
+        patch("app.shared.media.settings.R2_ACCESS_KEY_ID", "real_key"),
+        patch("app.shared.media.settings.R2_SECRET_ACCESS_KEY", "real_secret"),
+        patch("app.shared.media.settings.R2_BUCKET_NAME", "real_bucket"),
         patch("boto3.client", return_value=mock_s3),
     ):
         with pytest.raises(RuntimeError) as exc_info:
-            await upload_photo_to_r2(fake_file)
+            await store_images([image])
 
-        assert (
-            "S3 Network Failure" in str(exc_info.value)
-            or "r2" in str(exc_info.value).lower()
-        )
+        assert "S3 Network Failure" in str(exc_info.value)
 
 
 @pytest.mark.asyncio

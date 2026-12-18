@@ -23,6 +23,7 @@ from app.database import get_db
 from app.domains.animals.tools import create_animal_profile
 from app.domains.sources.models import Source
 from app.main import app
+from tests.conftest import jpeg_bytes
 
 pytestmark = pytest.mark.usefixtures("public_animal_form")
 
@@ -68,14 +69,12 @@ async def test_post_animal_multipart_with_mocked_r2(
     mock_s3 = MagicMock()
 
     with (
+        patch("app.shared.media.settings.R2_ENDPOINT", "https://mock-r2.cloud"),
+        patch("app.shared.media.settings.R2_ACCESS_KEY_ID", "mock_key"),
+        patch("app.shared.media.settings.R2_SECRET_ACCESS_KEY", "mock_secret"),
+        patch("app.shared.media.settings.R2_BUCKET_NAME", "sos-bucket"),
         patch(
-            "app.domains.animals.tools.settings.R2_ENDPOINT", "https://mock-r2.cloud"
-        ),
-        patch("app.domains.animals.tools.settings.R2_ACCESS_KEY_ID", "mock_key"),
-        patch("app.domains.animals.tools.settings.R2_SECRET_ACCESS_KEY", "mock_secret"),
-        patch("app.domains.animals.tools.settings.R2_BUCKET_NAME", "sos-bucket"),
-        patch(
-            "app.domains.animals.tools.settings.R2_PUBLIC_URL",
+            "app.shared.media.settings.R2_PUBLIC_URL",
             "https://pub-r2.sos-animales.org",
         ),
         patch("boto3.client", return_value=mock_s3),
@@ -94,7 +93,7 @@ async def test_post_animal_multipart_with_mocked_r2(
             "accept_terms": "true",
         }
         files = {
-            "foto": ("max.jpg", b"\xff\xd8\xff\xe0mock_jpeg_bytes", "image/jpeg"),
+            "foto": ("max.jpg", jpeg_bytes(), "image/jpeg"),
         }
 
         response = await app_client.post("/animals/", data=form_data, files=files)
@@ -103,8 +102,8 @@ async def test_post_animal_multipart_with_mocked_r2(
         assert "perfil creado" in response.text.lower()
         assert "huellitas@sos-animales.org" in response.text
 
-        # Verify that boto3 s3.upload_fileobj was called
-        mock_s3.upload_fileobj.assert_called_once()
+        # Verify that boto3 s3.put_object was called
+        assert mock_s3.put_object.call_count == 2  # photo and thumbnail
         mock_email.assert_called_once()
 
 
@@ -132,7 +131,7 @@ async def test_post_animal_duplicate_name_for_same_source_rejected(
         "municipality": "Bogotá",
         "accept_terms": "true",
     }
-    files = {"foto": ("rocky.jpg", b"image-content", "image/jpeg")}
+    files = {"foto": ("rocky.jpg", jpeg_bytes(), "image/jpeg")}
 
     response = await app_client.post("/animals/", data=form_data, files=files)
     assert response.status_code == 400
@@ -152,7 +151,7 @@ async def test_post_animal_invalid_species_rejected(
         "municipality": "Cali",
         "accept_terms": "true",
     }
-    files = {"foto": ("iguani.jpg", b"image-content", "image/jpeg")}
+    files = {"foto": ("iguani.jpg", jpeg_bytes(), "image/jpeg")}
 
     response = await app_client.post("/animals/", data=form_data, files=files)
     assert response.status_code == 400

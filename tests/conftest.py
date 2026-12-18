@@ -1,10 +1,13 @@
 """Shared pytest fixtures across all domain test suites."""
 
+import io
 import os
 from collections.abc import AsyncGenerator
+from pathlib import Path
 
 import pytest
 import pytest_asyncio
+from PIL import Image
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -75,3 +78,17 @@ async def db_session(engine: AsyncEngine) -> AsyncGenerator[AsyncSession, None]:
     if transaction.is_active:
         await transaction.rollback()
     await connection.close()
+
+
+def jpeg_bytes() -> bytes:
+    """A real, tiny JPEG: uploads are now validated by content."""
+    buffer = io.BytesIO()
+    Image.new("RGB", (8, 8), "orange").save(buffer, "JPEG")
+    return buffer.getvalue()
+
+
+@pytest.fixture(autouse=True)
+def isolated_media_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Never write test photos into the working tree."""
+    monkeypatch.setattr(settings, "MEDIA_LOCAL_DIR", str(tmp_path / "media"))
+    monkeypatch.setattr(settings, "R2_ENDPOINT", None)

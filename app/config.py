@@ -7,12 +7,13 @@ Exposed settings:
 - COMMUNITY_VOTE_THRESHOLD (int): minimum consensus votes for community state overrides
 - VALKEY_URL (str): connection URL for Valkey (Redis-compatible) cache
 - SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASSWORD / FROM_EMAIL: transactional email dispatch for PINs
-- R2_ENDPOINT / R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY / R2_BUCKET_NAME / R2_PUBLIC_URL: Cloudflare R2 photos
+- APP_ENV / MEDIA_LOCAL_DIR / MEDIA_PUBLIC_ORIGIN / R2_*: photo storage
 """
 
 import ipaddress
+from typing import Literal, Self
 
-from pydantic import ValidationInfo, field_validator
+from pydantic import ValidationInfo, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -38,7 +39,13 @@ class Settings(BaseSettings):
     SMTP_PASSWORD: str = ""
     FROM_EMAIL: str = "noreply@sos-animales.org"
 
-    # Cloudflare R2 object storage (optional - falls back to placeholder when empty)
+    # "production" refuses to start without object storage
+    APP_ENV: Literal["development", "production"] = "development"
+    # Photo directory in development when R2 is not configured
+    MEDIA_LOCAL_DIR: str = "var/media"
+    MEDIA_PUBLIC_ORIGIN: str | None = None
+
+    # Cloudflare R2 object storage (required in production)
     R2_ENDPOINT: str | None = None
     R2_ACCESS_KEY_ID: str | None = None
     R2_SECRET_ACCESS_KEY: str | None = None
@@ -109,6 +116,26 @@ class Settings(BaseSettings):
         if v <= info.data.get("FRESHNESS_DAYS", 5):
             raise ValueError("FRESHNESS_HIDE_DAYS must be greater than FRESHNESS_DAYS")
         return v
+
+    @model_validator(mode="after")
+    def require_media_storage_in_production(self) -> Self:
+        if self.APP_ENV != "production":
+            return self
+        missing = [
+            name
+            for name in (
+                "R2_ENDPOINT",
+                "R2_ACCESS_KEY_ID",
+                "R2_SECRET_ACCESS_KEY",
+                "R2_BUCKET_NAME",
+                "R2_PUBLIC_URL",
+                "MEDIA_PUBLIC_ORIGIN",
+            )
+            if not getattr(self, name)
+        ]
+        if missing:
+            raise ValueError(f"APP_ENV=production requires: {', '.join(missing)}")
+        return self
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

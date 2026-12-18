@@ -48,7 +48,7 @@
       {% for pet in animals %}
         <div id="animal-row-{{ pet.id }}" style="background: #FFFFFF; border: 1px solid var(--color-border); border-radius: 12px; padding: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
           <div style="display: flex; align-items: center; gap: 14px; flex: 1; min-width: 260px;">
-            <img src="{{ pet.foto_url }}" alt="{{ pet.name }}" style="width: 56px; height: 56px; border-radius: 8px; object-fit: cover; border: 1px solid var(--color-border); flex-shrink: 0;" />
+            <img src="{{ pet.foto_thumb_url or pet.foto_url }}" alt="{{ pet.name }}" style="width: 56px; height: 56px; border-radius: 8px; object-fit: cover; border: 1px solid var(--color-border); flex-shrink: 0;" />
             <div>
               <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
                 <h3 style="font-size: 16px; font-weight: 700; margin: 0; color: var(--color-text-main);">{{ pet.name }}</h3>

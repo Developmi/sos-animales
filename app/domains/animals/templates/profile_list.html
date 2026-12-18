@@ -6,7 +6,7 @@
       <article class="pet-card" onclick="window.location.href='/animals/{{ animal.id }}'" tabindex="0" role="button" aria-label="Ver detalles de {{ animal.name }}">
         <div class="pet-media">
           <img
-            src="{{ animal.foto_url }}"
+            src="{{ animal.foto_thumb_url or animal.foto_url }}"
             alt="Foto de {{ animal.name }}, {{ animal.breed or 'Criollo' }}"
             loading="lazy"
           />

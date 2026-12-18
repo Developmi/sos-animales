@@ -79,3 +79,6 @@ id_rsa*
 !*.pub
 sbom.*.json
 *.attestation
+
+# Local photo storage (development)
+var/

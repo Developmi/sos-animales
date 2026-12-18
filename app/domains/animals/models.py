@@ -46,6 +46,8 @@ class AnimalProfile(Base):  # type: ignore[misc]
     )  # 'pequeno', 'mediano', 'grande'
 
     foto_url: Mapped[str] = mapped_column(String(500), nullable=False)
+    # Small version of the primary photo for lists; empty for older records
+    foto_thumb_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     # Additional photos (up to 4). foto_url remains primary photo.
     foto_urls: Mapped[list[str] | None] = mapped_column(ARRAY(String), nullable=True)
 

@@ -149,6 +149,12 @@ app.include_router(verification_router)
 app.include_router(auth_router)
 
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
+if settings.APP_ENV == "development":
+    app.mount(
+        "/media",
+        StaticFiles(directory=settings.MEDIA_LOCAL_DIR, check_dir=False),
+        name="media",
+    )
 
 
 @app.get("/favicon.ico", include_in_schema=False)

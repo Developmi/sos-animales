@@ -52,6 +52,7 @@ from app.domains.animals.router import (
 from app.domains.animals.tools import create_animal_profile
 from app.domains.sources.models import Source
 from app.main import app
+from tests.conftest import jpeg_bytes
 
 pytestmark = pytest.mark.usefixtures("public_animal_form")
 
@@ -130,13 +131,9 @@ async def source_without_email(db_session: AsyncSession) -> Source:
     return source
 
 
-def make_dummy_image(
-    name: str = "test.jpg", size_bytes: int = 256
-) -> tuple[str, bytes, str]:
-    """Generates a small valid-looking JPEG file tuple (filename, bytes, content_type)."""
-    header = b"\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01\x01\x01\x00`\x00`\x00\x00"
-    content = header + b"\x00" * max(0, size_bytes - len(header))
-    return (name, content, "image/jpeg")
+def make_dummy_image(name: str = "test.jpg") -> tuple[str, bytes, str]:
+    """A real JPEG file tuple (filename, bytes, content_type)."""
+    return (name, jpeg_bytes(), "image/jpeg")
 
 
 def make_starlette_request(
@@ -468,7 +465,7 @@ async def test_post_animal_r2_upload_exception_returns_500(
         "accept_terms": "true",
     }
     with patch(
-        "app.domains.animals.router.upload_photo_to_r2",
+        "app.domains.animals.router.store_images",
         side_effect=RuntimeError("S3 bucket down or access denied"),
     ):
         response = await app_client.post("/animals/", data=data, files=files)
@@ -492,8 +489,8 @@ async def test_post_animal_rejected_invalid_species(
         "accept_terms": "true",
     }
     with patch(
-        "app.domains.animals.router.upload_photo_to_r2",
-        return_value="https://r2.test/b.jpg",
+        "app.domains.animals.router.store_images",
+        return_value=[("https://r2.test/b.jpg", "https://r2.test/b.jpg")] * 2,
     ):
         response = await app_client.post("/animals/", data=data, files=files)
         assert response.status_code == 400
@@ -517,8 +514,8 @@ async def test_post_animal_rejected_pydantic_validation_future_birthdate(
         "accept_terms": "true",
     }
     with patch(
-        "app.domains.animals.router.upload_photo_to_r2",
-        return_value="https://r2.test/t.jpg",
+        "app.domains.animals.router.store_images",
+        return_value=[("https://r2.test/t.jpg", "https://r2.test/t.jpg")] * 2,
     ):
         response = await app_client.post("/animals/", data=data, files=files)
         assert response.status_code == 400
@@ -541,8 +538,8 @@ async def test_post_animal_rejected_pydantic_validation_short_municipality(
         "accept_terms": "true",
     }
     with patch(
-        "app.domains.animals.router.upload_photo_to_r2",
-        return_value="https://r2.test/c.jpg",
+        "app.domains.animals.router.store_images",
+        return_value=[("https://r2.test/c.jpg", "https://r2.test/c.jpg")] * 2,
     ):
         response = await app_client.post("/animals/", data=data, files=files)
         assert response.status_code == 400
@@ -573,8 +570,8 @@ async def test_post_animal_duplicate_name_rejection(
         "accept_terms": "true",
     }
     with patch(
-        "app.domains.animals.router.upload_photo_to_r2",
-        return_value="https://r2.test/c2.jpg",
+        "app.domains.animals.router.store_images",
+        return_value=[("https://r2.test/c2.jpg", "https://r2.test/c2.jpg")] * 2,
     ):
         response = await app_client.post("/animals/", data=data, files=files)
         assert response.status_code == 400
@@ -600,12 +597,12 @@ async def test_post_animal_direct_calls_covering_all_router_branches(
     req = make_starlette_request("POST", "/animals/")
     f_valid = UploadFile(
         filename="dog.jpg",
-        file=io.BytesIO(b"\xff\xd8\xff\xe0valid_jpeg_header"),
+        file=io.BytesIO(jpeg_bytes()),
         headers=Headers({"content-type": "image/jpeg"}),
     )
     f_gallery = UploadFile(
         filename="gallery.jpg",
-        file=io.BytesIO(b"\xff\xd8\xff\xe0gallery_bytes"),
+        file=io.BytesIO(jpeg_bytes()),
         headers=Headers({"content-type": "image/jpeg"}),
     )
 
@@ -712,7 +709,7 @@ async def test_post_animal_direct_calls_covering_all_router_branches(
 
     # Branch 4: Photo upload exception returns 500 (lines 211-215)
     with patch(
-        "app.domains.animals.router.upload_photo_to_r2",
+        "app.domains.animals.router.store_images",
         side_effect=RuntimeError("S3 Disk Full"),
     ):
         resp_upload_err = await post_new_animal(
@@ -748,8 +745,8 @@ async def test_post_animal_direct_calls_covering_all_router_branches(
 
     # Branch 5: Invalid species validation (lines 220-227)
     with patch(
-        "app.domains.animals.router.upload_photo_to_r2",
-        return_value="https://r2.test/img.jpg",
+        "app.domains.animals.router.store_images",
+        return_value=[("https://r2.test/img.jpg", "https://r2.test/img.jpg")] * 2,
     ):
         resp_bad_sp = await post_new_animal(
             request=req,
@@ -785,8 +782,8 @@ async def test_post_animal_direct_calls_covering_all_router_branches(
     # Branch 6: Age months derivation branches: age_months >= 12 and < 12 (lines 230-231)
     # and Pydantic validation failure (lines 256-260)
     with patch(
-        "app.domains.animals.router.upload_photo_to_r2",
-        return_value="https://r2.test/img.jpg",
+        "app.domains.animals.router.store_images",
+        return_value=[("https://r2.test/img.jpg", "https://r2.test/img.jpg")] * 2,
     ):
         resp_pydantic_err = await post_new_animal(
             request=req,
@@ -827,8 +824,8 @@ async def test_post_animal_direct_calls_covering_all_router_branches(
         "https://r2.test/dup.jpg",
     )
     with patch(
-        "app.domains.animals.router.upload_photo_to_r2",
-        return_value="https://r2.test/img.jpg",
+        "app.domains.animals.router.store_images",
+        return_value=[("https://r2.test/img.jpg", "https://r2.test/img.jpg")] * 2,
     ):
         resp_dup = await post_new_animal(
             request=req,
@@ -865,12 +862,8 @@ async def test_post_animal_direct_calls_covering_all_router_branches(
     bg_tasks = BackgroundTasks()
     with (
         patch(
-            "app.domains.animals.router.upload_photo_to_r2",
-            return_value="https://r2.test/dog.jpg",
-        ),
-        patch(
-            "app.domains.animals.router.upload_multiple_photos",
-            return_value=["https://r2.test/g1.jpg"],
+            "app.domains.animals.router.store_images",
+            return_value=[("https://r2.test/dog.jpg", "https://r2.test/dog.jpg")] * 2,
         ),
         patch("app.domains.animals.router.send_pin_email_sync"),
     ):
@@ -908,8 +901,8 @@ async def test_post_animal_direct_calls_covering_all_router_branches(
     # Branch 9: Success with source having no contact_email (fallback to contacto@sos-animales.org)
     with (
         patch(
-            "app.domains.animals.router.upload_photo_to_r2",
-            return_value="https://r2.test/dog2.jpg",
+            "app.domains.animals.router.store_images",
+            return_value=[("https://r2.test/dog2.jpg", "https://r2.test/dog2.jpg")] * 2,
         ),
         patch("app.domains.animals.router.send_pin_email_sync"),
     ):
@@ -1286,3 +1279,32 @@ async def test_post_new_animal_without_accept_terms_rejected_with_400(
     response = await app_client.post("/animals/", data=data, files=files)
     assert response.status_code == 400
     assert "Consentimiento requerido" in response.text
+
+
+@pytest.mark.asyncio
+async def test_post_animal_with_empty_photo_part_is_rejected(
+    app_client: AsyncClient,
+    active_source: Source,
+) -> None:
+    """A file part with an empty filename, as a browser sends it, is rejected."""
+    fields = {
+        "source_id": str(active_source.id),
+        "name": "Sin Foto",
+        "species": "canino",
+        "municipality": "Bogotá",
+        "accept_terms": "true",
+    }
+    parts = [
+        f'--b\r\nContent-Disposition: form-data; name="{key}"\r\n\r\n{value}\r\n'
+        for key, value in fields.items()
+    ]
+    parts.append(
+        '--b\r\nContent-Disposition: form-data; name="foto"; filename=""\r\n'
+        "Content-Type: application/octet-stream\r\n\r\n\r\n--b--\r\n"
+    )
+    response = await app_client.post(
+        "/animals/",
+        content="".join(parts).encode(),
+        headers={"content-type": "multipart/form-data; boundary=b"},
+    )
+    assert response.status_code == 422

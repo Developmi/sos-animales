@@ -17,6 +17,7 @@ from app.domains.animals.models import AnimalProfile
 from app.domains.animals.tools import create_animal_profile
 from app.domains.sources.models import Source
 from app.main import app
+from tests.conftest import jpeg_bytes
 
 pytestmark = pytest.mark.usefixtures("public_animal_form")
 
@@ -174,7 +175,7 @@ async def test_post_animal_reads_source_contact_email(
             "size": "mediano",
             "accept_terms": "true",
         }
-        files = {"foto": ("boby.jpg", b"fake-image-bytes", "image/jpeg")}
+        files = {"foto": ("boby.jpg", jpeg_bytes(), "image/jpeg")}
 
         response = await app_client.post(
             "/animals/",

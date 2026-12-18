@@ -34,14 +34,12 @@ from app.domains.animals.tools import (
     get_animal_detail,
     list_animals_by_filters,
     mark_as_adopted,
-    upload_multiple_photos,
-    upload_photo_to_r2,
-    validate_image_file,
 )
 from app.domains.sources.tools import get_public_source, public_sources_query
 from app.shared.email import send_pin_email_sync
 from app.shared.geo import get_grouped_municipalities
 from app.shared.ip_privacy import is_terms_accepted
+from app.shared.media import process_image, store_images
 from app.shared.security import (
     check_action_rate_limit,
     check_pin_rate_limit,
@@ -205,33 +203,15 @@ async def post_new_animal(
             status_code=400,
         )
 
-    # 1. Fast image validation: ensure every file is an image and <= 5MB BEFORE any upload
-    all_uploads = [
-        f for f in [foto, foto_2, foto_3, foto_4, foto_5] if f and f.filename
-    ]
-    for upload in all_uploads:
-        try:
-            validate_image_file(upload)
-        except ValueError as err:
-            return HTMLResponse(
-                content=_render_animal_error_card("Archivo no permitido", str(err)),
-                status_code=400,
-            )
-
-    # 2. Upload mandatory primary photo and optional gallery photos
+    # 1. Validate and clean every photo before anything is stored
+    uploads = [foto, *(f for f in [foto_2, foto_3, foto_4, foto_5] if f and f.filename)]
     try:
-        foto_url = await upload_photo_to_r2(foto)
-    except Exception:
-        logger.exception("Photo upload failed")
+        images = [await process_image(upload) for upload in uploads]
+    except ValueError as err:
         return HTMLResponse(
-            content=_render_animal_error_card(
-                "Error al procesar fotografía",
-                "No pudimos guardar la foto. Intenta de nuevo más tarde.",
-            ),
-            status_code=500,
+            content=_render_animal_error_card("Archivo no permitido", str(err)),
+            status_code=400,
         )
-    extras = [f for f in [foto_2, foto_3, foto_4, foto_5] if f and f.filename]
-    fotos_urls_list = await upload_multiple_photos(extras, max_files=4)
 
     # 3. Explicit species validation before further processing
     if species not in ["canino", "felino"]:
@@ -279,9 +259,25 @@ async def post_new_animal(
             status_code=400,
         )
 
-    # 3. Persist entity in database and obtain PIN
+    # 6. Store the photos only once the data is valid
+    # ponytail: a duplicate name leaves unused objects; clean them up if it matters
+    try:
+        stored = await store_images(images)
+    except Exception:
+        logger.exception("Photo upload failed")
+        return HTMLResponse(
+            content=_render_animal_error_card(
+                "Error al procesar fotografía",
+                "No pudimos guardar la foto. Intenta de nuevo más tarde.",
+            ),
+            status_code=500,
+        )
+    foto_url, foto_thumb_url = stored[0]
+
+    # 7. Persist entity in database and obtain PIN
     data_dict = animal_data.model_dump()
-    data_dict["foto_urls"] = fotos_urls_list or None
+    data_dict["foto_urls"] = [url for url, _ in stored[1:]] or None
+    data_dict["foto_thumb_url"] = foto_thumb_url
     try:
         result = await create_animal_profile(db, source_id, data_dict, foto_url)
     except ValueError as e:
