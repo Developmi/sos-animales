@@ -12,6 +12,8 @@ from app.domains.animals.tools import create_animal_profile
 from app.domains.sources.models import Source
 from app.main import app
 
+pytestmark = pytest.mark.usefixtures("public_animal_form")
+
 
 @pytest_asyncio.fixture
 async def app_client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
@@ -36,6 +38,7 @@ async def shelter_source(db_session: AsyncSession) -> Source:
         contact_email="refugio@sos-animales.org",
         contact_whatsapp="+573001234567",
         is_active=True,
+        status="verified",
     )
     db_session.add(source)
     await db_session.commit()

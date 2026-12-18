@@ -21,7 +21,9 @@
         <li><a href="/animals/?species=Perro" class="footer-link">Ver Perros en Adopción</a></li>
         <li><a href="/animals/?species=Gato" class="footer-link">Ver Gatos en Adopción</a></li>
         <li><a href="/animals/" class="footer-link">Todos los Peluditos</a></li>
+        {% if settings.PUBLIC_ANIMAL_FORM %}
         <li><a href="/animals/new" class="footer-link">Publicar un Rescate</a></li>
+        {% endif %}
       </ul>
     </div>
 

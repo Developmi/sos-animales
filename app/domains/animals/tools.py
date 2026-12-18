@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.domains.animals.models import AnimalProfile
 from app.domains.sources.models import Source
+from app.domains.sources.tools import is_public_source
 from app.shared.security import generate_pin, hash_pin, verify_pin
 
 logger = logging.getLogger(__name__)
@@ -209,7 +210,11 @@ async def list_animals_by_filters(
     limit: int = 48,
 ) -> list[AnimalProfile]:
     """Retrieve catalog of animals matching filter criteria."""
-    query = select(AnimalProfile).where(AnimalProfile.status == status)
+    query = (
+        select(AnimalProfile)
+        .join(Source, AnimalProfile.source_id == Source.id)
+        .where(AnimalProfile.status == status, is_public_source())
+    )
 
     if municipality:
         query = query.where(AnimalProfile.municipality.ilike(f"%{municipality}%"))
@@ -233,7 +238,7 @@ async def get_animal_detail(db: AsyncSession, animal_id: int) -> dict[str, Any] 
     query = (
         select(AnimalProfile, Source)
         .join(Source, AnimalProfile.source_id == Source.id)
-        .where(AnimalProfile.id == animal_id)
+        .where(AnimalProfile.id == animal_id, is_public_source())
     )
     result = await db.execute(query)
     row = result.first()

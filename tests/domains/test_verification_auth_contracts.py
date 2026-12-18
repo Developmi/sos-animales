@@ -89,6 +89,16 @@ async def sample_active_source(db_session: AsyncSession) -> Source:
 
 
 @pytest_asyncio.fixture
+async def sample_public_source(
+    db_session: AsyncSession, sample_active_source: Source
+) -> Source:
+    """The same source once verified, so it has a public profile."""
+    sample_active_source.status = "verified"
+    await db_session.commit()
+    return sample_active_source
+
+
+@pytest_asyncio.fixture
 async def sample_inactive_source(db_session: AsyncSession) -> Source:
     """Create an inactive shelter source."""
     source = Source(
@@ -653,6 +663,7 @@ class TestSourcesRouter:
         """POST /sources/register handles exception raised by register_source tool."""
         payload = {
             "name": "Refugio Duplicado Test",
+            "contact_email": "dup@example.org",
             "type": "community",
             "municipality": "Cali",
             "department": "Valle",
@@ -668,39 +679,39 @@ class TestSourcesRouter:
 
     @pytest.mark.asyncio
     async def test_list_sources_view_all(
-        self, async_client: AsyncClient, sample_active_source: Source
+        self, async_client: AsyncClient, sample_public_source: Source
     ) -> None:
         """GET /sources and GET /sources/ return directory list with active sources."""
         response1 = await async_client.get("/sources")
         assert response1.status_code == 200
         assert (
             "Directorio de Albergues" in response1.text
-            or sample_active_source.name in response1.text
+            or sample_public_source.name in response1.text
         )
 
         response2 = await async_client.get("/sources/")
         assert response2.status_code == 200
         assert (
             "Directorio de Albergues" in response2.text
-            or sample_active_source.name in response2.text
+            or sample_public_source.name in response2.text
         )
 
     @pytest.mark.asyncio
     async def test_list_sources_view_filter_municipality(
-        self, async_client: AsyncClient, sample_active_source: Source
+        self, async_client: AsyncClient, sample_public_source: Source
     ) -> None:
         """GET /sources with municipality query param filters results."""
         # Query matching municipality
         resp_match = await async_client.get("/sources?municipality=Bogot")
         assert resp_match.status_code == 200
-        assert sample_active_source.name in resp_match.text
+        assert sample_public_source.name in resp_match.text
 
         # Query non-matching municipality
         resp_empty = await async_client.get(
             "/sources?municipality=PuebloInexistente123"
         )
         assert resp_empty.status_code == 200
-        assert sample_active_source.name not in resp_empty.text
+        assert sample_public_source.name not in resp_empty.text
 
     @pytest.mark.asyncio
     async def test_get_source_profile_not_found(
@@ -712,24 +723,24 @@ class TestSourcesRouter:
 
     @pytest.mark.asyncio
     async def test_get_source_profile_without_campaigns_or_animals(
-        self, async_client: AsyncClient, sample_active_source: Source
+        self, async_client: AsyncClient, sample_public_source: Source
     ) -> None:
         """GET /sources/{id} renders profile when source has no campaigns or animals."""
-        response = await async_client.get(f"/sources/{sample_active_source.id}")
+        response = await async_client.get(f"/sources/{sample_public_source.id}")
         assert response.status_code == 200
-        assert sample_active_source.name in response.text
+        assert sample_public_source.name in response.text
 
     @pytest.mark.asyncio
     async def test_get_source_profile_with_campaigns_and_animals(
         self,
         async_client: AsyncClient,
-        sample_active_source: Source,
+        sample_public_source: Source,
         db_session: AsyncSession,
     ) -> None:
         """GET /sources/{id} renders campaigns and animals associated with the shelter."""
         # Add campaign
         campaign = Campaign(
-            source_id=sample_active_source.id,
+            source_id=sample_public_source.id,
             title="Jornada de Esterilización Gratuita Fontibón",
             municipality="Bogotá",
             species=["canino"],
@@ -739,7 +750,7 @@ class TestSourcesRouter:
 
         # Add animal profile
         animal = AnimalProfile(
-            source_id=sample_active_source.id,
+            source_id=sample_public_source.id,
             name="Rocky El Valiente",
             species="canino",
             municipality="Bogotá",
@@ -751,8 +762,8 @@ class TestSourcesRouter:
         db_session.add(animal)
         await db_session.commit()
 
-        response = await async_client.get(f"/sources/{sample_active_source.id}")
+        response = await async_client.get(f"/sources/{sample_public_source.id}")
         assert response.status_code == 200
-        assert sample_active_source.name in response.text
+        assert sample_public_source.name in response.text
         assert "Jornada de Esterilización Gratuita Fontibón" in response.text
         assert "Rocky El Valiente" in response.text

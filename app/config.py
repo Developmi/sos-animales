@@ -45,6 +45,9 @@ class Settings(BaseSettings):
     R2_BUCKET_NAME: str | None = None
     R2_PUBLIC_URL: str | None = None
 
+    # Public (anonymous) animal publishing form; closed to prevent impersonation
+    PUBLIC_ANIMAL_FORM: bool = False
+
     # Admin authentication
     ADMIN_PASSWORD_HASH: str
     JWT_SECRET: str

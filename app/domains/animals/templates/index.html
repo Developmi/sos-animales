@@ -67,9 +67,11 @@
     <div>
       Peluditos registrados esperando un hogar en Colombia
     </div>
+    {% if settings.PUBLIC_ANIMAL_FORM %}
     <a href="/animals/new" class="btn-secondary" style="font-size: 0.85rem; padding: 6px 14px; min-height: 36px; text-decoration: none;">
       {{ icons.plus("", 16) }} Publicar Caso
     </a>
+    {% endif %}
   </div>
 
   <!-- Responsive Grid de Animales -->

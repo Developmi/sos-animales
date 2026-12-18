@@ -377,3 +377,79 @@ async def test_admin_animals_list_update_delete(
     a = res.scalar_one_or_none()
     assert a is None
     assert a is None
+
+
+@pytest.mark.parametrize(
+    ("sent", "status", "stored"),
+    [
+        (None, 303, "old@example.org"),
+        ("", 400, "old@example.org"),
+        ("not-an-email", 400, "old@example.org"),
+        ("new@example.org", 303, "new@example.org"),
+    ],
+)
+async def test_admin_source_edit_keeps_a_valid_contact_email(
+    admin_client: AsyncClient,
+    db_session: AsyncSession,
+    caplog: pytest.LogCaptureFixture,
+    sent: str | None,
+    status: int,
+    stored: str,
+) -> None:
+    source = Source(
+        name="Correo Admin Zzq",
+        type="community",
+        municipality="Zzqville",
+        department="Antioquia",
+        contact_email="old@example.org",
+        status="verified",
+    )
+    db_session.add(source)
+    await db_session.commit()
+    data = {
+        "name": source.name,
+        "type": "community",
+        "municipality": "Zzqville",
+        "department": "Antioquia",
+        "status": "verified",
+        "is_active": "true",
+    }
+    if sent is not None:
+        data["contact_email"] = sent
+
+    with caplog.at_level("INFO", logger="app.domains.auth.router"):
+        response = await admin_client.post(
+            f"/admin/sources/{source.id}/edit", data=data
+        )
+
+    assert response.status_code == status
+    await db_session.refresh(source)
+    assert source.contact_email == stored
+    changed = stored != "old@example.org"
+    assert ("changed the contact email" in caplog.text) is changed
+    assert "new@example.org" not in caplog.text
+
+
+async def test_admin_must_add_an_email_to_a_source_that_has_none(
+    admin_client: AsyncClient, db_session: AsyncSession
+) -> None:
+    source = Source(
+        name="Sin Correo Admin Zzq",
+        type="community",
+        municipality="Zzqville",
+        department="Antioquia",
+        status="verified",
+    )
+    db_session.add(source)
+    await db_session.commit()
+
+    response = await admin_client.post(
+        f"/admin/sources/{source.id}/edit",
+        data={
+            "name": source.name,
+            "type": "community",
+            "municipality": "Zzqville",
+            "department": "Antioquia",
+        },
+    )
+    assert response.status_code == 400

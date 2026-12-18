@@ -18,6 +18,8 @@ from app.domains.animals.tools import create_animal_profile
 from app.domains.sources.models import Source
 from app.main import app
 
+pytestmark = pytest.mark.usefixtures("public_animal_form")
+
 
 @pytest_asyncio.fixture
 async def app_client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:

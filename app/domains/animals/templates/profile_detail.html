@@ -14,12 +14,12 @@
     <div class="gallery-wrapper">
       <div 
         class="gallery-main" 
-        onclick="openLightbox(document.getElementById('main-profile-img').src, 'Foto de {{ animal.name }}')"
+        onclick='openLightbox(document.getElementById("main-profile-img").src, {{ ("Foto de " ~ animal.name)|tojson }})'
         role="button"
         tabindex="0"
         title="Haz clic para ampliar la foto"
         aria-label="Ampliar foto de {{ animal.name }}"
-        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(document.getElementById('main-profile-img').src, 'Foto de {{ animal.name }}');}">
+        onkeydown='if(event.key==="Enter"||event.key===" "){event.preventDefault();openLightbox(document.getElementById("main-profile-img").src, {{ ("Foto de " ~ animal.name)|tojson }});}'>
         <img id="main-profile-img" src="{{ animal.foto_url }}" alt="Foto de {{ animal.name }}" />
         <div class="pet-media-chips">
           {% if animal.is_sterilized %}
@@ -49,11 +49,11 @@
           {% for url in all_photos %}
             <div 
               class="gallery-thumb {% if loop.first %}active{% endif %}" 
-              onclick="switchProfilePhoto('{{ url }}', this)" 
+              onclick='switchProfilePhoto({{ url|tojson }}, this)' 
               role="button"
               tabindex="0"
               aria-label="Ver foto {{ loop.index }} de {{ animal.name }}"
-              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchProfilePhoto('{{ url }}', this);}">
+              onkeydown='if(event.key==="Enter"||event.key===" "){event.preventDefault();switchProfilePhoto({{ url|tojson }}, this);}'>
               <img src="{{ url }}" alt="Miniatura {{ loop.index }} de {{ animal.name }}" />
             </div>
           {% endfor %}

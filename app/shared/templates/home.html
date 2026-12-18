@@ -61,11 +61,13 @@
         <div class="category-sublabel">Red nacional</div>
       </a>
 
+      {% if settings.PUBLIC_ANIMAL_FORM %}
       <a href="/animals/new" class="category-card" role="button" tabindex="0">
         <div class="category-icon-wrapper">{{ icons.key_pin("", 24) }}</div>
         <div class="category-label">Publicar con PIN</div>
         <div class="category-sublabel">Gestión segura 4 dígitos</div>
       </a>
+      {% endif %}
     </div>
   </div>
 </section>

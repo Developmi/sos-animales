@@ -6,6 +6,8 @@
 - GET /sources/{id} — public shelter profile with verified badge.
 """
 
+import logging
+
 from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
@@ -16,11 +18,18 @@ from app.config import settings
 from app.database import get_db
 from app.domains.animals.models import AnimalProfile
 from app.domains.sources.schemas import SourceRegisterIn
-from app.domains.sources.tools import get_source, list_sources, register_source
+from app.domains.sources.tools import (
+    get_public_source,
+    list_sources,
+    register_source,
+)
 from app.domains.sterilization.models import Campaign
+from app.shared.errors import public_message
 from app.shared.geo import get_grouped_municipalities
 from app.shared.ip_privacy import is_terms_accepted
 from app.shared.security import check_action_rate_limit, get_client_ip
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/sources", tags=["sources"])
 
@@ -55,7 +64,7 @@ async def post_register_form(
     municipality: str = Form(...),
     department: str = Form(...),
     accept_terms: bool = Form(...),  # Mandatory for data privacy compliance
-    contact_email: str | None = Form(None),
+    contact_email: str = Form(""),
     contact_whatsapp: str | None = Form(None),
     contact_url: str | None = Form(None),
     db: AsyncSession = Depends(get_db),
@@ -97,10 +106,15 @@ async def post_register_form(
         )
         await register_source(db, data)
     except Exception as e:
+        logger.warning("Source registration failed", exc_info=True)
+        message = public_message(
+            e,
+            "No pudimos registrar la organización. Revisa los datos: el correo de contacto es obligatorio y debe ser válido.",
+        )
         return templates.TemplateResponse(
             request=request,
             name="error_not_found.html",
-            context={"message": str(e)},
+            context={"message": message},
             status_code=400,
         )
 
@@ -131,7 +145,7 @@ async def get_source_profile(
     request: Request, source_id: int, db: AsyncSession = Depends(get_db)
 ) -> HTMLResponse:
     """Public profile view for an organization or shelter."""
-    source = await get_source(db, source_id)
+    source = await get_public_source(db, source_id)
 
     if not source:
         raise HTTPException(status_code=404, detail="Fuente no encontrada")

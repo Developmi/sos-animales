@@ -1,4 +1,5 @@
 import hmac
+import logging
 from datetime import UTC, datetime, timedelta
 
 import bcrypt
@@ -6,6 +7,8 @@ import jwt
 from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
+from markupsafe import escape
+from pydantic import EmailStr, TypeAdapter, ValidationError
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -19,6 +22,10 @@ from app.domains.sources.models import Source
 from app.domains.sterilization.models import Campaign, FixedPoint
 from app.shared import maintenance
 from app.shared.security import get_client_ip
+
+logger = logging.getLogger(__name__)
+
+_EMAIL: TypeAdapter[str] = TypeAdapter(EmailStr)
 
 router = APIRouter(tags=["auth"])
 
@@ -188,9 +195,9 @@ async def admin_verify_source(
         f"""
         <div id="source-row-{source.id}" style="padding: 14px 18px; background: rgba(13, 148, 136, 0.08); border: 1px solid var(--color-teal-border); border-left: 4px solid var(--color-teal); border-radius: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
           <div>
-            <div style="font-weight: 700; color: var(--color-text-main); font-size: 15px;">{source.name}</div>
+            <div style="font-weight: 700; color: var(--color-text-main); font-size: 15px;">{escape(source.name)}</div>
             <div style="font-size: 13px; color: var(--color-text-secondary); margin-top: 2px;">
-              📍 {source.municipality.capitalize()} • Tipo: {source.type.capitalize()}
+              📍 {escape(source.municipality.capitalize())} • Tipo: {escape(source.type.capitalize())}
             </div>
             <div style="font-size: 12px; color: var(--color-teal); font-weight: 700; margin-top: 4px;">
               ✓ Verificada exitosamente por el Administrador
@@ -253,7 +260,6 @@ async def admin_post_source_edit(
     type: str = Form(...),
     municipality: str = Form(...),
     department: str = Form(...),
-    contact_email: str | None = Form(None),
     contact_whatsapp: str | None = Form(None),
     status: str = Form("pending"),
     is_active: bool = Form(False),
@@ -265,11 +271,26 @@ async def admin_post_source_edit(
     ).scalar_one_or_none()
     if not source:
         raise HTTPException(status_code=404, detail="Fundación no encontrada")
+    # An omitted field keeps the current address; an empty or malformed one is refused.
+    # Read the raw form: FastAPI turns an empty field into the default.
+    sent = (await request.form()).get("contact_email")
+    try:
+        new_email = _EMAIL.validate_python(
+            source.contact_email if sent is None else str(sent).strip()
+        )
+    except ValidationError:
+        raise HTTPException(
+            status_code=400,
+            detail="El correo de contacto es obligatorio y debe ser válido",
+        ) from None
+    if new_email != source.contact_email:
+        logger.info("Admin changed the contact email of source %s", source.id)
+
     source.name = name
     source.type = type
     source.municipality = municipality
     source.department = department
-    source.contact_email = contact_email or None
+    source.contact_email = new_email
     source.contact_whatsapp = contact_whatsapp or None
     source.status = status
     source.is_active = is_active
@@ -295,7 +316,7 @@ async def admin_post_source_delete(
     await db.commit()
     if "HX-Request" in request.headers:
         return HTMLResponse(
-            f"<div class='alert-box' style='padding: 12px; background: #FFF1F2; color: #BE123C; border-radius: 8px;'>Organización '{source.name}' desactivada.</div>"
+            f"<div class='alert-box' style='padding: 12px; background: #FFF1F2; color: #BE123C; border-radius: 8px;'>Organización '{escape(source.name)}' desactivada.</div>"
         )
     return RedirectResponse(url="/admin/sources", status_code=303)
 
@@ -318,7 +339,7 @@ async def admin_post_source_reactivate(
     await db.commit()
     if "HX-Request" in request.headers:
         return HTMLResponse(
-            f"<div class='alert-box' style='padding: 12px; background: #ECFDF5; color: #047857; border-radius: 8px;'>Organización '{source.name}' reactivada exitosamente.</div>"
+            f"<div class='alert-box' style='padding: 12px; background: #ECFDF5; color: #047857; border-radius: 8px;'>Organización '{escape(source.name)}' reactivada exitosamente.</div>"
         )
     return RedirectResponse(url="/admin/sources", status_code=303)
 
@@ -412,7 +433,7 @@ async def admin_post_campaign_delete(
     await db.commit()
     if "HX-Request" in request.headers:
         return HTMLResponse(
-            f"<div class='alert-box' style='padding: 12px; background: #FFF1F2; color: #BE123C; border-radius: 8px;'>Jornada '{camp.title}' cancelada.</div>"
+            f"<div class='alert-box' style='padding: 12px; background: #FFF1F2; color: #BE123C; border-radius: 8px;'>Jornada '{escape(camp.title)}' cancelada.</div>"
         )
     return RedirectResponse(url="/admin/sterilizations", status_code=303)
 
@@ -434,7 +455,7 @@ async def admin_post_campaign_reactivate(
     await db.commit()
     if "HX-Request" in request.headers:
         return HTMLResponse(
-            f"<div class='alert-box' style='padding: 12px; background: #ECFDF5; color: #047857; border-radius: 8px;'>Jornada '{camp.title}' reactivada como programada.</div>"
+            f"<div class='alert-box' style='padding: 12px; background: #ECFDF5; color: #047857; border-radius: 8px;'>Jornada '{escape(camp.title)}' reactivada como programada.</div>"
         )
     return RedirectResponse(url="/admin/sterilizations", status_code=303)
 
@@ -530,6 +551,6 @@ async def admin_post_animal_delete(
     await db.commit()
     if "HX-Request" in request.headers:
         return HTMLResponse(
-            f"<div class='alert-box' style='padding: 12px; background: #FFF1F2; color: #BE123C; border-radius: 8px;'>Perfil de '{animal.name}' eliminado.</div>"
+            f"<div class='alert-box' style='padding: 12px; background: #FFF1F2; color: #BE123C; border-radius: 8px;'>Perfil de '{escape(animal.name)}' eliminado.</div>"
         )
     return RedirectResponse(url="/admin/animals", status_code=303)

@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.domains.sources.models import Source
+from app.domains.sources.tools import is_public_source
 from app.domains.sterilization.models import Campaign, FixedPoint
 from app.shared.geo import geocode_address
 from app.shared.security import generate_pin, hash_pin
@@ -100,11 +101,16 @@ async def find_nearby_campaigns(
     """
     cutoff = datetime.now(UTC) - timedelta(days=settings.FRESHNESS_HIDE_DAYS)
 
-    query = select(Campaign).where(
-        Campaign.status == "scheduled",
-        Campaign.starts_at >= datetime.now(UTC),
-        # Hide stale data: fall back to created_at if last_confirmed_at is null
-        func.coalesce(Campaign.last_confirmed_at, Campaign.created_at) >= cutoff,
+    query = (
+        select(Campaign)
+        .join(Source, Campaign.source_id == Source.id)
+        .where(
+            is_public_source(),
+            Campaign.status == "scheduled",
+            Campaign.starts_at >= datetime.now(UTC),
+            # Hide stale data: fall back to created_at if last_confirmed_at is null
+            func.coalesce(Campaign.last_confirmed_at, Campaign.created_at) >= cutoff,
+        )
     )
 
     if municipality and municipality.strip():
@@ -126,7 +132,7 @@ async def get_campaign_detail(
     query = (
         select(Campaign, Source)
         .join(Source, Campaign.source_id == Source.id)
-        .where(Campaign.id == campaign_id)
+        .where(Campaign.id == campaign_id, is_public_source())
     )
     result = await db.execute(query)
     row = result.first()
@@ -182,7 +188,7 @@ async def create_new_campaign(
     # Fetch organizing source contact email
     result = await db.execute(select(Source).where(Source.id == source_id))
     source = result.scalar_one_or_none()
-    contact_email = source.contact_email if source else "sin-correo@test.com"
+    contact_email = source.contact_email if source else None
 
     return {"campaign": new_camp, "raw_pin": raw_pin, "contact_email": contact_email}
 
@@ -198,10 +204,18 @@ async def confirm_entity_freshness(
     now = datetime.now(UTC)
 
     if entity_type == "campaign":
-        result = await db.execute(select(Campaign).where(Campaign.id == entity_id))
+        result = await db.execute(
+            select(Campaign)
+            .join(Source, Campaign.source_id == Source.id)
+            .where(Campaign.id == entity_id, is_public_source())
+        )
         obj = result.scalar_one_or_none()
     elif entity_type == "fixed-point":
-        result = await db.execute(select(FixedPoint).where(FixedPoint.id == entity_id))
+        result = await db.execute(
+            select(FixedPoint)
+            .join(Source, FixedPoint.source_id == Source.id)
+            .where(FixedPoint.id == entity_id, is_public_source())
+        )
         obj = result.scalar_one_or_none()
     else:
         return False

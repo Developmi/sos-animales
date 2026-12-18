@@ -147,6 +147,7 @@ async def get_active_municipalities(db: AsyncSession, domain: str = "all") -> li
 
     from app.domains.animals.models import AnimalProfile
     from app.domains.sources.models import Source
+    from app.domains.sources.tools import is_public_source
     from app.domains.sterilization.models import Campaign, FixedPoint
 
     munis: set[str] = set()
@@ -154,8 +155,12 @@ async def get_active_municipalities(db: AsyncSession, domain: str = "all") -> li
     if domain in ("animals", "all"):
         q = (
             select(AnimalProfile.municipality)
+            .join(Source, AnimalProfile.source_id == Source.id)
             .distinct()
-            .where(AnimalProfile.status.in_(["available", "disponible"]))
+            .where(
+                AnimalProfile.status.in_(["available", "disponible"]),
+                is_public_source(),
+            )
         )
         res = await db.execute(q)
         for m in res.scalars():
@@ -163,20 +168,30 @@ async def get_active_municipalities(db: AsyncSession, domain: str = "all") -> li
                 munis.add(m.strip().title())
 
     if domain in ("sterilization", "all"):
-        q1 = select(Campaign.municipality).distinct()
+        q1 = (
+            select(Campaign.municipality)
+            .join(Source, Campaign.source_id == Source.id)
+            .distinct()
+            .where(is_public_source())
+        )
         res1 = await db.execute(q1)
         for m in res1.scalars():
             if m and m.strip():
                 munis.add(m.strip().title())
 
-        q2 = select(FixedPoint.municipality).distinct()
+        q2 = (
+            select(FixedPoint.municipality)
+            .join(Source, FixedPoint.source_id == Source.id)
+            .distinct()
+            .where(is_public_source())
+        )
         res2 = await db.execute(q2)
         for m in res2.scalars():
             if m and m.strip():
                 munis.add(m.strip().title())
 
     if domain in ("sources", "all"):
-        q = select(Source.municipality).distinct().where(Source.is_active.is_(True))
+        q = select(Source.municipality).distinct().where(is_public_source())
         res = await db.execute(q)
         for m in res.scalars():
             if m and m.strip():
