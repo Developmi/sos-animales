@@ -22,7 +22,7 @@ from app.config import settings
 from app.database import Base, get_db
 from app.domains.sources.models import Source
 from app.main import app
-from app.shared import cache, email, security
+from app.shared import cache, email, maintenance, security
 from app.shared.signed_links import Purpose, create_link
 
 
@@ -89,6 +89,12 @@ def isolated_media_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Never write test photos into the working tree."""
     monkeypatch.setattr(settings, "MEDIA_LOCAL_DIR", str(tmp_path / "media"))
     monkeypatch.setattr(settings, "R2_ENDPOINT", None)
+
+
+@pytest.fixture(autouse=True)
+def isolated_maintenance_flag(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The flag file is global: parallel test runs would see each other's."""
+    monkeypatch.setattr(maintenance, "SENTINEL_FILE_PATH", tmp_path / "maintenance")
 
 
 _networks = itertools.count()

@@ -1,0 +1,6 @@
+Hola, {{ name }}.
+
+No pudimos verificar tu organización en SOS Animales. Motivo:
+{{ reason }}
+
+SOS Animales Colombia

@@ -30,6 +30,7 @@ from app.domains.community.models import CommunityUpdate
 from app.domains.panel import audit
 from app.domains.panel.access import send_access_link
 from app.domains.sources.models import Source
+from app.domains.sources.notices import notify_rejected, notify_verified
 from app.domains.sources.tools import get_public_source
 from app.domains.sterilization.models import Campaign, FixedPoint
 from app.shared import maintenance
@@ -192,12 +193,16 @@ async def admin_toggle_maintenance(
 async def admin_verify_source(
     request: Request,
     source_id: int,
+    background_tasks: BackgroundTasks,
     _: None = Depends(require_auth),
     db: AsyncSession = Depends(get_db),
 ) -> HTMLResponse:
     from app.domains.sources.tools import verify_source
 
+    previous = await db.scalar(select(Source.status).where(Source.id == source_id))
     source = await verify_source(db, source_id)
+    if source and previous != "verified":
+        notify_verified(source, background_tasks)
     if not source:
         return HTMLResponse(
             "<span style='color: var(--color-danger);'>Fundación no encontrada</span>",
@@ -230,11 +235,18 @@ async def admin_verify_source(
 async def admin_sources_list(
     request: Request,
     status_filter: str = Query("all"),
+    status: str | None = Query(None),
     _: None = Depends(require_auth),
     db: AsyncSession = Depends(get_db),
 ) -> HTMLResponse:
     stmt = select(Source).order_by(Source.created_at.desc())
-    if status_filter == "active":
+    if status == "pending":
+        # The validation queue: whoever has waited longest comes first
+        status_filter = "pending"
+        stmt = (
+            select(Source).where(Source.status == "pending").order_by(Source.created_at)
+        )
+    elif status_filter == "active":
         stmt = stmt.where(Source.is_active.is_(True))
     elif status_filter == "inactive":
         stmt = stmt.where(Source.is_active.is_(False))
@@ -245,6 +257,27 @@ async def admin_sources_list(
         "admin_sources.html",
         {"sources": sources, "status_filter": status_filter},
     )
+
+
+@router.post("/admin/sources/{source_id}/reject")
+async def admin_reject_source(
+    source_id: int,
+    background_tasks: BackgroundTasks,
+    reason: str = Form("", max_length=500),
+    _: None = Depends(require_auth),
+    db: AsyncSession = Depends(get_db),
+) -> Response:
+    source = await db.get(Source, source_id, with_for_update=True)
+    if not source:
+        raise HTTPException(status_code=404, detail="Fundación no encontrada")
+    if source.status != "pending":
+        raise HTTPException(status_code=409, detail="La fundación no está pendiente")
+    if not reason.strip():
+        raise HTTPException(status_code=400, detail="Escribe el motivo del rechazo")
+    source.status = "rejected"
+    await db.commit()
+    notify_rejected(source, reason.strip(), background_tasks)
+    return RedirectResponse(url="/admin/sources?status=pending", status_code=303)
 
 
 @router.get("/admin/sources/{source_id}/edit", response_class=HTMLResponse)

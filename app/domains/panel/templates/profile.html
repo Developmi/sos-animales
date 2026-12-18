@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% import "_fields.html" as fields %}
+
+{% block title %}Perfil de la organización | SOS Animales Colombia{% endblock %}
+
+{% block content %}
+<section style="max-width: 640px; margin: 32px auto;">
+  <p><a href="/panel">Volver al panel</a></p>
+  <h1 style="font-size: 22px;">Perfil de {{ source.name }}</h1>
+  <p>El nombre y el municipio solo los cambia la administración.</p>
+  <form method="post" action="/panel/perfil" enctype="multipart/form-data">
+    <label class="form-label" for="description">Descripción (máximo {{ max_description }} caracteres)</label>
+    <textarea id="description" name="description" class="form-control" rows="6"
+              maxlength="{{ max_description }}">{{ source.description or '' }}</textarea>
+    {{ fields.text("contact_whatsapp", "WhatsApp", source.contact_whatsapp) }}
+    {% if source.logo_url %}
+      <p><img src="{{ source.logo_url }}" alt="Logo actual" width="96" height="96"></p>
+    {% endif %}
+    <label class="form-label" for="logo">Logo (se recorta en cuadrado)</label>
+    <input id="logo" name="logo" type="file" class="form-control" accept="image/jpeg,image/png,image/webp">
+    <p><button type="submit" class="btn-primary">Guardar</button></p>
+  </form>
+</section>
+{% endblock %}

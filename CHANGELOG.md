@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The admin organization editor also requires a valid contact email and logs when it changes.
 
 ### Added
+- Registration confirms the contact email before reaching the admin, who verifies or rejects with a reason; the organization is told by email.
+- Organizations edit their description, logo and WhatsApp from the panel; the public profile shows them.
 - Animals expire after 60 days (`ANIMAL_TTL_DAYS`); organizations renew them from the panel or from an emailed link.
 - `python -m app.cli housekeeping` for the private cron: expiry warnings, expired animals, finished campaigns, unanswered reports and purge.
 - `RUN_MIGRATIONS` and `RUN_SEED` switch off those start-up steps.

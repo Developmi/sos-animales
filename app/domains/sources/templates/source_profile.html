@@ -11,9 +11,14 @@
 
   <!-- Shelter Hero Card -->
   <article class="shelter-hero-card">
+    {% if source.logo_url %}
+      <img class="shelter-hero-logo" src="{{ source.logo_url }}" alt="Logo de {{ source.name }}"
+           width="88" height="88" style="border-radius: var(--radius-lg); width: 88px; height: 88px; flex-shrink: 0;">
+    {% else %}
     <div class="shelter-hero-logo" style="background: var(--color-primary-soft); color: var(--color-primary); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 32px; border-radius: var(--radius-lg); width: 88px; height: 88px; flex-shrink: 0; border: 2px solid var(--color-primary-border);">
       {{ source.name[:2] | upper }}
     </div>
+    {% endif %}
 
     <div style="flex: 1; display: flex; flex-direction: column; gap: 8px;">
       <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
@@ -38,9 +43,7 @@
         <span>{{ source.municipality | capitalize }}{% if source.department %}, {{ source.department | capitalize }}{% endif %}</span>
       </div>
 
-      <p style="font-size: 14px; color: var(--color-text-secondary); line-height: 1.55; margin-top: 4px;">
-        Entidad protectora de animales que articula adopciones responsables y campañas públicas de esterilización preventiva en Colombia.
-      </p>
+      <p style="font-size: 14px; color: var(--color-text-secondary); line-height: 1.55; margin-top: 4px; white-space: pre-line;">{{ source.description or "Entidad protectora de animales que articula adopciones responsables y campañas públicas de esterilización preventiva en Colombia." }}</p>
 
       <!-- Canales de Contacto Directo -->
       <div style="margin-top: 12px;">

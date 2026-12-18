@@ -8,7 +8,15 @@
 
 import logging
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    Form,
+    HTTPException,
+    Query,
+    Request,
+)
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import select as sql_select
@@ -18,6 +26,8 @@ from app.config import settings
 from app.database import get_db
 from app.domains.animals.models import AnimalProfile
 from app.domains.animals.tools import is_listed_animal
+from app.domains.sources.models import Source
+from app.domains.sources.notices import notify_admin_of_pending, send_confirmation
 from app.domains.sources.schemas import SourceRegisterIn
 from app.domains.sources.tools import (
     get_public_source,
@@ -29,6 +39,7 @@ from app.shared.errors import public_message
 from app.shared.geo import get_grouped_municipalities
 from app.shared.ip_privacy import is_terms_accepted
 from app.shared.security import check_action_rate_limit, get_client_ip
+from app.shared.signed_links import LinkError, Purpose, consume_link, open_link
 from app.shared.turnstile import require_turnstile
 
 logger = logging.getLogger(__name__)
@@ -65,6 +76,7 @@ async def get_register_form(
 )
 async def post_register_form(
     request: Request,
+    background_tasks: BackgroundTasks,
     name: str = Form(...),
     type: str = Form(...),
     municipality: str = Form(...),
@@ -110,7 +122,8 @@ async def post_register_form(
             contact_whatsapp=contact_whatsapp,
             contact_url=contact_url,
         )
-        await register_source(db, data)
+        source = await register_source(db, data)
+        await send_confirmation(db, source, background_tasks)
     except Exception as e:
         logger.warning("Source registration failed", exc_info=True)
         message = public_message(
@@ -128,6 +141,55 @@ async def post_register_form(
     return templates.TemplateResponse(
         request=request, name="register_success.html", context={"name": name}
     )
+
+
+def _link_page(
+    request: Request, status_code: int = 200, **context: object
+) -> HTMLResponse:
+    response = templates.TemplateResponse(
+        request=request,
+        name="confirm_email.html",
+        context=context,
+        status_code=status_code,
+    )
+    # The token is in the URL, so it must not travel to other sites
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@router.get("/confirm/{token}", response_class=HTMLResponse)
+async def open_confirmation(
+    request: Request, token: str, db: AsyncSession = Depends(get_db)
+) -> HTMLResponse:
+    try:
+        link = await open_link(db, token, Purpose.SOURCE_EMAIL_CONFIRM)
+    except LinkError:
+        return _link_page(request, 410, state="gone")
+    source = await db.get(Source, link.subject_id)
+    if source is None or source.status != "unconfirmed":
+        return _link_page(request, 410, state="gone")
+    return _link_page(request, state="open", token=token, name=source.name)
+
+
+@router.post("/confirm/{token}", response_class=HTMLResponse)
+async def confirm_email(
+    request: Request,
+    token: str,
+    background_tasks: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
+) -> HTMLResponse:
+    try:
+        link = await consume_link(db, token, Purpose.SOURCE_EMAIL_CONFIRM)
+    except LinkError:
+        return _link_page(request, 410, state="gone")
+    source = await db.get(Source, link.subject_id, with_for_update=True)
+    if source is None or source.status != "unconfirmed":
+        return _link_page(request, 410, state="gone")
+    source.status = "pending"
+    await db.commit()
+    notify_admin_of_pending(source, background_tasks)
+    return _link_page(request, state="done")
 
 
 @router.get("", response_class=HTMLResponse)

@@ -28,6 +28,9 @@
       <a href="/admin/sources?status_filter=all" class="btn-secondary" style="font-size: 12px; padding: 6px 14px; text-decoration: none; {% if status_filter == 'all' %}background: var(--color-teal); color: #fff; border-color: var(--color-teal);{% endif %}">
         Todas
       </a>
+      <a href="/admin/sources?status=pending" class="btn-secondary" style="font-size: 12px; padding: 6px 14px; text-decoration: none; {% if status_filter == 'pending' %}background: var(--color-teal); color: #fff; border-color: var(--color-teal);{% endif %}">
+        Por validar
+      </a>
       <a href="/admin/sources?status_filter=active" class="btn-secondary" style="font-size: 12px; padding: 6px 14px; text-decoration: none; {% if status_filter == 'active' %}background: var(--color-teal); color: #fff; border-color: var(--color-teal);{% endif %}">
         Activas
       </a>
@@ -63,10 +66,22 @@
               <span>📍 {{ source.municipality | capitalize }}, {{ source.department | capitalize }}</span>
               {% if source.contact_email %}<span>✉️ {{ source.contact_email }}</span>{% endif %}
               {% if source.contact_whatsapp %}<span>📱 {{ source.contact_whatsapp }}</span>{% endif %}
+              {% if source.contact_url %}<span>🔗 {{ source.contact_url }}</span>{% endif %}
+              <span>Registro: {{ source.created_at.strftime('%d/%m/%Y') }}</span>
             </div>
           </div>
 
-          <div style="display: flex; gap: 8px; align-items: center;">
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            {% if source.status == 'pending' %}
+              <button type="button" class="btn-primary" style="font-size: 12px; padding: 6px 12px;"
+                      hx-post="/admin/sources/{{ source.id }}/verify" hx-target="#source-row-{{ source.id }}" hx-swap="outerHTML">
+                Verificar
+              </button>
+              <form method="post" action="/admin/sources/{{ source.id }}/reject" style="display: flex; gap: 6px; margin: 0;">
+                <input type="text" name="reason" required maxlength="500" aria-label="Motivo del rechazo" placeholder="Motivo del rechazo" style="font-size: 12px; padding: 6px 8px;">
+                <button type="submit" class="btn-secondary" style="font-size: 12px; padding: 6px 12px;">Rechazar</button>
+              </form>
+            {% endif %}
             <a href="/sources/{{ source.id }}" target="_blank" class="btn-secondary" style="font-size: 12px; padding: 6px 12px; text-decoration: none;">
               Ver
             </a>

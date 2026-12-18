@@ -24,4 +24,4 @@ async def test_register_source(db_session: AsyncSession) -> None:
     # 3. Assert proper creation
     assert source.id is not None
     assert source.name == "Fundación Test"
-    assert source.status == "pending"  # Crucial business rule: starts in pending status
+    assert source.status == "unconfirmed"  # published only after review

@@ -619,7 +619,7 @@ class TestSourcesRouter:
         assert response.status_code == 200
         assert "Fundación Animalitos Sanos" in response.text
         assert (
-            "Solicitud enviada con éxito" in response.text
+            "Revisa tu correo" in response.text
             or "proceso de verificación" in response.text.lower()
         )
 

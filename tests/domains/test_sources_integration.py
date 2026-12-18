@@ -116,8 +116,8 @@ async def test_verify_source_tool_promotes_source_to_verified(
     db_session: AsyncSession,
     sample_foundation: Source,
 ) -> None:
-    """verify_source promotes a source from pending to verified and populates verified_at."""
-    assert sample_foundation.status == "pending"
+    """verify_source promotes a source to verified and populates verified_at."""
+    assert sample_foundation.status == "unconfirmed"
     assert sample_foundation.verified_at is None
 
     verified_source = await verify_source(db_session, sample_foundation.id)

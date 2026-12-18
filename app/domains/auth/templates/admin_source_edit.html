@@ -47,6 +47,7 @@
     <div>
       <label style="font-size: 12px; font-weight: 700; color: var(--color-text-main); display: block; margin-bottom: 4px;">Estado de Verificación</label>
       <select name="status" style="width: 100%; padding: 8px 12px; font-size: 13px;">
+        <option value="unconfirmed" {% if source.status == 'unconfirmed' %}selected{% endif %}>Sin confirmar correo</option>
         <option value="pending" {% if source.status == 'pending' %}selected{% endif %}>Pendiente</option>
         <option value="verified" {% if source.status == 'verified' %}selected{% endif %}>Oficial Verificada</option>
         <option value="rejected" {% if source.status == 'rejected' %}selected{% endif %}>Rechazada</option>

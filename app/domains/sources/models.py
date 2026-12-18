@@ -1,6 +1,7 @@
 """SQLAlchemy model for the sources domain.
 
-- Source: foundation, shelter, or rescuer with pending/verified status.
+- Source: foundation, shelter, or rescuer. Status goes unconfirmed (email not
+  confirmed yet), pending (waiting for the admin), then verified or rejected.
   Stores name, type (official/verified_shelter/community),
   municipality, department, contact channels, and verification timestamp.
 
@@ -10,7 +11,7 @@ public views display an unverified advisory banner.
 
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, Integer, String, func
+from sqlalchemy import Boolean, DateTime, Integer, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -32,6 +33,9 @@ class Source(Base):  # type: ignore[misc]
     contact_email: Mapped[str | None] = mapped_column(String(255), nullable=True)
     contact_whatsapp: Mapped[str | None] = mapped_column(String(50), nullable=True)
     contact_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    # Plain text and logo, edited by the organization from its panel
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    logo_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     verified_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )

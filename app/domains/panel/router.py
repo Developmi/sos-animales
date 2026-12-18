@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app.domains.animals.models import AnimalProfile
 from app.domains.animals.tools import RENEWABLE, renew_animal
-from app.domains.panel import animals, audit, campaigns
+from app.domains.panel import animals, audit, campaigns, profile
 from app.domains.panel.access import (
     LimiterUnavailable,
     allow_access_request,
@@ -220,3 +220,4 @@ async def sign_out(request: Request, db: AsyncSession = Depends(get_db)) -> Resp
 # Included here so that they inherit the Origin check
 router.include_router(animals.router)
 router.include_router(campaigns.router)
+router.include_router(profile.router)

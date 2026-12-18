@@ -211,7 +211,7 @@ async def test_keyed_transparency_survives_a_color_profile() -> None:
 async def test_server_faults_are_not_reported_as_a_bad_file(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    def exhausted(_: bytes) -> None:
+    def exhausted(*_: object) -> None:
         raise MemoryError
 
     monkeypatch.setattr("app.shared.media._process", exhausted)
@@ -227,7 +227,7 @@ async def test_a_cancelled_request_does_not_free_the_decode_slot(
     running: list[int] = []
     overlap: list[int] = []
 
-    def slow(_: bytes) -> None:
+    def slow(_: bytes, square: int | None) -> None:
         running.append(1)
         overlap.append(len(running))
         release.wait(2)

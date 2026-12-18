@@ -1,0 +1,8 @@
+Hola, {{ name }}.
+
+Tu organización fue verificada y ya aparece en el directorio de SOS Animales.
+
+Para publicar animales y jornadas, pide un enlace de acceso a tu panel con este mismo correo:
+{{ link }}
+
+SOS Animales Colombia

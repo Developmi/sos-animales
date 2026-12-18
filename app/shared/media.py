@@ -21,6 +21,7 @@ MAX_PIXELS = 50_000_000
 MAX_FULL_DECODE_PIXELS = 8_500_000  # a 4K screenshot fits
 FULL_SIDE = 1600
 THUMB_SIDE = 480
+LOGO_SIDE = 512
 # The JPEG opener also yields MPO, the multi-picture JPEG many phones produce.
 ALLOWED_FORMATS = ("JPEG", "PNG", "WEBP")
 CACHE_CONTROL = "public, max-age=31536000, immutable"
@@ -69,12 +70,12 @@ def _encode(image: Image.Image) -> bytes:
     return buffer.getvalue()
 
 
-def _process_one_at_a_time(data: bytes) -> ProcessedImage:
+def _process_one_at_a_time(data: bytes, square: int | None) -> ProcessedImage:
     with _DECODE_SLOT:
-        return _process(data)
+        return _process(data, square)
 
 
-def _process(data: bytes) -> ProcessedImage:
+def _process(data: bytes, square: int | None) -> ProcessedImage:
     with warnings.catch_warnings():
         # The pixel limit is enforced below, with room for 48 MP cameras
         warnings.simplefilter("ignore", Image.DecompressionBombWarning)
@@ -100,20 +101,25 @@ def _process(data: bytes) -> ProcessedImage:
             clean = _to_srgb(upright, mode)
 
     clean.info.clear()  # EXIF, GPS, XMP and ICC never reach the output
-    clean.thumbnail((FULL_SIDE, FULL_SIDE))
+    if square:
+        clean = ImageOps.fit(clean, (square, square))  # centered crop
+    else:
+        clean.thumbnail((FULL_SIDE, FULL_SIDE))
     full = _encode(clean)
     clean.thumbnail((THUMB_SIDE, THUMB_SIDE))
     return ProcessedImage(full=full, thumb=_encode(clean))
 
 
-async def process_image(upload: UploadFile) -> ProcessedImage:
+async def process_image(
+    upload: UploadFile, square: int | None = None
+) -> ProcessedImage:
     """Return the clean WebP versions of an upload, or raise ValueError."""
     await upload.seek(0)
     data = await upload.read(MAX_INPUT_BYTES + 1)
     if len(data) > MAX_INPUT_BYTES:
         raise ValueError("Cada foto debe pesar 5 MB o menos.")
     try:
-        return await asyncio.to_thread(_process_one_at_a_time, data)
+        return await asyncio.to_thread(_process_one_at_a_time, data, square)
     except MemoryError:
         raise  # a server fault, not a bad file
     except Exception as error:
@@ -154,6 +160,19 @@ def _store_r2(files: list[tuple[str, bytes]]) -> str:
     return str(settings.R2_PUBLIC_URL).rstrip("/")
 
 
+async def _store(files: list[tuple[str, bytes]]) -> str:
+    """Write the files and return the public base URL."""
+    store = _store_r2 if settings.R2_ENDPOINT else _store_local
+    return await asyncio.to_thread(store, files)
+
+
+async def store_logo(upload: UploadFile) -> str:
+    """Store a square version of an organization logo and return its URL."""
+    image = await process_image(upload, square=LOGO_SIDE)
+    name = f"{uuid.uuid4().hex}.webp"
+    return f"{await _store([(name, image.full)])}/{name}"
+
+
 async def store_images(images: list[ProcessedImage]) -> list[tuple[str, str]]:
     """Store each image and its thumbnail; return their public URLs in order."""
     names = [uuid.uuid4().hex for _ in images]
@@ -165,6 +184,5 @@ async def store_images(images: list[ProcessedImage]) -> list[tuple[str, str]]:
             (f"{name}_thumb.webp", image.thumb),
         )
     ]
-    store = _store_r2 if settings.R2_ENDPOINT else _store_local
-    base = await asyncio.to_thread(store, files)
+    base = await _store(files)
     return [(f"{base}/{n}.webp", f"{base}/{n}_thumb.webp") for n in names]

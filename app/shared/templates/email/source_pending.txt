@@ -1,0 +1,2 @@
+La organización "{{ name }}" confirmó su correo y espera validación:
+{{ link }}
