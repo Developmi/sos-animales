@@ -18,7 +18,7 @@ class AnimalCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=100)
     species: str = Field(...)
     municipality: str = Field(..., min_length=3, max_length=100)
-    breed: str | None = None
+    breed: str | None = Field(None, max_length=100)
     age_months: int | None = Field(None, ge=1, le=360)
     age_years: int | None = Field(None, ge=0, le=50)
     size: str | None = Field(None, pattern=r"^(pequeno|mediano|grande)$")

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 from fastapi import UploadFile
-from PIL import Image
+from PIL import Image, ImageCms
 from pydantic import ValidationError
 
 from app.config import Settings, settings
@@ -14,6 +14,12 @@ from app.shared.media import process_image, store_images
 
 def upload(data: bytes, name: str = "foto.jpg") -> UploadFile:
     return UploadFile(filename=name, file=io.BytesIO(data))
+
+
+def _upload(image: Image.Image, fmt: str, **params: object) -> UploadFile:
+    buffer = io.BytesIO()
+    image.save(buffer, fmt, **params)
+    return upload(buffer.getvalue())
 
 
 def encode(image: Image.Image, fmt: str, **options: object) -> bytes:
@@ -166,3 +172,31 @@ async def test_multi_picture_jpeg_from_phones_is_accepted() -> None:
     )
 
     assert Image.open(io.BytesIO(result.full)).format == "WEBP"
+
+
+async def test_large_png_is_rejected_to_bound_memory() -> None:
+    upload = _upload(Image.new("RGBA", (3500, 2500)), "PNG")
+
+    with pytest.raises(ValueError, match="megapíxeles"):
+        await process_image(upload)
+
+
+async def test_16_bit_grayscale_keeps_its_tones() -> None:
+    upload = _upload(Image.new("I;16", (32, 32), 30000), "PNG")
+
+    result = await process_image(upload)
+
+    pixel = Image.open(io.BytesIO(result.full)).convert("L").getpixel((0, 0))
+    assert isinstance(pixel, int)
+    assert 110 <= pixel <= 125
+
+
+async def test_keyed_transparency_survives_a_color_profile() -> None:
+    image = Image.new("RGB", (32, 32), (1, 2, 3))
+    profile = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes()
+    upload = _upload(image, "PNG", transparency=(1, 2, 3), icc_profile=profile)
+
+    result = await process_image(upload)
+
+    output = Image.open(io.BytesIO(result.full)).convert("RGBA")
+    assert output.getchannel("A").getextrema() == (0, 0)
