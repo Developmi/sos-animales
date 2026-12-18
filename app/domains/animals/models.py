@@ -7,7 +7,7 @@
 - source_id: FK to Source (shelter/rescuer).
 """
 
-from datetime import date, datetime
+from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy import (
     Boolean,
@@ -23,7 +23,12 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.config import settings
 from app.database import Base
+
+
+def default_expiry() -> datetime:
+    return datetime.now(UTC) + timedelta(days=settings.ANIMAL_TTL_DAYS)
 
 
 class AnimalProfile(Base):  # type: ignore[misc]
@@ -53,7 +58,14 @@ class AnimalProfile(Base):  # type: ignore[misc]
 
     status: Mapped[str] = mapped_column(
         String(20), default="available", index=True
-    )  # available, adopted, in_treatment
+    )  # available, adopted, in_treatment, inactive, expired
+    expires_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=default_expiry
+    )
+    # When the organization was warned about the coming expiry
+    renewal_notified_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     is_sterilized: Mapped[bool] = mapped_column(Boolean, default=False)
 
     description: Mapped[str | None] = mapped_column(Text, nullable=True)

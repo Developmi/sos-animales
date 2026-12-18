@@ -23,6 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.database import get_db
 from app.domains.animals.models import AnimalProfile
+from app.domains.animals.tools import ADOPTABLE, renew_animal
 from app.domains.auth import rate_limit
 from app.domains.auth.middleware import require_auth
 from app.domains.community.models import CommunityUpdate
@@ -552,7 +553,10 @@ async def admin_post_animal_edit(
     animal.species = species
     animal.municipality = municipality
     animal.age_years = age_years
+    republished = status in ADOPTABLE and animal.status not in ADOPTABLE
     animal.status = status
+    if republished:
+        renew_animal(animal)
     animal.is_sterilized = is_sterilized
     animal.description = description
     await db.commit()

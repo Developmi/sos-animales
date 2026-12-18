@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.domains.animals.models import AnimalProfile
+from app.domains.animals.tools import is_listed_animal
 from app.domains.community.models import CommunityUpdate, CommunityVote
 from app.domains.sources.models import Source
 from app.domains.sources.tools import is_public_source
@@ -24,12 +25,15 @@ from app.shared.ip_privacy import network_group, vote_key
 async def _is_public(
     db: AsyncSession, model: type[Campaign] | type[AnimalProfile], entity_id: int
 ) -> bool:
-    """True when the record exists and its organization is publicly visible."""
-    result = await db.execute(
+    """True when the record and its organization are publicly visible."""
+    query = (
         select(model.id)
         .join(Source, model.source_id == Source.id)
         .where(model.id == entity_id, is_public_source())
     )
+    if model is AnimalProfile:
+        query = query.where(is_listed_animal())
+    result = await db.execute(query)
     return result.scalar_one_or_none() is not None
 
 
@@ -199,7 +203,12 @@ async def apply_update(db: AsyncSession, update_obj: CommunityUpdate) -> None:
             select(AnimalProfile).where(AnimalProfile.id == update_obj.animal_id)
         )
         animal = res_animal.scalar_one_or_none()
-        if animal and animal.status != update_obj.update_type:
+        # A report never brings back a retired or expired animal
+        if animal and animal.status not in (
+            "inactive",
+            "expired",
+            update_obj.update_type,
+        ):
             animal.status = update_obj.update_type
             if update_obj.update_type == "adopted":
                 animal.adopted_at = datetime.now(UTC)

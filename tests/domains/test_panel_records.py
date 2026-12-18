@@ -442,7 +442,7 @@ async def test_records_of_another_organization_do_not_exist(
 ) -> None:
     animal_id, campaign_id = theirs
     posts = _record_paths("post")
-    assert len(_record_paths("get")) == 2 and len(posts) == 7
+    assert len(_record_paths("get")) == 2 and len(posts) == 8
     for method in ("get", "post"):
         for template in _record_paths(method):
             for ids in ((animal_id, campaign_id), (999999, 999999)):
@@ -475,7 +475,12 @@ async def test_every_panel_route_needs_origin_and_session(
     theirs: tuple[int, int],
 ) -> None:
     before = await db_session.scalar(select(func.count()).select_from(AnimalProfile))
-    public = ("/panel/acceso", "/panel/entrar/{token}", "/panel/salir")
+    public = (
+        "/panel/acceso",
+        "/panel/entrar/{token}",
+        "/panel/renovar/{token}",
+        "/panel/salir",
+    )
     for template, operations in app.openapi()["paths"].items():
         if not template.startswith("/panel") or template in public:
             continue

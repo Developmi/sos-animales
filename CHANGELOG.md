@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Security
+- Retired and expired animals no longer appear on any public page.
 - Booking and reference links must be http or https addresses.
 - Public pages show only verified and active organizations, including their animals, campaigns and municipalities.
 - The anonymous animal publishing form is closed by default (`PUBLIC_ANIMAL_FORM=false`).
@@ -17,6 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The admin organization editor also requires a valid contact email and logs when it changes.
 
 ### Added
+- Animals expire after 60 days (`ANIMAL_TTL_DAYS`); organizations renew them from the panel or from an emailed link.
+- `python -m app.cli housekeeping` for the private cron: expiry warnings, expired animals, finished campaigns, unanswered reports and purge.
+- `RUN_MIGRATIONS` and `RUN_SEED` switch off those start-up steps.
 - `MEDIA_PUBLIC_ORIGIN` for the development proxy CSP `img-src`.
 - Photo pipeline: content validation, metadata and GPS removal, WebP resize and thumbnails.
 - `APP_ENV`: production refuses to start without object storage.

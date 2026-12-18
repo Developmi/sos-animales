@@ -5,14 +5,38 @@
 - get_animal_detail: full profile details joined with responsible source organization.
 """
 
+from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.domains.animals.models import AnimalProfile
+from app.domains.animals.models import AnimalProfile, default_expiry
 from app.domains.sources.models import Source
 from app.domains.sources.tools import is_public_source
+
+# Statuses an organization can still renew; adopted animals never expire
+ADOPTABLE = ("available", "in_treatment")
+RENEWABLE = (*ADOPTABLE, "expired")
+
+
+def is_listed_animal() -> ColumnElement[bool]:
+    """Retired and expired animals are not public."""
+    return or_(
+        AnimalProfile.status == "adopted",
+        and_(
+            AnimalProfile.status.in_(ADOPTABLE),
+            AnimalProfile.expires_at > datetime.now(UTC),
+        ),
+    )
+
+
+def renew_animal(animal: AnimalProfile) -> None:
+    """Publish it for another period, counted from today. The caller commits."""
+    animal.expires_at = default_expiry()
+    animal.renewal_notified_at = None
+    if animal.status == "expired":
+        animal.status = "available"
 
 
 async def create_animal_profile(
@@ -78,7 +102,7 @@ async def list_animals_by_filters(
     query = (
         select(AnimalProfile)
         .join(Source, AnimalProfile.source_id == Source.id)
-        .where(AnimalProfile.status == status, is_public_source())
+        .where(AnimalProfile.status == status, is_listed_animal(), is_public_source())
     )
 
     if municipality:
@@ -103,7 +127,7 @@ async def get_animal_detail(db: AsyncSession, animal_id: int) -> dict[str, Any] 
     query = (
         select(AnimalProfile, Source)
         .join(Source, AnimalProfile.source_id == Source.id)
-        .where(AnimalProfile.id == animal_id, is_public_source())
+        .where(AnimalProfile.id == animal_id, is_listed_animal(), is_public_source())
     )
     result = await db.execute(query)
     row = result.first()

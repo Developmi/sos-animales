@@ -1,13 +1,17 @@
 #!/bin/sh
 set -e
 
-# Run database migrations automatically
-echo "Applying database migrations with Alembic..."
-alembic upgrade head
+# Production runs both as a separate one-off step and sets these to false
+if [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
+    echo "Applying database migrations with Alembic..."
+    alembic upgrade head
+fi
 
-# Seed Colombian geographic divisions (departments & municipalities) and initial fixtures if empty
-echo "Ensuring Colombian geographic data is loaded..."
-python -m seed
+# Colombian departments and municipalities, plus initial fixtures if empty
+if [ "${RUN_SEED:-true}" = "true" ]; then
+    echo "Ensuring Colombian geographic data is loaded..."
+    python -m seed
+fi
 
 # Hand off execution to the container CMD
 exec "$@"

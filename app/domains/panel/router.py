@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
 from app.domains.animals.models import AnimalProfile
+from app.domains.animals.tools import RENEWABLE, renew_animal
 from app.domains.panel import animals, audit, campaigns
 from app.domains.panel.access import (
     LimiterUnavailable,
@@ -31,6 +32,7 @@ from app.domains.panel.session import (
 from app.domains.sources.models import Source
 from app.domains.sources.tools import get_public_source, public_sources_query
 from app.domains.sterilization.models import Campaign
+from app.domains.sterilization.tools import get_freshness_status
 from app.shared.security import get_client_ip
 from app.shared.signed_links import LinkError, Purpose, consume_link, open_link
 from app.shared.turnstile import require_turnstile
@@ -138,12 +140,69 @@ async def dashboard(
         .where(Campaign.source_id == source.id)
         .order_by(Campaign.starts_at.desc())
     )
+    records = campaigns.all()
     return page(
         request,
         "dashboard.html",
         source=source,
         animals=animals.all(),
-        campaigns=campaigns.all(),
+        campaigns=records,
+        renewable=RENEWABLE,
+        hidden_campaigns={
+            c.id
+            for c in records
+            if c.status == "scheduled" and get_freshness_status(c) == "hidden"
+        },
+    )
+
+
+async def _renewable_animal(
+    db: AsyncSession, animal_id: int, lock: bool = False
+) -> AnimalProfile | None:
+    """The animal of a renewal link, while it can still be renewed."""
+    query = select(AnimalProfile).where(
+        AnimalProfile.id == animal_id, AnimalProfile.status.in_(RENEWABLE)
+    )
+    if lock:
+        query = query.with_for_update()
+    animal: AnimalProfile | None = await db.scalar(query)
+    if animal is None or await get_public_source(db, animal.source_id) is None:
+        return None
+    return animal
+
+
+@router.get("/renovar/{token}", response_class=HTMLResponse)
+async def open_renewal_link(
+    request: Request, token: str, db: AsyncSession = Depends(get_db)
+) -> HTMLResponse:
+    try:
+        link = await open_link(db, token, Purpose.ANIMAL_RENEW)
+    except LinkError:
+        return _gone(request)
+    animal = await _renewable_animal(db, link.subject_id)
+    if animal is None:
+        return _gone(request)
+    return page(request, "renew.html", token=token, animal=animal.name)
+
+
+@router.post("/renovar/{token}", response_class=HTMLResponse)
+async def renew_from_link(
+    request: Request, token: str, db: AsyncSession = Depends(get_db)
+) -> HTMLResponse:
+    try:
+        link = await consume_link(db, token, Purpose.ANIMAL_RENEW)
+    except LinkError:
+        return _gone(request)
+    animal = await _renewable_animal(db, link.subject_id, lock=True)
+    if animal is None:
+        return _gone(request)
+    renew_animal(animal)
+    audit.record(db, animal.source_id, "animal_renewed", "animal", animal.id)
+    await db.commit()
+    return message(
+        request,
+        "Publicación renovada",
+        f"{animal.name} sigue publicado hasta el {animal.expires_at:%d/%m/%Y}.",
     )
 
 

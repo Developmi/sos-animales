@@ -11,11 +11,17 @@
 
   <h2 style="font-size: 18px;">Animales</h2>
   <p><a href="/panel/animales/nuevo" class="btn-primary">Publicar animal</a></p>
-  {% set animal_status = {"available": "disponible", "adopted": "adoptado", "inactive": "retirado", "in_treatment": "en tratamiento"} %}
+  {% set animal_status = {"available": "disponible", "adopted": "adoptado", "inactive": "retirado", "in_treatment": "en tratamiento", "expired": "vencido"} %}
   <ul>
     {% for animal in animals %}
       <li>
         {{ animal.name }} ({{ animal_status.get(animal.status, animal.status) }})
+        {% if animal.status in renewable %}
+          <span>Vence el {{ animal.expires_at.strftime('%d/%m/%Y') }}</span>
+          <form method="post" action="/panel/animales/{{ animal.id }}/renovar" style="display: inline;">
+            <button type="submit" class="btn-secondary">Renovar</button>
+          </form>
+        {% endif %}
         <a href="/panel/animales/{{ animal.id }}">Editar</a>
         {% if animal.status != 'adopted' %}
           <form method="post" action="/panel/animales/{{ animal.id }}/adoptado" style="display: inline;">
@@ -35,13 +41,16 @@
 
   <h2 style="font-size: 18px;">Jornadas</h2>
   <p><a href="/panel/jornadas/nueva" class="btn-primary">Publicar jornada</a></p>
-  {% set campaign_status = {"scheduled": "programada", "cancelled": "cancelada", "full": "sin cupos", "completed": "realizada"} %}
+  {% set campaign_status = {"scheduled": "programada", "cancelled": "cancelada", "full": "sin cupos", "completed": "realizada", "finished": "finalizada"} %}
   <ul>
     {% for campaign in campaigns %}
       <li>
         {{ campaign.title }} ({{ campaign_status.get(campaign.status, campaign.status) }})
+        {% if campaign.id in hidden_campaigns %}
+          <span>(oculta al público: sin confirmación reciente)</span>
+        {% endif %}
         <a href="/panel/jornadas/{{ campaign.id }}">Editar</a>
-        {% if campaign.status != 'cancelled' %}
+        {% if campaign.status not in ('cancelled', 'finished') %}
           <form method="post" action="/panel/jornadas/{{ campaign.id }}/cancelar" style="display: inline;">
             <button type="submit" class="btn-secondary">Cancelar jornada</button>
           </form>

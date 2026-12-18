@@ -12,7 +12,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app.domains.animals.models import AnimalProfile
 from app.domains.animals.schemas import AnimalCreate
-from app.domains.animals.tools import create_animal_profile
+from app.domains.animals.tools import (
+    RENEWABLE,
+    create_animal_profile,
+    renew_animal,
+)
 from app.domains.panel import audit
 from app.domains.panel.pages import message, page
 from app.domains.panel.session import panel_source
@@ -253,6 +257,20 @@ async def mark_adopted(
     animal.status = "adopted"
     animal.adopted_at = animal.adopted_at or datetime.now(UTC)
     audit.record(db, animal.source_id, "animal_adopted", "animal", animal.id)
+    await db.commit()
+    return _done()
+
+
+@router.post("/{animal_id}/renovar")
+async def renew(
+    request: Request,
+    animal: AnimalProfile = Depends(own_animal),
+    db: AsyncSession = Depends(get_db),
+) -> Response:
+    if animal.status not in RENEWABLE:
+        return _rejected(request, "Este animal no se puede renovar.")
+    renew_animal(animal)
+    audit.record(db, animal.source_id, "animal_renewed", "animal", animal.id)
     await db.commit()
     return _done()
 

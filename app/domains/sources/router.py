@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.database import get_db
 from app.domains.animals.models import AnimalProfile
+from app.domains.animals.tools import is_listed_animal
 from app.domains.sources.schemas import SourceRegisterIn
 from app.domains.sources.tools import (
     get_public_source,
@@ -165,7 +166,7 @@ async def get_source_profile(
 
     animals_result = await db.execute(
         sql_select(AnimalProfile)
-        .where(AnimalProfile.source_id == source_id)
+        .where(AnimalProfile.source_id == source_id, is_listed_animal())
         .order_by(AnimalProfile.created_at.desc())
     )
     animals = list(animals_result.scalars().all())

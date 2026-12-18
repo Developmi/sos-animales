@@ -69,6 +69,9 @@ class Settings(BaseSettings):
     # SQLAlchemy echo mode (True logs all queries)
     DATABASE_ECHO: bool = False
 
+    # Days an animal stays published before its organization must renew it
+    ANIMAL_TTL_DAYS: int = 60
+
     # Freshness policy (days)
     FRESHNESS_DAYS: int = 5
     FRESHNESS_HIDE_DAYS: int = 15
