@@ -32,20 +32,25 @@
       </div>
       <ul style="margin-bottom: 20px; padding-left: 20px; color: var(--color-text-secondary);">
         <li style="margin-bottom: 12px;">
-          <strong>Técnicas y Esenciales (Obligatorias):</strong>
+          <strong>Necesarias:</strong>
           <br>
           <span style="font-size: 14px;">
-            • <code>access_token</code>: Cookie HTTP-Only y SameSite para mantener la sesión segura en el área administrativa.<br>
-            • <code>cookie-consent</code>: Registro en <code>localStorage</code> para recordar si aceptaste o rechazaste la analítica.
+            • <code>sos_voter_token</code>: cookie con un identificador aleatorio firmado para votar y reportar. Se crea al hacerlo y dura 24 horas.<br>
+            • <code>sos_panel</code>: cookie de sesión del panel de una organización. Dura 2 horas y deja de servir al cerrar sesión.<br>
+            • <code>access_token</code>: cookie de sesión del área de administración. Dura {{ settings.JWT_EXPIRE_MINUTES }} minutos como máximo.<br>
+            • <code>cookie-consent</code>: registro en <code>localStorage</code> de tu elección en el aviso de cookies.<br>
+            • Cloudflare Turnstile protege los formularios y puede usar sus propias tecnologías para comprobar que no eres un programa automático.
           </span>
         </li>
+        {% if settings.PLAUSIBLE_DOMAIN and settings.PLAUSIBLE_URL %}
         <li style="margin-bottom: 12px;">
-          <strong>Métricas y Analítica Privada (Opcional - Solo con consentimiento):</strong>
+          <strong>Analítica (opcional, solo si la aceptas):</strong>
           <br>
           <span style="font-size: 14px;">
-            • <strong>Plausible Analytics:</strong> Herramienta de analítica respetuosa con la privacidad, de código abierto, sin cookies de rastreo entre sitios, sin almacenamiento de dirección IP y sin fines publicitarios. <strong>Permanece 100% bloqueada hasta que des tu autorización explícita</strong>.
+            • <strong>Plausible Analytics:</strong> estadísticas de visitas. No se carga hasta que des tu autorización.
           </span>
         </li>
+        {% endif %}
       </ul>
 
       <div class="form-section-title" style="margin-top: 24px; margin-bottom: 12px;">

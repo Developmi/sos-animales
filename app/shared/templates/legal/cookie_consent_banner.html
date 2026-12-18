@@ -24,7 +24,8 @@
   </div>
 
   <p style="margin: 0 0 14px 0; font-size: 13px; line-height: 1.5; color: var(--color-text-secondary);">
-    Utilizamos cookies técnicas necesarias y métricas anónimas para mejorar la adopción y esterilización animal. 
+    Usamos cookies necesarias para votar, reportar e ingresar a los paneles, y protegemos los formularios con Cloudflare Turnstile.
+    {% if settings and settings.PLAUSIBLE_DOMAIN and settings.PLAUSIBLE_URL %}Si aceptas, también medimos estadísticas de visitas.{% endif %}
     <strong>Cero rastreo comercial y cero venta de datos.</strong>
   </p>
 

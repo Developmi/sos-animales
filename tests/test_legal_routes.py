@@ -169,3 +169,33 @@ async def test_privacy_policy_only_names_the_services_in_use(
     assert "SMTP" in text
     assert "Resend" not in text
     assert "Plausible Analytics" not in text
+
+
+@pytest.mark.parametrize("path", ["/legal/cookies", "/legal/data-processing"])
+@pytest.mark.asyncio
+async def test_legal_pages_list_every_cookie_the_app_sets(
+    client: AsyncClient, path: str
+) -> None:
+    text = (await client.get(path)).text
+    for name in ("sos_voter_token", "sos_panel", "access_token", "cookie-consent"):
+        assert name in text
+    assert "Turnstile" in text
+
+
+@pytest.mark.parametrize("configured", [True, False])
+@pytest.mark.asyncio
+async def test_analytics_is_only_announced_when_configured(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch, configured: bool
+) -> None:
+    from app.config import settings
+
+    monkeypatch.setattr(
+        settings, "PLAUSIBLE_DOMAIN", "sos.test" if configured else None
+    )
+    monkeypatch.setattr(
+        settings, "PLAUSIBLE_URL", "https://p.test/s.js" if configured else None
+    )
+    cookies = (await client.get("/legal/cookies")).text
+    assert ("Plausible Analytics:" in cookies) is configured
+    home = (await client.get("/")).text
+    assert ("estadísticas de visitas" in home) is configured
