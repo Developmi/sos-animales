@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Public pages show only verified and active organizations, including their animals, campaigns and municipalities.
 - The anonymous animal publishing form is closed by default (`PUBLIC_ANIMAL_FORM=false`).
 - Escaped user data in HTML responses and inline handlers; error pages no longer expose exception text.
+- OpenVEX `not_affected` statement for `CVE-2026-137717` (krb5 KDC, not shipped in the image).
 - Organization registration requires a valid contact email; removed the placeholder recipient addresses.
 - The admin organization editor also requires a valid contact email and logs when it changes.
 

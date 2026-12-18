@@ -4,7 +4,7 @@
   "author": "Miguel Lozano | Developmi <miguel@developmi.com>",
   "role": "Software Supply Chain Security Architect",
   "timestamp": "2026-12-15T20:36:00Z",
-  "version": 4,
+  "version": 5,
   "statements": [
     {
       "vulnerability": {
@@ -836,6 +836,29 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "SOS Animales never runs a Kerberos KDC/kadmind or uses GSSAPI/PKINIT authentication; persistence and auth use PostgreSQL (SCRAM-SHA-256), Valkey, and JWT over HTTPS."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-137717"
+      },
+      "products": [
+        {
+          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+        },
+        {
+          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+        },
+        {
+          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+        },
+        {
+          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "Denial of service in the MIT krb5 KDC while processing AS-REQ padata. The image ships only the krb5 client libraries (no krb5-kdc package and no krb5kdc binary) and never runs a KDC. No fixed Debian bookworm package is available as of 2026-12-18."
     }
-  ]
+  ],
+  "last_updated": "2026-12-18T11:20:00Z"
 }
