@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Photo pipeline: content validation, metadata and GPS removal, WebP resize and thumbnails.
 - `APP_ENV`: production refuses to start without object storage.
 - Cloudflare Turnstile on public forms.
+- Community votes only flag a report; the organization confirms or rejects it through a single-use link valid for 72 hours.
 - One community vote per network (IPv4 /24, IPv6 /64) and browser, stored as keyed digests.
 
 ### Removed

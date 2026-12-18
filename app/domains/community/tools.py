@@ -2,6 +2,7 @@
 
 - register_update: records a new community update report.
 - cast_vote: registers one vote per network and browser, then applies the consensus.
+- apply_update / resolve_report: the organization's decision on a flagged report.
 - get_entity_updates: retrieves existing updates for a campaign or animal ordered by vote count.
 """
 
@@ -126,7 +127,7 @@ async def get_entity_updates(
 async def cast_vote(
     db: AsyncSession, update_id: int, ip: str, cookie_id: str | None = None
 ) -> CommunityUpdate | None:
-    """Cast a vote. If consensus threshold is met, update official entity status.
+    """Cast a vote. At the threshold the report is flagged for its organization.
 
     Raises DuplicateVoteError when the network or the browser already voted.
     """
@@ -146,6 +147,9 @@ async def cast_vote(
         db, AnimalProfile, update_obj.animal_id
     ):
         return None
+    update_obj.just_flagged = False
+    if update_obj.status != "pending":
+        return update_obj
 
     db.add_all(_vote_rows(update_id, ip, cookie_id))
     try:
@@ -161,34 +165,61 @@ async def cast_vote(
     # Read cache for listing and ordering
     update_obj.votes = counted.scalar_one()
 
-    # --- Conflict resolution mechanism ---
+    # A vote never changes the reported record; its organization decides
     if update_obj.votes >= settings.COMMUNITY_VOTE_THRESHOLD:
-        if update_obj.campaign_id:
-            res_camp = await db.execute(
-                select(Campaign).where(Campaign.id == update_obj.campaign_id)
-            )
-            camp = res_camp.scalar_one_or_none()
-            if camp:
-                if update_obj.update_type in ["full", "cancelled"]:
-                    if camp.status != update_obj.update_type:
-                        camp.status = update_obj.update_type
-                elif update_obj.update_type == "confirmed":
-                    camp.last_confirmed_at = datetime.now(UTC)
-
-        # --- Status resolution for animal profiles ---
-        if update_obj.animal_id and update_obj.update_type in (
-            "adopted",
-            "in_treatment",
-        ):
-            res_animal = await db.execute(
-                select(AnimalProfile).where(AnimalProfile.id == update_obj.animal_id)
-            )
-            animal = res_animal.scalar_one_or_none()
-            if animal and animal.status != update_obj.update_type:
-                animal.status = update_obj.update_type
-                if update_obj.update_type == "adopted":
-                    animal.adopted_at = datetime.now(UTC)
+        update_obj.status = "flagged"
+        update_obj.flagged_at = datetime.now(UTC)
+        update_obj.just_flagged = True
 
     await db.commit()
     await db.refresh(update_obj)
     return update_obj
+
+
+async def apply_update(db: AsyncSession, update_obj: CommunityUpdate) -> None:
+    """Make the reported change official. The caller commits."""
+    if update_obj.campaign_id:
+        res_camp = await db.execute(
+            select(Campaign).where(Campaign.id == update_obj.campaign_id)
+        )
+        camp = res_camp.scalar_one_or_none()
+        if camp:
+            if update_obj.update_type in ["full", "cancelled"]:
+                if camp.status != update_obj.update_type:
+                    camp.status = update_obj.update_type
+            elif update_obj.update_type == "confirmed":
+                camp.last_confirmed_at = datetime.now(UTC)
+
+    # --- Status resolution for animal profiles ---
+    if update_obj.animal_id and update_obj.update_type in (
+        "adopted",
+        "in_treatment",
+    ):
+        res_animal = await db.execute(
+            select(AnimalProfile).where(AnimalProfile.id == update_obj.animal_id)
+        )
+        animal = res_animal.scalar_one_or_none()
+        if animal and animal.status != update_obj.update_type:
+            animal.status = update_obj.update_type
+            if update_obj.update_type == "adopted":
+                animal.adopted_at = datetime.now(UTC)
+
+
+async def resolve_report(
+    db: AsyncSession, update_id: int, accept: bool, status: str = "confirmed"
+) -> bool:
+    """Decide a flagged report once. False when it is no longer waiting."""
+    result = await db.execute(
+        select(CommunityUpdate)
+        .where(CommunityUpdate.id == update_id, CommunityUpdate.status == "flagged")
+        .with_for_update()
+    )
+    report = result.scalar_one_or_none()
+    if report is None:
+        return False
+    if accept:
+        await apply_update(db, report)
+    report.status = status if accept else "rejected"
+    report.resolved_at = datetime.now(UTC)
+    await db.commit()
+    return True

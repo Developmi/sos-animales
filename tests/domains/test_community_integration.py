@@ -22,7 +22,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.database import get_db
 from app.domains.animals.tools import create_animal_profile
-from app.domains.community.tools import cast_vote, register_update
+from app.domains.community.tools import cast_vote, register_update, resolve_report
 from app.domains.sources.models import Source
 from app.domains.sterilization.models import Campaign
 from app.domains.sterilization.tools import create_new_campaign
@@ -247,6 +247,7 @@ async def test_confirmed_vote_at_threshold_updates_campaign_freshness(
     # Vote until community consensus threshold is reached
     for _ in range(settings.COMMUNITY_VOTE_THRESHOLD - 1):
         await cast_vote(db_session, update.id, next_ip())
+    await resolve_report(db_session, update.id, accept=True)
 
     # Refresh campaign and verify last_confirmed_at was updated
     stmt = select(Campaign).where(Campaign.id == camp.id)

@@ -5,6 +5,11 @@
     <h3 style="font-size: 16px; font-weight: 800; color: var(--color-text-main); margin-bottom: 4px; display: flex; align-items: center; gap: 8px;">
       {{ icons.shield_check("", 18) }} <span>Reportes Recientes de la Comunidad</span>
     </h3>
+    {% for update in updates if update.status == 'flagged' %}
+      <p role="status" class="report-badge-caution">
+        La comunidad reportó {{ report_labels.get(update.update_type, update.update_type) }}. Pendiente de confirmación.
+      </p>
+    {% endfor %}
     {% for update in updates %}
       <article class="report-item-card">
         <div class="report-item-header">

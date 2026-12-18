@@ -43,6 +43,11 @@ class Settings(BaseSettings):
     TURNSTILE_SITE_KEY: str | None = "1x00000000000000000000AA"
     TURNSTILE_SECRET_KEY: str | None = "1x0000000000000000000000000000000AA"
 
+    # Public address of the site, used in the links sent by email
+    BASE_URL: str = "http://localhost:8000"
+    # Receives a copy of every notice that needs a person
+    ADMIN_EMAIL: str | None = None
+
     # "production" refuses to start without object storage
     APP_ENV: Literal["development", "production"] = "development"
     # Photo directory in development when R2 is not configured
@@ -134,9 +139,12 @@ class Settings(BaseSettings):
                 "R2_BUCKET_NAME",
                 "R2_PUBLIC_URL",
                 "MEDIA_PUBLIC_ORIGIN",
+                "ADMIN_EMAIL",
             )
             if not getattr(self, name)
         ]
+        if not self.BASE_URL.startswith("https://"):
+            missing.append("BASE_URL")
         missing += [
             name
             for name in ("TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY")

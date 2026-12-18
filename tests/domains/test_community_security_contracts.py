@@ -13,6 +13,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 import pytest_asyncio
+from fastapi import BackgroundTasks
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -31,6 +32,7 @@ from app.domains.community.tools import (
     cast_vote,
     get_entity_updates,
     register_update,
+    resolve_report,
 )
 from app.domains.sources.models import Source
 from app.domains.sterilization.models import Campaign
@@ -453,7 +455,10 @@ async def test_vote_for_update_htmx_direct_not_found(
     mock_request.client.host = "10.123.123.123"
 
     response = await vote_for_update_htmx(
-        request=mock_request, update_id=999999123, db=db_session
+        request=mock_request,
+        update_id=999999123,
+        background_tasks=BackgroundTasks(),
+        db=db_session,
     )
     assert response.status_code == 404
     assert "reporte no encontrado" in bytes(response.body).decode().lower()
@@ -500,7 +505,10 @@ async def test_vote_for_update_htmx_direct_call_without_client_ip(
 
     # First vote from default 127.0.0.1
     response = await vote_for_update_htmx(
-        request=mock_request, update_id=up.id, db=db_session
+        request=mock_request,
+        update_id=up.id,
+        background_tasks=BackgroundTasks(),
+        db=db_session,
     )
     assert response.status_code == 200
 
@@ -577,6 +585,7 @@ async def test_cast_vote_threshold_campaign_cancelled_and_confirmed(
     )
     for _ in range(settings.COMMUNITY_VOTE_THRESHOLD - 1):
         await cast_vote(db_session, up_canc.id, next_ip())
+    await resolve_report(db_session, up_canc.id, accept=True)
 
     stmt = select(Campaign).where(Campaign.id == sample_campaign.id)
     camp = (await db_session.execute(stmt)).scalar_one()
@@ -592,6 +601,7 @@ async def test_cast_vote_threshold_campaign_cancelled_and_confirmed(
     )
     for _ in range(settings.COMMUNITY_VOTE_THRESHOLD - 1):
         await cast_vote(db_session, up_conf.id, next_ip())
+    await resolve_report(db_session, up_conf.id, accept=True)
 
     camp_conf = (await db_session.execute(stmt)).scalar_one()
     assert camp_conf.last_confirmed_at is not None
@@ -637,6 +647,7 @@ async def test_cast_vote_threshold_animal_adopted_and_in_treatment(
     )
     for _ in range(settings.COMMUNITY_VOTE_THRESHOLD - 1):
         await cast_vote(db_session, up_treat.id, next_ip())
+    await resolve_report(db_session, up_treat.id, accept=True)
 
     stmt = select(AnimalProfile).where(AnimalProfile.id == sample_animal.id)
     animal = (await db_session.execute(stmt)).scalar_one()
@@ -652,6 +663,7 @@ async def test_cast_vote_threshold_animal_adopted_and_in_treatment(
     )
     for _ in range(settings.COMMUNITY_VOTE_THRESHOLD - 1):
         await cast_vote(db_session, up_adopt.id, next_ip())
+    await resolve_report(db_session, up_adopt.id, accept=True)
 
     animal_adopt = (await db_session.execute(stmt)).scalar_one()
     assert animal_adopt.status == "adopted"

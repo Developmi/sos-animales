@@ -35,6 +35,7 @@ from app.config import settings
 from app.database import engine, get_db
 from app.domains.animals.router import router as animals_router
 from app.domains.auth.router import router as auth_router
+from app.domains.community.review_router import router as review_router
 from app.domains.community.router import router as community_router
 from app.domains.sources.router import router as sources_router
 from app.domains.sterilization.router import router as sterilization_router
@@ -146,6 +147,7 @@ app.include_router(sterilization_router)
 app.include_router(animals_router)
 app.include_router(community_router)
 app.include_router(verification_router)
+app.include_router(review_router)
 app.include_router(auth_router)
 
 app.mount("/static", StaticFiles(directory="app/static"), name="static")

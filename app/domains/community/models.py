@@ -28,6 +28,8 @@ from app.database import Base
 
 class CommunityUpdate(Base):  # type: ignore[misc]
     __tablename__ = "community_updates"
+    # Not stored: true on the instance returned by the vote that flagged it
+    just_flagged = False
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
 
@@ -42,6 +44,17 @@ class CommunityUpdate(Base):  # type: ignore[misc]
     # Update types: 'confirmed', 'full', 'cancelled', 'wrong_info', 'adopted', 'in_treatment'
     update_type: Mapped[str] = mapped_column(String(30), nullable=False)
     note: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    # pending -> flagged -> confirmed | rejected | auto_applied
+    status: Mapped[str] = mapped_column(
+        String(20), nullable=False, default="pending", server_default="pending"
+    )
+    flagged_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    resolved_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
 
     # Community vote counter
     votes: Mapped[int] = mapped_column(Integer, default=0)

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Revisar reporte | SOS Animales Colombia{% endblock %}
+
+{% block content %}
+<section style="max-width: 560px; margin: 32px auto; text-align: center;">
+  {% if state == 'open' %}
+    <h1 style="font-size: 22px;">Reporte de la comunidad sobre {{ name }}</h1>
+    <p>La comunidad reportó: <strong>{{ label }}</strong>.</p>
+    {% if note %}<p>"{{ note }}"</p>{% endif %}
+    <p>Si no respondes en 72 horas, el cambio se aplica automáticamente.</p>
+    <div style="display: flex; gap: 12px; justify-content: center;">
+      <form method="post" action="/reportes/{{ token }}/confirmar">
+        <button type="submit" class="btn-primary">Confirmar</button>
+      </form>
+      <form method="post" action="/reportes/{{ token }}/rechazar">
+        <button type="submit" class="btn-primary">Descartar</button>
+      </form>
+    </div>
+  {% elif state == 'confirmed' %}
+    <p>El cambio quedó aplicado. Gracias por confirmarlo.</p>
+  {% elif state == 'rejected' %}
+    <p>El reporte quedó descartado. No se cambió nada.</p>
+  {% else %}
+    <p>Este enlace ya se usó o venció.</p>
+  {% endif %}
+</section>
+{% endblock %}

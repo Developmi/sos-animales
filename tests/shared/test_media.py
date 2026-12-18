@@ -140,6 +140,8 @@ async def test_r2_storage_sets_content_type_and_cache(
 
 PRODUCTION = {
     "APP_ENV": "production",
+    "BASE_URL": "https://sos.example.org",
+    "ADMIN_EMAIL": "admin@example.org",
     "R2_ENDPOINT": "https://r2.invalid",
     "R2_ACCESS_KEY_ID": "id",
     "R2_SECRET_ACCESS_KEY": "secret",

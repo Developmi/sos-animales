@@ -2,7 +2,15 @@
 {% import "macros/icons.html" as icons %}
 {% import "macros/turnstile.html" as turnstile with context %}
 
-{% if update.votes >= threshold %}
+{% if update.status == 'flagged' %}
+  <span class="vote-btn-done">
+    {{ icons.info("", 13) }} <span>Pendiente de confirmación</span>
+  </span>
+{% elif update.status == 'rejected' %}
+  <span class="vote-btn-done">
+    <span>Descartado por la organización</span>
+  </span>
+{% elif update.status in ('confirmed', 'auto_applied') %}
   <span class="vote-btn-done" title="Verificado colectivamente por la comunidad">
     {{ icons.check("", 13) }} <span>Confirmado por la comunidad ({{ threshold }}/{{ threshold }})</span>
   </span>

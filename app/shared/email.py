@@ -6,10 +6,16 @@ from email.message import EmailMessage
 from typing import Protocol
 
 import httpx
+from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from app.config import settings
 
 logger = logging.getLogger(__name__)
+
+_templates = Environment(
+    loader=FileSystemLoader("app/shared/templates/email"),
+    autoescape=select_autoescape(["html"]),
+)
 
 
 def _get_smtp_client(timeout: int = 10) -> smtplib.SMTP:
@@ -59,6 +65,10 @@ class EmailProvider(Protocol):
         """Send management PIN to the entity creator. Returns True if sent successfully."""
         ...
 
+    def send(self, to: str, subject: str, text: str, html: str) -> bool:
+        """Send one message. Returns True if sent successfully."""
+        ...
+
     def test_connection(self, to_email: str | None = None) -> tuple[bool, str]:
         """Test provider connectivity, credentials, and optionally dispatch a test email."""
         ...
@@ -93,6 +103,26 @@ class SmtpEmailProvider:
             return True
         except Exception as e:
             logger.error("Failed to send management PIN to %s: %s", to_email, e)
+            return False
+
+    def send(self, to: str, subject: str, text: str, html: str) -> bool:
+        if not settings.SMTP_USER or not settings.SMTP_PASSWORD:
+            logger.warning("SMTP not configured. Email delivery simulated.")
+            return False
+
+        msg = EmailMessage()
+        msg["Subject"] = subject
+        msg["From"] = settings.FROM_EMAIL
+        msg["To"] = to
+        msg.set_content(text)
+        msg.add_alternative(html, subtype="html")
+        try:
+            with _get_smtp_client(timeout=10) as server:
+                _prepare_and_login(server)
+                server.send_message(msg)
+            return True
+        except Exception:
+            logger.exception("Failed to send email over SMTP")
             return False
 
     def test_connection(self, to_email: str | None = None) -> tuple[bool, str]:
@@ -214,6 +244,31 @@ class ResendEmailProvider:
             )
             return False
 
+    def send(self, to: str, subject: str, text: str, html: str) -> bool:
+        if not self.api_key:
+            logger.warning("Resend API key not configured. Email delivery simulated.")
+            return False
+        try:
+            with httpx.Client(timeout=10.0) as client:
+                response = client.post(
+                    self.API_URL,
+                    headers={"Authorization": f"Bearer {self.api_key}"},
+                    json={
+                        "from": settings.FROM_EMAIL,
+                        "to": [to],
+                        "subject": subject,
+                        "text": text,
+                        "html": html,
+                    },
+                )
+            if response.status_code in (200, 201):
+                return True
+            logger.error("Resend refused an email (HTTP %d)", response.status_code)
+            return False
+        except httpx.HTTPError:
+            logger.exception("Failed to send email via Resend API")
+            return False
+
     def test_connection(self, to_email: str | None = None) -> tuple[bool, str]:
         """Test Resend API credentials, connectivity over HTTPS (443), and optional test email."""
         api_key = self.api_key
@@ -304,6 +359,18 @@ def send_pin_email_sync(to_email: str, entity_name: str, pin: str) -> bool:
     """
     provider = get_email_provider()
     return provider.send_pin_email(to_email, entity_name, pin)
+
+
+def send_email(
+    to: str, subject: str, template: str, context: dict[str, object]
+) -> bool:
+    """Render `templates/email/<template>.{txt,html}` and send it."""
+    return get_email_provider().send(
+        to,
+        " ".join(subject.split()),  # user data must not add mail headers
+        _templates.get_template(f"{template}.txt").render(context),
+        _templates.get_template(f"{template}.html").render(context),
+    )
 
 
 def test_smtp_connection(to_email: str | None = None) -> tuple[bool, str]:

@@ -77,6 +77,8 @@ async def test_missing_token_and_network_errors_fail_closed_in_production(
 def test_production_refuses_the_test_keys(overrides: dict[str, str | None]) -> None:
     values: dict[str, Any] = {
         "APP_ENV": "production",
+        "BASE_URL": "https://sos.example",
+        "ADMIN_EMAIL": "admin@example.org",
         "R2_ENDPOINT": "https://r2.example",
         "R2_ACCESS_KEY_ID": "id",
         "R2_SECRET_ACCESS_KEY": "secret",

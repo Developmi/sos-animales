@@ -10,7 +10,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.domains.animals.models import AnimalProfile
-from app.domains.community.tools import cast_vote, get_entity_updates, register_update
+from app.domains.community.tools import (
+    cast_vote,
+    get_entity_updates,
+    register_update,
+    resolve_report,
+)
 from app.domains.sources.models import Source
 from app.domains.sterilization.models import Campaign
 from tests.conftest import next_ip
@@ -167,6 +172,7 @@ async def test_cast_vote_reaches_threshold_changes_campaign_status(
         await cast_vote(db_session, update.id, next_ip())
 
     result = await cast_vote(db_session, update.id, next_ip())
+    await resolve_report(db_session, update.id, accept=True)
     assert result is not None
     assert result.votes == settings.COMMUNITY_VOTE_THRESHOLD
 
@@ -273,6 +279,7 @@ async def test_cast_vote_adopted_threshold_changes_animal_status(
     for _ in range(settings.COMMUNITY_VOTE_THRESHOLD - 2):
         await cast_vote(db_session, update.id, next_ip())
     await cast_vote(db_session, update.id, next_ip())
+    await resolve_report(db_session, update.id, accept=True)
 
     stmt = select(AnimalProfile).where(AnimalProfile.id == sample_animal.id)
     animal = (await db_session.execute(stmt)).scalar_one()
@@ -294,6 +301,7 @@ async def test_cast_vote_in_treatment_threshold_changes_animal_status(
     for _ in range(settings.COMMUNITY_VOTE_THRESHOLD - 2):
         await cast_vote(db_session, update.id, next_ip())
     await cast_vote(db_session, update.id, next_ip())
+    await resolve_report(db_session, update.id, accept=True)
 
     stmt = select(AnimalProfile).where(AnimalProfile.id == sample_animal.id)
     animal = (await db_session.execute(stmt)).scalar_one()

@@ -8,7 +8,7 @@
 
 import logging
 
-from fastapi import APIRouter, Depends, Form, Query, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Form, Query, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.database import get_db
+from app.domains.community.review import REPORT_LABELS, queue_flag_notice
 from app.domains.community.schemas import CommunityUpdateCreate
 from app.domains.community.tools import (
     DuplicateVoteError,
@@ -42,6 +43,7 @@ templates = Jinja2Templates(
     directory=["app/domains/community/templates", "app/shared/templates"]
 )
 templates.env.globals["settings"] = settings
+templates.env.globals["report_labels"] = REPORT_LABELS
 
 
 @router.get("/update", response_class=HTMLResponse)
@@ -173,7 +175,10 @@ async def list_updates_htmx(
     dependencies=[Depends(require_turnstile)],
 )
 async def vote_for_update_htmx(
-    request: Request, update_id: int, db: AsyncSession = Depends(get_db)
+    request: Request,
+    update_id: int,
+    background_tasks: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
 ) -> HTMLResponse:
     """Record vote and return updated status button."""
 
@@ -193,6 +198,9 @@ async def vote_for_update_htmx(
             content="<span class='vote-btn-cooldown'>Reporte no encontrado</span>",
             status_code=404,
         )
+
+    if update_obj.just_flagged:
+        await queue_flag_notice(db, update_obj, background_tasks)
 
     response = templates.TemplateResponse(
         request=request,
