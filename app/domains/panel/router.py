@@ -26,6 +26,7 @@ from app.domains.panel.session import (
     end_session,
     panel_source,
     require_origin,
+    revoke_sessions,
     session_source,
     start_session,
 )
@@ -122,7 +123,7 @@ async def enter_panel(
     await db.commit()
     await demand.record(db, "panel_login")
     response = RedirectResponse("/panel", status_code=303)
-    start_session(response, source.id)
+    start_session(response, source)
     return response
 
 
@@ -212,6 +213,7 @@ async def renew_from_link(
 async def sign_out(request: Request, db: AsyncSession = Depends(get_db)) -> Response:
     source = await session_source(request, db)
     if source is not None:
+        await revoke_sessions(db, source.id)
         audit.record(db, source.id, "logout", "source", source.id)
         await db.commit()
     response = RedirectResponse("/panel/acceso", status_code=303)

@@ -43,6 +43,10 @@ class Source(Base):  # type: ignore[misc]
         DateTime(timezone=True), default=func.now()
     )
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    # Raised on sign-out, so that cookies issued before stop working
+    session_version: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
 
     def __repr__(self) -> str:
         return f"<Source id={self.id} name='{self.name}' type='{self.type}' status='{self.status}'>"
