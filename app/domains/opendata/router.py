@@ -1,11 +1,12 @@
 """Public records as CSV files, licensed CC BY 4.0.
 
-Only what is already public, without contact data or free text, which could
-carry an email or a phone number.
+Only what is already public, without contact columns or long free text. Emails
+and Colombian phone numbers typed into the other text fields are replaced.
 """
 
 import csv
 import io
+import re
 from collections.abc import AsyncIterator, Callable
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -104,6 +105,22 @@ DATASETS: dict[str, tuple[Query, str]] = {
 }
 
 
+EMAIL = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+")
+PHONES = (
+    # Ten digits or more: mobiles and landlines, with or without the country code
+    re.compile(r"(?<!\d)\+?\(?\d(?:[ ().-]{0,2}\d){9,}(?!\d)"),
+    # Seven digit local numbers; "#" and hyphens around them mean an address
+    re.compile(r"(?<![\d#-])\d{3}[ .-]?\d{4}(?![\d-])"),
+)
+
+
+def _redact(text: str) -> str:
+    text = EMAIL.sub("[correo oculto]", text)
+    for phone in PHONES:
+        text = phone.sub("[teléfono oculto]", text)
+    return text
+
+
 def _cell(value: object) -> object:
     if value is None:
         return ""
@@ -113,6 +130,8 @@ def _cell(value: object) -> object:
         return value.isoformat()
     if isinstance(value, list):
         value = " ".join(value)
+    if isinstance(value, str):
+        value = _redact(value)
     # A leading sign would be run as a formula by spreadsheets
     if isinstance(value, str) and value.startswith(("=", "+", "-", "@", "\t", "\r")):
         return f"'{value}"

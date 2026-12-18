@@ -1,5 +1,7 @@
 <!-- Layout raíz: <head>, HTMX script, Master CSS, bloques Jinja2 -->
 <!doctype html>
+{# Pages with a single-use token in the address load nothing from other sites #}
+{% set private = request.url.path.startswith(("/panel/entrar/", "/panel/renovar/", "/reportes/", "/sources/confirm/")) %}
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
@@ -21,7 +23,7 @@
       href="{{ url_for('static', path='css/sos-animales.css') }}"
     />
 
-    {% if settings and settings.PLAUSIBLE_DOMAIN and settings.PLAUSIBLE_URL %}
+    {% if not private and settings and settings.PLAUSIBLE_DOMAIN and settings.PLAUSIBLE_URL %}
     <!-- Plausible Analytics Config (Bloqueado por defecto hasta consentimiento del usuario) -->
     <meta name="plausible-domain" content="{{ settings.PLAUSIBLE_DOMAIN }}" />
     <meta name="plausible-url" content="{{ settings.PLAUSIBLE_URL }}" />
@@ -29,8 +31,10 @@
 
     <!-- HTMX Offline Vendored (Zero-CDN) -->
     <script src="{{ url_for('static', path='js/vendor/htmx.min.js') }}"></script>
+    {% if not private %}
     <script src="{{ url_for('static', path='js/turnstile.js') }}"></script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=renderTurnstileWidgets" async defer></script>
+    {% endif %}
     <script>
       // Permite que HTMX intercambie y muestre respuestas de error (400, 422, 500) formateadas
       document.addEventListener("DOMContentLoaded", function() {
@@ -45,7 +49,9 @@
     <!-- Accesibilidad: Saltar al contenido principal -->
     <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
 
-    {% include "legal/cookie_consent_banner.html" ignore missing %}
+    {% if not private %}
+      {% include "legal/cookie_consent_banner.html" ignore missing %}
+    {% endif %}
 
     {% include "nav.html" ignore missing %}
 

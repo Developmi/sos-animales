@@ -180,8 +180,12 @@ async def cast_vote(
     return update_obj
 
 
-async def apply_update(db: AsyncSession, update_obj: CommunityUpdate) -> None:
-    """Make the reported change official. The caller commits."""
+async def apply_update(db: AsyncSession, update_obj: CommunityUpdate) -> bool:
+    """Make the reported change official. The caller commits.
+
+    False when the record stays as it was.
+    """
+    changed = False
     if update_obj.campaign_id:
         res_camp = await db.execute(
             select(Campaign).where(Campaign.id == update_obj.campaign_id)
@@ -191,8 +195,10 @@ async def apply_update(db: AsyncSession, update_obj: CommunityUpdate) -> None:
             if update_obj.update_type in ["full", "cancelled"]:
                 if camp.status != update_obj.update_type:
                     camp.status = update_obj.update_type
+                    changed = True
             elif update_obj.update_type == "confirmed":
                 camp.last_confirmed_at = datetime.now(UTC)
+                changed = True
 
     # --- Status resolution for animal profiles ---
     if update_obj.animal_id and update_obj.update_type in (
@@ -204,14 +210,16 @@ async def apply_update(db: AsyncSession, update_obj: CommunityUpdate) -> None:
         )
         animal = res_animal.scalar_one_or_none()
         # A report never brings back a retired or expired animal
-        if animal and animal.status not in (
-            "inactive",
-            "expired",
-            update_obj.update_type,
+        if (
+            animal
+            and animal.status not in ("inactive", "expired", update_obj.update_type)
+            and (animal.status == "adopted" or animal.expires_at > datetime.now(UTC))
         ):
             animal.status = update_obj.update_type
+            changed = True
             if update_obj.update_type == "adopted":
                 animal.adopted_at = datetime.now(UTC)
+    return changed
 
 
 async def resolve_report(
@@ -227,7 +235,7 @@ async def resolve_report(
     if report is None:
         return False
     if accept:
-        await apply_update(db, report)
+        report.changed = await apply_update(db, report)
     report.status = status if accept else "rejected"
     report.resolved_at = datetime.now(UTC)
     await db.commit()

@@ -602,7 +602,7 @@ class TestSourcesRouter:
 
     @pytest.mark.asyncio
     async def test_post_register_form_success(
-        self, async_client: AsyncClient, db_session: AsyncSession
+        self, async_client: AsyncClient, db_session: AsyncSession, outbox: object
     ) -> None:
         """POST /sources/register successfully registers new shelter and returns fragment."""
         payload = {

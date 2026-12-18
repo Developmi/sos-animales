@@ -45,7 +45,12 @@ class EmailNotSent(Exception):
 async def _send(
     to: str, subject: str, template: str, context: dict[str, object]
 ) -> bool:
-    return await asyncio.to_thread(send_email, to, subject, template, context)
+    """False instead of raising, so one notice cannot stop the rest."""
+    try:
+        return await asyncio.to_thread(send_email, to, subject, template, context)
+    except Exception:
+        logger.exception("Could not send %s", template)
+        return False
 
 
 async def notify_expiring(db: AsyncSession, now: datetime, dry_run: bool) -> int:
@@ -142,11 +147,12 @@ async def apply_overdue_reports(db: AsyncSession, now: datetime, dry_run: bool) 
         return len(ids)
     applied = refused = 0
     for report_id in ids:
+        # Held across the call: resolve_report marks this same instance
+        report = await db.get(CommunityUpdate, report_id)
         if not await resolve_report(db, report_id, accept=True, status="auto_applied"):
             continue
         applied += 1
-        report = await db.get(CommunityUpdate, report_id)
-        if report is None:
+        if report is None or not report.changed:
             continue
         name, source = await report_subject(db, report)
         context: dict[str, object] = {

@@ -96,6 +96,13 @@ def _validated(fields: dict[str, Any]) -> dict[str, Any]:
     return data
 
 
+async def _lock_organization(db: AsyncSession, source_id: int) -> None:
+    """Serialize name changes, so two requests cannot both find a name free."""
+    await db.execute(
+        select(Source.id).where(Source.id == source_id).with_for_update(key_share=True)
+    )
+
+
 async def _require_free_name(
     db: AsyncSession, source_id: int, name: str, animal_id: int
 ) -> None:
@@ -165,6 +172,7 @@ async def create_animal(
         data = _validated(fields)
         images = await _process(fotos, MAX_PHOTOS)
         # Checked before storing so that a repeated name leaves no orphan files
+        await _lock_organization(db, source.id)
         await _require_free_name(db, source.id, data["name"], 0)
     except ValueError as error:
         return _rejected(request, public_message(error, CHECK_DATA))
@@ -197,6 +205,7 @@ async def edit_animal(
 ) -> Response:
     try:
         data = _validated(fields)
+        await _lock_organization(db, animal.source_id)
         await _require_free_name(db, animal.source_id, data["name"], animal.id)
     except ValueError as error:
         return _rejected(request, public_message(error, CHECK_DATA))

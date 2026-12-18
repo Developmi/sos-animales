@@ -50,7 +50,7 @@ async def sample_test_source(db_session: AsyncSession) -> Source:
 
 @pytest.mark.asyncio
 async def test_public_source_registration_success(
-    app_client: AsyncClient, db_session: AsyncSession
+    app_client: AsyncClient, db_session: AsyncSession, outbox: object
 ) -> None:
     """A public shelter must be able to self-register without an admin session."""
     form_data = {

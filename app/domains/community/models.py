@@ -30,6 +30,8 @@ class CommunityUpdate(Base):  # type: ignore[misc]
     __tablename__ = "community_updates"
     # Not stored: true on the instance returned by the vote that flagged it
     just_flagged = False
+    # Not stored: whether resolving the report altered the reported record
+    changed = False
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
 

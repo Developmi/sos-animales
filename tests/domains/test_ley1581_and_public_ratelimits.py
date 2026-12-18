@@ -6,7 +6,6 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from fastapi import BackgroundTasks
 
 from app.domains.community import router as community_router
 from app.domains.sources import router as sources_router
@@ -36,7 +35,6 @@ async def test_sources_register_rejects_accept_terms_false(
 
     resp = await sources_router.post_register_form(
         request=_make_req("203.0.113.11"),
-        background_tasks=BackgroundTasks(),
         name="Fundación Test",
         type="verified_shelter",
         municipality="bogota",
@@ -67,7 +65,6 @@ async def test_sources_register_enforces_rate_limit(
     for _ in range(10):
         ok_resp = await sources_router.post_register_form(
             request=_make_req("203.0.113.12"),
-            background_tasks=BackgroundTasks(),
             name="Fundación Legítima",
             type="verified_shelter",
             municipality="bogota",
@@ -82,7 +79,6 @@ async def test_sources_register_enforces_rate_limit(
 
     blocked_resp = await sources_router.post_register_form(
         request=_make_req("203.0.113.12"),
-        background_tasks=BackgroundTasks(),
         name="Fundación Spam",
         type="verified_shelter",
         municipality="bogota",

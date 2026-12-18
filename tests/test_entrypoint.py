@@ -14,6 +14,16 @@ import pytest
         ({"RUN_MIGRATIONS": "false"}, ["python -m seed", "started"]),
         ({"RUN_SEED": "false"}, ["alembic upgrade head", "started"]),
         ({"RUN_MIGRATIONS": "false", "RUN_SEED": "false"}, ["started"]),
+        ({"RUN_MIGRATIONS": "False", "RUN_SEED": "0"}, ["started"]),
+        ({"RUN_MIGRATIONS": "NO", "RUN_SEED": "off"}, ["started"]),
+        (
+            {"RUN_MIGRATIONS": "True", "RUN_SEED": "1"},
+            ["alembic upgrade head", "python -m seed", "started"],
+        ),
+        (
+            {"RUN_MIGRATIONS": "yes", "RUN_SEED": ""},
+            ["alembic upgrade head", "python -m seed", "started"],
+        ),
     ],
 )
 def test_entrypoint_flags(

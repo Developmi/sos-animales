@@ -61,6 +61,12 @@ async def register_source(db: AsyncSession, data: SourceRegisterIn) -> Source:
     return source
 
 
+async def release_registration(db: AsyncSession, source: Source) -> None:
+    """Let an unconfirmed registration be done again right away."""
+    source.created_at = datetime.now(UTC) - CONFIRMATION_TTL
+    await db.commit()
+
+
 async def get_source(db: AsyncSession, source_id: int) -> Source | None:
     """Find a source by its primary key ID."""
     result = await db.execute(select(Source).where(Source.id == source_id))

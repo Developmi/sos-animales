@@ -33,12 +33,14 @@ from app.domains.sources.tools import (
     get_public_source,
     list_sources,
     register_source,
+    release_registration,
 )
 from app.domains.sterilization.models import Campaign
 from app.shared import demand
 from app.shared.errors import public_message
 from app.shared.geo import get_grouped_municipalities
 from app.shared.ip_privacy import is_terms_accepted
+from app.shared.phone import whatsapp_number
 from app.shared.security import check_action_rate_limit, get_client_ip
 from app.shared.signed_links import LinkError, Purpose, consume_link, open_link
 from app.shared.turnstile import require_turnstile
@@ -52,6 +54,7 @@ templates = Jinja2Templates(
     directory=["app/domains/sources/templates", "app/shared/templates"]
 )
 templates.env.globals["settings"] = settings
+templates.env.filters["whatsapp_number"] = whatsapp_number
 
 
 @router.get("/register", response_class=HTMLResponse)
@@ -77,7 +80,6 @@ async def get_register_form(
 )
 async def post_register_form(
     request: Request,
-    background_tasks: BackgroundTasks,
     name: str = Form(...),
     type: str = Form(...),
     municipality: str = Form(...),
@@ -124,7 +126,16 @@ async def post_register_form(
             contact_url=contact_url,
         )
         source = await register_source(db, data)
-        await send_confirmation(db, source, background_tasks)
+        if not await send_confirmation(db, source):
+            await release_registration(db, source)
+            return templates.TemplateResponse(
+                request=request,
+                name="error_not_found.html",
+                context={
+                    "message": "No pudimos enviar el correo de confirmación. Intenta de nuevo."
+                },
+                status_code=503,
+            )
         await demand.record(db, "source_registration")
     except Exception as e:
         logger.warning("Source registration failed", exc_info=True)

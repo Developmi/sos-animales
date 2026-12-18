@@ -57,12 +57,8 @@
         </div>
         <div class="contact-channels-grid">
           {% if source.contact_whatsapp %}
-            {% set whatsapp_num = source.contact_whatsapp | replace('+', '') | replace(' ', '') | replace('-', '') %}
-            {% if not whatsapp_num.startswith('57') and whatsapp_num | length == 10 %}
-              {% set whatsapp_num = '57' + whatsapp_num %}
-            {% endif %}
             <a 
-              href="https://wa.me/{{ whatsapp_num }}?text={{ ('Hola ' + source.name + ', los contacto a través de SOS Animales Colombia') | urlencode }}" 
+              href="https://wa.me/{{ source.contact_whatsapp | whatsapp_number }}?text={{ ('Hola ' + source.name + ', los contacto a través de SOS Animales Colombia') | urlencode }}" 
               target="_blank" 
               rel="noopener noreferrer" 
               class="channel-btn">

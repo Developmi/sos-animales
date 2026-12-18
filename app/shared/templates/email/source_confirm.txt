@@ -1,4 +1,4 @@
-Hola, {{ name }}.
+Hola,
 
 Recibimos el registro de tu organización en SOS Animales. Confirma el correo en este enlace, válido por 48 horas y de un solo uso:
 {{ link }}
