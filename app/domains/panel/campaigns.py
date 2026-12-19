@@ -169,6 +169,8 @@ async def edit_campaign(
         await update_campaign(db, campaign, data, address)
     except ValueError as error:
         return _rejected(request, error)
+    # The owner just reviewed it, so it counts as confirmed
+    campaign.last_confirmed_at = datetime.now(UTC)
     audit.record(db, campaign.source_id, "campaign_edited", "campaign", campaign.id)
     await db.commit()
     return _done()

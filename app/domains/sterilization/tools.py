@@ -4,7 +4,6 @@
 - get_campaign_detail: full campaign detail joined with responsible source.
 - create_new_fixed_point: register fixed sterilization clinic/location.
 - create_new_campaign: register new campaign event with geocoding.
-- confirm_entity_freshness: update freshness timestamp.
 """
 
 from datetime import UTC, datetime, timedelta
@@ -17,6 +16,7 @@ from app.config import settings
 from app.domains.sources.models import Source
 from app.domains.sources.tools import is_public_source
 from app.domains.sterilization.models import Campaign, FixedPoint
+from app.shared.clock import campaign_now
 from app.shared.geo import geocode_address
 
 
@@ -106,7 +106,7 @@ async def find_nearby_campaigns(
         .where(
             is_public_source(),
             Campaign.status == "scheduled",
-            Campaign.starts_at >= datetime.now(UTC),
+            Campaign.starts_at >= campaign_now(),
             # Hide stale data: fall back to created_at if last_confirmed_at is null
             func.coalesce(Campaign.last_confirmed_at, Campaign.created_at) >= cutoff,
         )
@@ -208,38 +208,3 @@ async def create_new_campaign(
     await db.refresh(new_camp)
 
     return new_camp
-
-
-async def confirm_entity_freshness(
-    db: AsyncSession, entity_type: str, entity_id: int
-) -> bool:
-    """Update last_confirmed_at to current timestamp.
-
-    entity_type: "campaign" or "fixed-point"
-    Returns True if record was found and updated, False otherwise.
-    """
-    now = datetime.now(UTC)
-
-    if entity_type == "campaign":
-        result = await db.execute(
-            select(Campaign)
-            .join(Source, Campaign.source_id == Source.id)
-            .where(Campaign.id == entity_id, is_public_source())
-        )
-        obj = result.scalar_one_or_none()
-    elif entity_type == "fixed-point":
-        result = await db.execute(
-            select(FixedPoint)
-            .join(Source, FixedPoint.source_id == Source.id)
-            .where(FixedPoint.id == entity_id, is_public_source())
-        )
-        obj = result.scalar_one_or_none()
-    else:
-        return False
-
-    if obj is None:
-        return False
-
-    obj.last_confirmed_at = now
-    await db.commit()
-    return True

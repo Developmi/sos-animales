@@ -48,8 +48,8 @@ class Settings(BaseSettings):
     # Receives a copy of every notice that needs a person
     ADMIN_EMAIL: str | None = None
 
-    # "production" refuses to start without object storage
-    APP_ENV: Literal["development", "production"] = "development"
+    # Required: "production" refuses to start without object storage
+    APP_ENV: Literal["development", "production"]
     # Photo directory in development when R2 is not configured
     MEDIA_LOCAL_DIR: str = "var/media"
     MEDIA_PUBLIC_ORIGIN: str | None = None

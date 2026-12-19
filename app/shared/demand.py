@@ -1,19 +1,18 @@
 """Count what people look for, one row per day, metric and dimension."""
 
 import logging
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime
 
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.shared.clock import BOGOTA
 from app.shared.models.demand import DemandDaily
 from app.shared.models.location import Municipality
 
 logger = logging.getLogger(__name__)
 
-# Colombia has no daylight saving time
-BOGOTA = timezone(timedelta(hours=-5))
 SPECIES = {
     "": "todas",
     "canino": "canino",

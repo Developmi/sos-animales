@@ -1,11 +1,12 @@
 """What a signed-in organization can do with its own animals and campaigns."""
 
 from collections.abc import AsyncGenerator
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from unittest.mock import AsyncMock
 
+import jwt
 import pytest
 import pytest_asyncio
 from httpx import AsyncClient
@@ -14,9 +15,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.domains.animals.models import AnimalProfile
+from app.domains.community.models import CommunityUpdate
+from app.domains.community.tools import resolve_report
 from app.domains.panel.models import PanelAudit
 from app.domains.sources.models import Source
 from app.domains.sterilization.models import Campaign
+from app.domains.sterilization.tools import find_nearby_campaigns
 from app.main import app
 from tests.conftest import ORIGIN, Sent, jpeg_bytes, make_source, sign_in
 
@@ -291,6 +295,117 @@ async def test_mark_adopted_and_retire(
     ]
 
 
+@pytest.mark.parametrize("status", ["inactive", "in_treatment"])
+@pytest.mark.asyncio
+async def test_retired_or_in_treatment_animal_goes_back_to_available(
+    panel_client: AsyncClient,
+    db_session: AsyncSession,
+    source: Source,
+    status: str,
+) -> None:
+    await _create(panel_client)
+    [animal] = await _animals(db_session, source.id)
+    if status == "inactive":
+        await _act(panel_client, animal.id, "retirar")
+        await db_session.refresh(animal)
+    animal.status = status
+    animal.expires_at = datetime.now(UTC) - timedelta(days=1)
+    animal.renewal_notified_at = datetime.now(UTC)
+    await db_session.commit()
+    path = f"/panel/animales/{animal.id}/disponible"
+    assert path in (await panel_client.get("/panel")).text
+
+    response = await panel_client.post(path, headers=ORIGIN)
+    assert response.status_code == 303
+    await db_session.refresh(animal)
+    assert animal.status == "available"
+    assert animal.renewal_notified_at is None
+    assert animal.expires_at > datetime.now(UTC) + timedelta(days=59)
+    assert (await _actions(db_session, source.id))[-1] == (
+        "animal_available",
+        "animal",
+        animal.id,
+    )
+
+
+@pytest.mark.parametrize(
+    "actions", [("adoptado",), ("adoptado", "retirar")], ids=["adopted", "retired"]
+)
+@pytest.mark.asyncio
+async def test_adopted_animal_stays_adopted(
+    panel_client: AsyncClient,
+    db_session: AsyncSession,
+    source: Source,
+    actions: tuple[str, ...],
+) -> None:
+    await _create(panel_client)
+    [animal] = await _animals(db_session, source.id)
+    for action in actions:
+        await panel_client.post(f"/panel/animales/{animal.id}/{action}", headers=ORIGIN)
+    await db_session.refresh(animal)
+    before = animal.status
+    path = f"/panel/animales/{animal.id}/disponible"
+    assert path not in (await panel_client.get("/panel")).text
+
+    response = await panel_client.post(path, headers=ORIGIN)
+    assert response.status_code == 400
+    await db_session.refresh(animal)
+    assert animal.status == before
+    recorded = [a for a, _, _ in await _actions(db_session, source.id)]
+    assert "animal_available" not in recorded
+
+
+@pytest.mark.asyncio
+async def test_editing_a_campaign_confirms_it_again(
+    panel_client: AsyncClient, db_session: AsyncSession, source: Source
+) -> None:
+    await panel_client.post("/panel/jornadas", data=CAMPAIGN, headers=ORIGIN)
+    [campaign] = await _campaigns(db_session, source.id)
+    old = datetime.now(UTC) - timedelta(days=30)
+    campaign.created_at = campaign.last_confirmed_at = old
+    await db_session.commit()
+
+    refused = await panel_client.post(
+        f"/panel/jornadas/{campaign.id}",
+        data=CAMPAIGN | {"species": []},
+        headers=ORIGIN,
+    )
+    assert refused.status_code == 400
+    await db_session.refresh(campaign)
+    assert campaign.last_confirmed_at == old
+
+    await panel_client.post(
+        f"/panel/jornadas/{campaign.id}", data=CAMPAIGN, headers=ORIGIN
+    )
+    await db_session.refresh(campaign)
+    assert campaign.last_confirmed_at is not None
+    assert campaign.last_confirmed_at > datetime.now(UTC) - timedelta(minutes=1)
+    assert "oculta al público" not in (await panel_client.get("/panel")).text
+
+
+@pytest.mark.asyncio
+async def test_campaign_date_is_compared_with_the_colombian_clock(
+    panel_client: AsyncClient, db_session: AsyncSession, source: Source
+) -> None:
+    now = datetime.now(timezone(timedelta(hours=-5))).replace(second=0, microsecond=0)
+    past = (now - timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M")
+    soon = (now + timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M")
+
+    refused = await panel_client.post(
+        "/panel/jornadas", data=CAMPAIGN | {"starts_at": past}, headers=ORIGIN
+    )
+    assert refused.status_code == 400
+    response = await panel_client.post(
+        "/panel/jornadas", data=CAMPAIGN | {"starts_at": soon}, headers=ORIGIN
+    )
+    assert response.status_code == 303
+    # Stored and shown as typed, as before
+    [campaign] = await _campaigns(db_session, source.id)
+    assert campaign.starts_at.astimezone(UTC).strftime("%Y-%m-%dT%H:%M") == soon
+    form = await panel_client.get(f"/panel/jornadas/{campaign.id}")
+    assert f'value="{soon}"' in form.text
+
+
 @pytest.mark.asyncio
 async def test_campaign_is_published_and_the_admin_told(
     panel_client: AsyncClient,
@@ -442,7 +557,7 @@ async def test_records_of_another_organization_do_not_exist(
 ) -> None:
     animal_id, campaign_id = theirs
     posts = _record_paths("post")
-    assert len(_record_paths("get")) == 2 and len(posts) == 8
+    assert len(_record_paths("get")) == 2 and len(posts) == 9
     for method in ("get", "post"):
         for template in _record_paths(method):
             for ids in ((animal_id, campaign_id), (999999, 999999)):
@@ -500,3 +615,125 @@ async def test_every_panel_route_needs_origin_and_session(
                 assert foreign.status_code == 403, path
     after = await db_session.scalar(select(func.count()).select_from(AnimalProfile))
     assert after == before
+
+
+async def _act(client: AsyncClient, animal_id: int, action: str) -> int:
+    response = await client.post(
+        f"/panel/animales/{animal_id}/{action}", headers=ORIGIN
+    )
+    return response.status_code
+
+
+async def _admin_sets(client: AsyncClient, animal_id: int, status: str) -> None:
+    token = jwt.encode({"sub": "admin"}, settings.JWT_SECRET, algorithm="HS256")
+    response = await client.post(
+        f"/admin/animals/{animal_id}/edit",
+        data=ANIMAL | {"status": status},
+        headers={"Cookie": f"access_token={token}"},
+    )
+    assert response.status_code == 303
+
+
+async def _published(
+    client: AsyncClient, db: AsyncSession, source: Source
+) -> AnimalProfile:
+    await _create(client)
+    [animal] = await _animals(db, source.id)
+    return animal
+
+
+@pytest.mark.asyncio
+async def test_an_adoption_recorded_by_the_admin_cannot_be_undone(
+    panel_client: AsyncClient, db_session: AsyncSession, source: Source
+) -> None:
+    animal = await _published(panel_client, db_session, source)
+    await _admin_sets(panel_client, animal.id, "adopted")
+    await db_session.refresh(animal)
+    adopted_at = animal.adopted_at
+    assert adopted_at is not None
+    await _admin_sets(panel_client, animal.id, "adopted")
+    await db_session.refresh(animal)
+    assert animal.adopted_at == adopted_at
+
+    await _act(panel_client, animal.id, "retirar")
+    assert await _act(panel_client, animal.id, "disponible") == 400
+
+
+@pytest.mark.asyncio
+async def test_retiring_an_adoption_without_a_date_keeps_it_adopted(
+    panel_client: AsyncClient, db_session: AsyncSession, source: Source
+) -> None:
+    animal = await _published(panel_client, db_session, source)
+    animal.status = "adopted"
+    await db_session.commit()
+    await _act(panel_client, animal.id, "retirar")
+    assert await _act(panel_client, animal.id, "disponible") == 400
+    await db_session.refresh(animal)
+    assert (animal.status, animal.adopted_at is None) == ("inactive", False)
+
+
+@pytest.mark.parametrize(
+    "history, allowed",
+    [
+        (("admin:inactive",), False),
+        (("retirar", "admin:inactive"), True),
+        (("retirar", "admin:available", "admin:inactive"), False),
+        (("admin:inactive", "retirar"), False),
+        (("retirar", "disponible", "admin:inactive"), False),
+    ],
+)
+@pytest.mark.asyncio
+async def test_only_the_organizations_own_retirement_can_be_undone(
+    panel_client: AsyncClient,
+    db_session: AsyncSession,
+    source: Source,
+    history: tuple[str, ...],
+    allowed: bool,
+) -> None:
+    animal = await _published(panel_client, db_session, source)
+    for step in history:
+        if step.startswith("admin:"):
+            await _admin_sets(panel_client, animal.id, step.removeprefix("admin:"))
+        else:
+            await _act(panel_client, animal.id, step)
+    path = f"/panel/animales/{animal.id}/disponible"
+    assert (path in (await panel_client.get("/panel")).text) is allowed
+    assert await _act(panel_client, animal.id, "disponible") == (
+        303 if allowed else 400
+    )
+    await db_session.refresh(animal)
+    assert animal.status == ("available" if allowed else "inactive")
+
+
+@pytest.mark.asyncio
+async def test_a_campaign_is_searchable_until_its_colombian_start_time(
+    panel_client: AsyncClient, db_session: AsyncSession, source: Source
+) -> None:
+    now = datetime.now(timezone(timedelta(hours=-5)))
+    soon = (now + timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M")
+    await panel_client.post(
+        "/panel/jornadas", data=CAMPAIGN | {"starts_at": soon}, headers=ORIGIN
+    )
+    [campaign] = await _campaigns(db_session, source.id)
+    found = await find_nearby_campaigns(db_session, limit=10_000)
+    assert campaign.id in [c.id for c in found]
+
+    campaign.starts_at = (now - timedelta(hours=1)).replace(tzinfo=UTC)
+    await db_session.commit()
+    found = await find_nearby_campaigns(db_session, limit=10_000)
+    assert campaign.id not in [c.id for c in found]
+
+
+@pytest.mark.asyncio
+async def test_a_report_on_an_undated_adoption_does_not_allow_republishing(
+    panel_client: AsyncClient, db_session: AsyncSession, source: Source
+) -> None:
+    animal = await _published(panel_client, db_session, source)
+    animal.status = "adopted"
+    report = CommunityUpdate(
+        animal_id=animal.id, update_type="in_treatment", status="flagged"
+    )
+    db_session.add(report)
+    await db_session.commit()
+    assert await resolve_report(db_session, report.id, accept=True)
+    assert await _act(panel_client, animal.id, "disponible") == 400

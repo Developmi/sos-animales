@@ -26,7 +26,8 @@ from app.domains.panel.session import (
     end_session,
     panel_source,
     require_origin,
-    session_source,
+    revoke_sessions,
+    signed_source,
     start_session,
 )
 from app.domains.sources.models import Source
@@ -122,7 +123,7 @@ async def enter_panel(
     await db.commit()
     await demand.record(db, "panel_login")
     response = RedirectResponse("/panel", status_code=303)
-    start_session(response, source.id)
+    start_session(response, source)
     return response
 
 
@@ -132,7 +133,7 @@ async def dashboard(
     source: Source = Depends(panel_source),
     db: AsyncSession = Depends(get_db),
 ) -> HTMLResponse:
-    animals = await db.scalars(
+    owned = await db.scalars(
         select(AnimalProfile)
         .where(AnimalProfile.source_id == source.id)
         .order_by(AnimalProfile.created_at.desc())
@@ -142,14 +143,16 @@ async def dashboard(
         .where(Campaign.source_id == source.id)
         .order_by(Campaign.starts_at.desc())
     )
+    own_animals = owned.all()
     records = campaigns.all()
     return page(
         request,
         "dashboard.html",
         source=source,
-        animals=animals.all(),
+        animals=own_animals,
         campaigns=records,
         renewable=RENEWABLE,
+        reactivable=await animals.reactivable_ids(db, own_animals),
         hidden_campaigns={
             c.id
             for c in records
@@ -210,8 +213,10 @@ async def renew_from_link(
 
 @router.post("/salir")
 async def sign_out(request: Request, db: AsyncSession = Depends(get_db)) -> Response:
-    source = await session_source(request, db)
+    # Also while the organization is hidden: it may be public again later
+    source = await signed_source(request, db)
     if source is not None:
+        await revoke_sessions(db, source.id)
         audit.record(db, source.id, "logout", "source", source.id)
         await db.commit()
     response = RedirectResponse("/panel/acceso", status_code=303)

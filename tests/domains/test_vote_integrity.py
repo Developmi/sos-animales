@@ -138,7 +138,7 @@ async def test_the_same_network_is_refused_long_after_the_old_window(
     assert "Ya registraste" in second.text
 
 
-@pytest.mark.parametrize("path", ["vote", "report", "register", "confirm"])
+@pytest.mark.parametrize("path", ["vote", "report", "register"])
 async def test_public_posts_require_the_challenge_in_production(
     client: AsyncClient,
     report: CommunityUpdate,
@@ -155,7 +155,6 @@ async def test_public_posts_require_the_challenge_in_production(
         "vote": f"/community/{report.id}/vote",
         "report": "/community/update",
         "register": "/sources/register",
-        "confirm": "/sterilization/confirm/campaign/1",
     }[path]
 
     missing = await client.post(url, data={"update_type": "full", "name": "x"})

@@ -215,10 +215,10 @@ async def apply_update(db: AsyncSession, update_obj: CommunityUpdate) -> bool:
             and animal.status not in ("inactive", "expired", update_obj.update_type)
             and (animal.status == "adopted" or animal.expires_at > datetime.now(UTC))
         ):
+            if "adopted" in (animal.status, update_obj.update_type):
+                animal.adopted_at = animal.adopted_at or datetime.now(UTC)
             animal.status = update_obj.update_type
             changed = True
-            if update_obj.update_type == "adopted":
-                animal.adopted_at = datetime.now(UTC)
     return changed
 
 

@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.shared.clock import campaign_now
 from app.shared.web_links import require_web_url
 
 
@@ -31,8 +32,13 @@ class CampaignCreate(BaseModel):
     @field_validator("starts_at")
     @classmethod
     def validate_starts_at(cls, v: datetime) -> datetime:
-        compare_val = v if v.tzinfo is not None else v.replace(tzinfo=UTC)
-        if compare_val < datetime.now(UTC):
+        # A time without zone was typed on a Colombian clock
+        past = (
+            v.replace(tzinfo=UTC) < campaign_now()
+            if v.tzinfo is None
+            else v < datetime.now(UTC)
+        )
+        if past:
             raise ValueError("La fecha de inicio no puede estar en el pasado")
         return v
 

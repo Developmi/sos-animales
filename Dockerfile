@@ -22,7 +22,7 @@ FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1
 
 LABEL org.opencontainers.image.title="sos-animales" \
       org.opencontainers.image.description="Production-grade platform for animal rescue, adoption, and sterilization campaigns in Colombia" \
-      org.opencontainers.image.version="1.3.1" \
+      org.opencontainers.image.version="1.4.0" \
       org.opencontainers.image.source="https://github.com/Developmi/sos-animales" \
       org.opencontainers.image.licenses="AGPL-3.0-only" \
       org.opencontainers.image.authors="Miguel Lozano <miguel@developmi.com>"

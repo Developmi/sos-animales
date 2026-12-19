@@ -4,7 +4,7 @@ import json
 import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, timezone
 from typing import Any
 
 import pytest
@@ -280,3 +280,24 @@ async def test_cli_prints_one_json_line(
     lines = capsys.readouterr().out.splitlines()
     assert len(lines) == 1 and json.loads(lines[0])["failed"] == failed
     assert seen == [(datetime(2027, 1, 2, 3, 4, 5, tzinfo=UTC), True)]
+
+
+@pytest.mark.asyncio
+async def test_a_campaign_finishes_on_the_colombian_clock(
+    db_session: AsyncSession, engine: AsyncEngine, outbox: Sent
+) -> None:
+    rows = await seed(db_session)
+    # Campaign times are what a Colombian clock showed, labelled UTC
+    wall = datetime.now(timezone(timedelta(hours=-5))).replace(tzinfo=UTC)
+    ended: Campaign = rows["ended"]
+    ended.ends_at = wall + timedelta(hours=1)
+    await db_session.commit()
+    await run(db_session, engine)
+    await db_session.refresh(ended)
+    assert ended.status == "scheduled"
+
+    ended.ends_at = wall - timedelta(hours=1)
+    await db_session.commit()
+    await run(db_session, engine)
+    await db_session.refresh(ended)
+    assert ended.status == "finished"

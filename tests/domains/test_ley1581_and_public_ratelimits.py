@@ -9,7 +9,6 @@ import pytest
 
 from app.domains.community import router as community_router
 from app.domains.sources import router as sources_router
-from app.domains.sterilization import router as sterilization_router
 from app.shared import cache, security
 
 
@@ -112,27 +111,3 @@ async def test_community_update_requires_accept_terms(
     )
     assert resp.status_code == 400
     assert "Ley 1581" in bytes(resp.body).decode("utf-8")
-
-
-@pytest.mark.asyncio
-async def test_sterilization_confirm_freshness_rate_limit(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """POST /sterilization/confirm/{type}/{id} must rate-limit repeated confirmations from same actor."""
-    monkeypatch.setattr(cache, "valkey_client", None)
-    security._action_fallback.clear()
-    monkeypatch.setattr(
-        sterilization_router, "confirm_entity_freshness", AsyncMock(return_value=True)
-    )
-    db = AsyncMock()
-
-    req = _make_req("203.0.113.55")
-    resp1 = await sterilization_router.confirm_freshness(
-        request=req, entity_type="campaign", entity_id=10, db=db
-    )
-    assert resp1.status_code == 200
-
-    resp2 = await sterilization_router.confirm_freshness(
-        request=req, entity_type="campaign", entity_id=10, db=db
-    )
-    assert resp2.status_code == 429

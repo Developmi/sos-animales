@@ -587,6 +587,11 @@ async def admin_post_animal_edit(
     animal.municipality = municipality
     animal.age_years = age_years
     republished = status in ADOPTABLE and animal.status not in ADOPTABLE
+    # The date outlives the status, so that an adoption is not undone later
+    if "adopted" in (animal.status, status):
+        animal.adopted_at = animal.adopted_at or datetime.now(UTC)
+    if status != animal.status:
+        audit.record(db, animal.source_id, "animal_admin_status", "animal", animal.id)
     animal.status = status
     if republished:
         renew_animal(animal)

@@ -352,3 +352,68 @@ async def test_admin_cannot_send_a_link_that_would_not_work(
     response = await panel_client.post(f"/admin/sources/{source.id}/access-link")
     assert response.status_code == 400
     assert outbox == []
+
+
+@pytest.mark.asyncio
+async def test_sign_out_revokes_a_copied_cookie(
+    panel_client: AsyncClient, db_session: AsyncSession
+) -> None:
+    source = await make_source(db_session)
+    other = await make_source(db_session)
+    await sign_in(panel_client, db_session, other)
+    other_cookie = panel_client.cookies.get("sos_panel")
+    panel_client.cookies.clear()
+    await sign_in(panel_client, db_session, source)
+    copied = panel_client.cookies.get("sos_panel")
+
+    await panel_client.post("/panel/salir", headers=ORIGIN)
+    panel_client.cookies.clear()
+
+    replay = await panel_client.get("/panel", headers={"Cookie": f"sos_panel={copied}"})
+    assert replay.status_code == 303
+    assert replay.headers["location"] == "/panel/acceso"
+    untouched = await panel_client.get(
+        "/panel", headers={"Cookie": f"sos_panel={other_cookie}"}
+    )
+    assert untouched.status_code == 200
+    await sign_in(panel_client, db_session, source)
+    assert (await panel_client.get("/panel")).status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_a_revoked_cookie_cannot_sign_out_the_new_session(
+    panel_client: AsyncClient, db_session: AsyncSession
+) -> None:
+    source = await make_source(db_session)
+    await sign_in(panel_client, db_session, source)
+    copied = panel_client.cookies.get("sos_panel")
+    await panel_client.post("/panel/salir", headers=ORIGIN)
+    await sign_in(panel_client, db_session, source)
+    current = panel_client.cookies.get("sos_panel")
+    panel_client.cookies.clear()
+
+    await panel_client.post(
+        "/panel/salir", headers=ORIGIN | {"Cookie": f"sos_panel={copied}"}
+    )
+    response = await panel_client.get(
+        "/panel", headers={"Cookie": f"sos_panel={current}"}
+    )
+    assert response.status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_sign_out_revokes_while_the_organization_is_hidden(
+    panel_client: AsyncClient, db_session: AsyncSession
+) -> None:
+    source = await make_source(db_session)
+    await sign_in(panel_client, db_session, source)
+    copied = panel_client.cookies.get("sos_panel")
+    source.is_active = False
+    await db_session.commit()
+    await panel_client.post("/panel/salir", headers=ORIGIN)
+    source.is_active = True
+    await db_session.commit()
+    panel_client.cookies.clear()
+
+    replay = await panel_client.get("/panel", headers={"Cookie": f"sos_panel={copied}"})
+    assert replay.status_code == 303
