@@ -17,16 +17,16 @@
 
     <div style="color: var(--color-text-main); font-size: 15px; line-height: 1.7;">
       <p style="margin-bottom: 24px; color: var(--color-text-secondary);">
-        En cumplimiento de la <strong>Ley Estatutaria 1581 de 2012</strong> y del <strong>Decreto 1377 de 2013</strong>, SOS Animales Colombia informa que los datos recolectados se gestionan bajo estándares de seguridad, necesidad y finalidad cívica.
+        En cumplimiento de la <strong>Ley Estatutaria 1581 de 2012</strong> y del <strong>Decreto 1377 de 2013</strong>, <strong>SOS Animales Colombia</strong> —plataforma cívica sin ánimo de lucro operada en Colombia por <strong>Miguel Ángel Lozano Aguilar</strong> (persona natural, Bogotá, Colombia)— informa que los datos recolectados se gestionan bajo estándares de seguridad, necesidad y finalidad cívica.
       </p>
 
       <div class="form-section-title" style="margin-top: 24px; margin-bottom: 12px;">
-        {{ icons.pin_location("", 20) }} 1. ¿Qué datos recolectamos?
+        {{ icons.pin_location("", 20) }} 1. ¿Qué datos recolectamos y qué es público?
       </div>
       <ul style="margin-bottom: 20px; padding-left: 20px; color: var(--color-text-secondary);">
-        <li style="margin-bottom: 8px;"><strong>Organizaciones y rescatistas:</strong> Nombre o razón social, correo de contacto, municipio y dirección de la jornada o albergue.</li>
-        <li style="margin-bottom: 8px;"><strong>Publicación de animales:</strong> Datos del animal (especie, edad, condición médica, fotos y municipio).</li>
-        <li style="margin-bottom: 8px;"><strong>Contacto opcional:</strong> Teléfono o WhatsApp de contacto público que tú voluntariamente decidas visibilizar.</li>
+        <li style="margin-bottom: 8px;"><strong>Organizaciones y rescatistas:</strong> nombre, tipo, municipio, departamento, correo de contacto y, si se suministran, número de WhatsApp, enlace de contacto, descripción y logo, además de los datos de verificación técnica o visita. En las organizaciones verificadas, su perfil, canales de contacto (<strong>incluidos el correo y el WhatsApp</strong>), animales y jornadas se muestran públicamente.</li>
+        <li style="margin-bottom: 8px;"><strong>Animales, jornadas y puntos fijos:</strong> datos del animal (incluido el microchip, si se registra), fotos (sin metadatos EXIF ni ubicación GPS), direcciones, coordenadas, requisitos y enlaces.</li>
+        <li style="margin-bottom: 8px;"><strong>Reportes de la comunidad, votos y seguridad:</strong> tipo de reporte y nota pública (sin pedir nombre ni correo), resúmenes criptográficos con clave (seudonimizados) del prefijo de red y cookie para contar un voto por red/navegador y frenar abusos, enlaces de un solo uso enviados por correo, registro de auditoría del panel, cifras agregadas de demanda y registros de servidor/proxy (conservados 90 días en Oracle Cloud Infrastructure).</li>
       </ul>
 
       <div class="form-section-title" style="margin-top: 24px; margin-bottom: 12px;">
@@ -36,17 +36,17 @@
         Tus datos serán tratados <strong>exclusivamente</strong> para:
       </p>
       <ul style="margin-bottom: 20px; padding-left: 20px; color: var(--color-text-secondary);">
-        <li style="margin-bottom: 8px;">Enviar al correo de tu organización los enlaces de acceso a su panel de administración.</li>
-        <li style="margin-bottom: 8px;">Notificar sobre el avance del proceso de verificación técnica veterinaria.</li>
-        <li style="margin-bottom: 8px;">Geolocalizar las jornadas en el mapa cívico nacional para que la comunidad pueda asistir.</li>
-        <li style="margin-bottom: 8px;">Atender solicitudes de actualización o retiro inmediato de información.</li>
+        <li style="margin-bottom: 8px;">Publicar y verificar organizaciones, animales, jornadas y puntos fijos para facilitar la adopción y la esterilización.</li>
+        <li style="margin-bottom: 8px;">Enviar al correo de la organización los enlaces de un solo uso para su panel y avisos de verificación, vencimiento o reportes ciudadanos a través de {% if settings.EMAIL_PROVIDER == "resend" %}Resend{% else %}nuestro proveedor SMTP{% endif %}.</li>
+        <li style="margin-bottom: 8px;">Proteger los formularios y votaciones contra abuso automatizado y mantener la trazabilidad de cambios y demanda agregada.</li>
+        <li style="margin-bottom: 8px;">Atender solicitudes de actualización, rectificación o supresión conforme a la Ley 1581 de 2012.</li>
       </ul>
 
       <div class="form-section-title" style="margin-top: 24px; margin-bottom: 12px;">
         {{ icons.check("", 20) }} 3. Canales de Ejercicio de Derechos
       </div>
       <p style="margin-bottom: 16px; color: var(--color-text-secondary);">
-        Puedes revocar tu autorización o solicitar la eliminación de datos en cualquier momento enviando una solicitud mediante nuestros canales oficiales de soporte o directamente retirando la publicación desde el panel de tu organización.
+        Puedes actualizar o retirar publicaciones desde el panel de tu organización, o revocar tu autorización y solicitar la supresión de datos escribiendo a <a href="mailto:miguel@developmi.com">miguel@developmi.com</a> (o a <a href="mailto:security@developmi.com">security@developmi.com</a> para incidentes de seguridad). El detalle completo está en la <a href="/legal/privacy">Política de Privacidad</a>.
       </p>
 
       <p style="margin-bottom: 24px; color: var(--color-text-secondary);">
@@ -55,7 +55,7 @@
 
       <div style="background-color: var(--color-bg-alt); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 16px 20px; margin-bottom: 28px;">
         <p style="margin: 0; font-size: 13px; color: var(--color-text-muted);">
-          <strong>Vigencia y Actualización:</strong> Política adoptada para la operación cívica soberana de SOS Animales Colombia. Actualizado a 2026.
+          <strong>Vigencia y Actualización:</strong> Versión 1.4.0, vigente a partir del 25 de diciembre de 2026.
         </p>
       </div>
 

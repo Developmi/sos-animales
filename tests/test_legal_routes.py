@@ -36,7 +36,11 @@ async def test_legal_terms_returns_200(client: AsyncClient) -> None:
 async def test_legal_data_processing_returns_200(client: AsyncClient) -> None:
     response = await client.get("/legal/data-processing")
     assert response.status_code == 200
-    assert "datos personales" in response.text.lower()
+    text = response.text
+    assert "datos personales" in text.lower()
+    assert "Miguel Ángel Lozano Aguilar" in text
+    assert "miguel@developmi.com" in text
+    assert "25 de diciembre de 2026" in text
 
 
 @pytest.mark.asyncio
