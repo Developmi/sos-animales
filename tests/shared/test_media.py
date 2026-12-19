@@ -157,11 +157,14 @@ PRODUCTION = {
 def test_production_refuses_to_start_without_media_settings(missing: str) -> None:
     values = settings.model_dump() | PRODUCTION | {missing: ""}
     with pytest.raises(ValidationError, match=missing):
-        Settings(**values)
+        Settings.model_validate(values)
 
 
 def test_production_starts_with_every_media_setting() -> None:
-    assert Settings(**(settings.model_dump() | PRODUCTION)).APP_ENV == "production"
+    assert (
+        Settings.model_validate(settings.model_dump() | PRODUCTION).APP_ENV
+        == "production"
+    )
 
 
 def test_settings_requires_app_env(
@@ -172,7 +175,7 @@ def test_settings_requires_app_env(
     values = settings.model_dump()
     values.pop("APP_ENV", None)
     with pytest.raises(ValidationError, match="APP_ENV"):
-        Settings(**values)
+        Settings.model_validate(values)
 
 
 async def test_multi_picture_jpeg_from_phones_is_accepted() -> None:
