@@ -15,6 +15,7 @@ def test_settings_trusted_proxy_ips_cidr_validation() -> None:
     """Settings must accept valid IPs/CIDRs and reject glob patterns like '100.*'."""
     # Valid CIDR list
     s = Settings(
+        APP_ENV="development",
         DATABASE_URL="postgresql+asyncpg://u:p@localhost/db",
         SECRET_KEY="test-secret",
         COMMUNITY_VOTE_THRESHOLD=5,
@@ -33,6 +34,7 @@ def test_settings_trusted_proxy_ips_cidr_validation() -> None:
     # Invalid glob syntax '100.*' must fail validation fast
     with pytest.raises(ValidationError):
         Settings(
+            APP_ENV="development",
             DATABASE_URL="postgresql+asyncpg://u:p@localhost/db",
             SECRET_KEY="test-secret",
             COMMUNITY_VOTE_THRESHOLD=5,

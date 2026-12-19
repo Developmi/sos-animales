@@ -151,6 +151,13 @@ async def test_privacy_policy_names_processors_and_the_voter_digest(
         "Ley 1581 de 2012",
         "Superintendencia de Industria y Comercio",
         "GPS",
+        "Miguel Ángel Lozano Aguilar",
+        "miguel@developmi.com",
+        "security@developmi.com",
+        "Oracle Cloud Infrastructure",
+        "90 días",
+        "25 de diciembre de 2026",
+        "1.4.0",
     ):
         assert fact in text
     assert "SOS Animales Colombia" in text

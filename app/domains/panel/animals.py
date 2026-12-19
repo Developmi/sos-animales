@@ -305,6 +305,7 @@ async def reactivable_ids(
         .order_by(PanelAudit.id)
     )
     # The newest action of each animal wins
+    # ponytail: pre-1.4.0 retired animals lack panel_audit entries; only admin can reactivate them
     last = {animal_id: action for animal_id, action in rows}
     return {
         a.id
