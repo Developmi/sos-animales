@@ -164,12 +164,15 @@ def test_production_starts_with_every_media_setting() -> None:
     assert Settings(**(settings.model_dump() | PRODUCTION)).APP_ENV == "production"
 
 
-def test_settings_requires_app_env(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_settings_requires_app_env(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.chdir(tmp_path)
     monkeypatch.delenv("APP_ENV", raising=False)
     values = settings.model_dump()
     values.pop("APP_ENV", None)
     with pytest.raises(ValidationError, match="APP_ENV"):
-        Settings(_env_file=None, **values)
+        Settings(**values)
 
 
 async def test_multi_picture_jpeg_from_phones_is_accepted() -> None:
