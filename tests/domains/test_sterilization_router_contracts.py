@@ -20,7 +20,6 @@ from app.database import get_db
 from app.domains.sources.models import Source
 from app.domains.sterilization.models import Campaign
 from app.domains.sterilization.tools import (
-    confirm_entity_freshness,
     create_new_campaign,
     create_new_fixed_point,
     get_freshness_days,
@@ -453,76 +452,6 @@ async def test_get_campaign_detail_not_found(app_client: AsyncClient) -> None:
 
 
 # ==============================================================================
-# SECTION 7: POST /sterilization/confirm/{entity_type}/{entity_id}
-# ==============================================================================
-
-
-@pytest.mark.asyncio
-async def test_confirm_freshness_campaign_success(
-    app_client: AsyncClient,
-    db_session: AsyncSession,
-    sample_source: Source,
-) -> None:
-    """POST /sterilization/confirm/campaign/{id} updates last_confirmed_at and returns confirmation."""
-    future_date = datetime.now(UTC) + timedelta(days=5)
-    res = await create_new_campaign(
-        db_session,
-        sample_source.id,
-        {
-            "title": "Jornada Confirmable",
-            "municipality": "Bogotá",
-            "starts_at": future_date,
-            "species": ["canino"],
-            "is_free": True,
-        },
-        "Cra 7 # 45-10",
-    )
-    camp = res
-
-    response = await app_client.post(f"/sterilization/confirm/campaign/{camp.id}")
-    assert response.status_code == 200
-    assert "Jornada confirmada — frescura renovada" in response.text
-
-
-@pytest.mark.asyncio
-async def test_confirm_freshness_fixed_point_success(
-    app_client: AsyncClient,
-    db_session: AsyncSession,
-    sample_source: Source,
-) -> None:
-    """POST /sterilization/confirm/fixed-point/{id} updates last_confirmed_at and returns confirmation."""
-    fp = await create_new_fixed_point(
-        db_session,
-        sample_source.id,
-        {
-            "name": "Punto Fijo Confirmable",
-            "municipality": "Bogotá",
-            "address": "Cra 10 # 20-30",
-            "schedule_text": "Todos los días 9am - 1pm",
-            "species": ["felino"],
-            "is_free": True,
-        },
-    )
-
-    response = await app_client.post(f"/sterilization/confirm/fixed-point/{fp.id}")
-    assert response.status_code == 200
-    assert "Punto fijo confirmada — frescura renovada" in response.text
-
-
-@pytest.mark.asyncio
-async def test_confirm_freshness_entity_not_found(app_client: AsyncClient) -> None:
-    """POST /sterilization/confirm/{type}/{id} raises 404 when record does not exist or type is invalid."""
-    res_camp = await app_client.post("/sterilization/confirm/campaign/999999")
-    assert res_camp.status_code == 404
-
-    res_fp = await app_client.post("/sterilization/confirm/fixed-point/999999")
-    assert res_fp.status_code == 404
-
-    res_unknown = await app_client.post("/sterilization/confirm/animal/1")
-    assert res_unknown.status_code == 404
-
-
-# ==============================================================================
 # SECTION 8: GEOGRAPHIC OPTIONS ENDPOINTS (MUNICIPALITY & DEPARTMENT)
 # ==============================================================================
 
@@ -685,53 +614,6 @@ def test_freshness_days_and_status_all_branches() -> None:
         days=settings.FRESHNESS_HIDE_DAYS + 5
     )
     assert get_freshness_status(camp) == "hidden"
-
-
-@pytest.mark.asyncio
-async def test_confirm_entity_freshness_tools_all_branches(
-    db_session: AsyncSession,
-    sample_source: Source,
-) -> None:
-    """Test confirm_entity_freshness direct tool functions."""
-    # Invalid entity type
-    assert await confirm_entity_freshness(db_session, "unknown_type", 1) is False
-
-    # Campaign not found
-    assert await confirm_entity_freshness(db_session, "campaign", 999999) is False
-
-    # Fixed point not found
-    assert await confirm_entity_freshness(db_session, "fixed-point", 999999) is False
-
-    # Campaign success
-    camp_res = await create_new_campaign(
-        db_session,
-        sample_source.id,
-        {
-            "title": "Freshness Direct Tool Camp",
-            "municipality": "Bogotá",
-            "starts_at": datetime.now(UTC) + timedelta(days=2),
-            "species": ["canino"],
-            "is_free": True,
-        },
-        "Cra 1 # 1-1",
-    )
-    camp = camp_res
-    assert await confirm_entity_freshness(db_session, "campaign", camp.id) is True
-
-    # Fixed point success
-    fp = await create_new_fixed_point(
-        db_session,
-        sample_source.id,
-        {
-            "name": "Freshness Direct Tool FP",
-            "municipality": "Bogotá",
-            "address": "Cra 2 # 2-2",
-            "schedule_text": "Lunes 8-12",
-            "species": ["canino"],
-            "is_free": True,
-        },
-    )
-    assert await confirm_entity_freshness(db_session, "fixed-point", fp.id) is True
 
 
 # ==============================================================================

@@ -29,7 +29,6 @@ from app.domains.auth.middleware import require_auth
 from app.domains.sources.tools import get_public_source, public_sources_query
 from app.domains.sterilization.schemas import CampaignCreate, FixedPointCreate
 from app.domains.sterilization.tools import (
-    confirm_entity_freshness,
     create_new_campaign,
     create_new_fixed_point,
     find_nearby_campaigns,
@@ -39,8 +38,6 @@ from app.domains.sterilization.tools import (
 from app.shared.errors import public_message
 from app.shared.geo import get_active_municipalities, get_grouped_municipalities
 from app.shared.models.location import Department, Municipality
-from app.shared.security import check_action_rate_limit, get_client_ip
-from app.shared.turnstile import require_turnstile
 
 logger = logging.getLogger(__name__)
 
@@ -235,40 +232,6 @@ async def campaign_detail_page(
             "freshness_status": freshness_status,
         },
     )
-
-
-@router.post(
-    "/confirm/{entity_type}/{entity_id}",
-    response_class=HTMLResponse,
-    dependencies=[Depends(require_turnstile)],
-)
-async def confirm_freshness(
-    request: Request,
-    entity_type: str,
-    entity_id: int,
-    db: AsyncSession = Depends(get_db),
-) -> HTMLResponse:
-    """Update last_confirmed_at to current timestamp to renew freshness."""
-    client_ip = get_client_ip(request)
-    if not await check_action_rate_limit(
-        client_ip,
-        f"confirm_freshness:{entity_type}:{entity_id}",
-        max_attempts=1,
-        window_seconds=900,
-    ):
-        return HTMLResponse(
-            content="⏳ Ya confirmaste recientemente esta información. Espera 15 minutos.",
-            status_code=429,
-        )
-    ok = await confirm_entity_freshness(db, entity_type, entity_id)
-    if not ok:
-        raise HTTPException(
-            status_code=404,
-            detail=f"{entity_type} #{entity_id} no encontrado",
-        )
-    labels = {"campaign": "Jornada", "fixed-point": "Punto fijo"}
-    label = labels.get(entity_type, entity_type)
-    return HTMLResponse(f"✅ {label} confirmada — frescura renovada.")
 
 
 @router.get("/municipality-options", response_class=HTMLResponse)

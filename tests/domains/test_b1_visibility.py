@@ -252,9 +252,6 @@ async def test_hidden_records_cannot_be_reported_listed_voted_or_renewed(
     listing = await client.get(f"/community/list?campaign_id={campaign_id}")
     assert "nota-oculta" not in listing.text
     assert (await client.post(f"/community/{note.id}/vote")).status_code == 404
-    assert (
-        await client.post(f"/sterilization/confirm/campaign/{campaign_id}")
-    ).status_code == 404
 
 
 @pytest.mark.parametrize(
