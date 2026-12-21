@@ -34,13 +34,14 @@ from app.domains.sources.notices import notify_rejected, notify_verified
 from app.domains.sources.tools import get_public_source
 from app.domains.sterilization.models import Campaign, FixedPoint
 from app.shared import maintenance
+from app.shared.origin import require_admin_origin
 from app.shared.security import get_client_ip
 
 logger = logging.getLogger(__name__)
 
 _EMAIL: TypeAdapter[str] = TypeAdapter(EmailStr)
 
-router = APIRouter(tags=["auth"])
+router = APIRouter(tags=["auth"], dependencies=[Depends(require_admin_origin)])
 
 templates = Jinja2Templates(
     directory=["app/domains/auth/templates", "app/shared/templates"]
