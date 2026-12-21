@@ -49,6 +49,7 @@ async def admin_client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, 
         transport=ASGITransport(app=app),
         base_url="http://test",
         cookies=cookies,
+        headers={"Origin": "http://localhost:8000"},
     ) as client:
         yield client
     app.dependency_overrides.clear()
@@ -65,6 +66,7 @@ async def unauth_client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient,
     async with AsyncClient(
         transport=ASGITransport(app=app),
         base_url="http://test",
+        headers={"Origin": "http://localhost:8000"},
     ) as client:
         yield client
     app.dependency_overrides.clear()

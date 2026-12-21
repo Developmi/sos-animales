@@ -318,6 +318,7 @@ async def test_sign_out_removes_the_cookie(
 async def _admin(client: AsyncClient) -> None:
     token = jwt.encode({"sub": "admin"}, settings.JWT_SECRET, algorithm="HS256")
     client.cookies.set("access_token", token)
+    client.headers["Origin"] = ORIGIN["Origin"]
 
 
 @pytest.mark.asyncio
@@ -326,7 +327,7 @@ async def test_admin_sends_an_access_link(
 ) -> None:
     source = await make_source(db_session)
     path = f"/admin/sources/{source.id}/access-link"
-    assert (await panel_client.post(path)).status_code == 302
+    assert (await panel_client.post(path, headers=ORIGIN)).status_code == 302
     assert outbox == []
     await _admin(panel_client)
     form = await panel_client.get(f"/admin/sources/{source.id}/edit")
