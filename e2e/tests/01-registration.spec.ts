@@ -75,10 +75,10 @@ test("admin rejects with a reason: it is required, mailed, and the org stays hid
   expect((await registerOrg(visitor, org)).status()).toBe(200);
   await confirmOrgEmail(visitor, org.email);
   const id = sourceIdByEmail(org.email);
-  const noReason = await admin.post(`/admin/sources/${id}/reject`, { form: { reason: "  " }, maxRedirects: 0 });
+  const noReason = await admin.post(`/admin/sources/${id}/reject`, { form: { reason: "  " }, headers: originHeader, maxRedirects: 0 });
   expect(noReason.status()).toBe(400);
   const ok = await admin.post(`/admin/sources/${id}/reject`, {
-    form: { reason: "No pudimos comprobar el NIT" }, maxRedirects: 0,
+    form: { reason: "No pudimos comprobar el NIT" }, headers: originHeader, maxRedirects: 0,
   });
   expect(ok.status()).toBe(303);
   expect(sql(`SELECT status FROM sources WHERE id=${id}`)).toBe("rejected");
@@ -86,7 +86,7 @@ test("admin rejects with a reason: it is required, mailed, and the org stays hid
   expect(mail.Text).toContain("No pudimos comprobar el NIT");
   expect((await visitor.get(`/sources/${id}`)).status()).toBe(404);
   // cannot reject twice
-  expect((await admin.post(`/admin/sources/${id}/reject`, { form: { reason: "x" }, maxRedirects: 0 })).status()).toBe(409);
+  expect((await admin.post(`/admin/sources/${id}/reject`, { form: { reason: "x" }, headers: originHeader, maxRedirects: 0 })).status()).toBe(409);
 });
 
 test("registration validation and consent", async () => {
@@ -102,7 +102,7 @@ test("registration validation and consent", async () => {
 
 test("admin endpoints need the admin cookie", async () => {
   const id = sourceIdByEmail(ORG.email);
-  const post = await visitor.post(`/admin/sources/${id}/verify`, { maxRedirects: 0 });
+  const post = await visitor.post(`/admin/sources/${id}/verify`, { headers: originHeader, maxRedirects: 0 });
   expect([302, 401]).toContain(post.status());
   const get = await visitor.get("/admin/sources", { maxRedirects: 0 });
   expect([302, 401]).toContain(get.status());

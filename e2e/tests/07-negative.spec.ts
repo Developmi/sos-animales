@@ -84,7 +84,7 @@ test("mails escape the organization name and the admin's rejection reason", asyn
   await registerOrg(v, bad);
   await confirmOrgEmail(v, bad.email);
   const id = sourceIdByEmail(bad.email);
-  await admin.post(`/admin/sources/${id}/reject`, { form: { reason: `<script>window.__pwn=1</script> motivo` }, maxRedirects: 0 });
+  await admin.post(`/admin/sources/${id}/reject`, { form: { reason: `<script>window.__pwn=1</script> motivo` }, headers: originHeader, maxRedirects: 0 });
   const mail = await waitForMail(bad.email, /Sobre el registro/);
   const full = await (await fetch(`http://127.0.0.1:8025/api/v1/message/${mail.ID}`)).json();
   expect(full.HTML).not.toMatch(/<script>window\.__pwn/);
@@ -152,9 +152,14 @@ test("Turnstile: Cloudflare test token is accepted by the form", async () => {
   await v.dispose();
 });
 
-test("admin POSTs also require a same-site Origin (cookie is SameSite=Lax only)", async () => {
-  test.fail(true, "Finding: /admin/* does not call require_origin; only the SameSite=Lax cookie protects it");
-  const id = sql("SELECT id FROM sources WHERE status='pending' LIMIT 1") || String(orgId);
-  const res = await admin.post(`/admin/sources/${id}/access-link`, { headers: { origin: "https://evil.example" }, maxRedirects: 0 });
-  expect(res.status()).toBe(403);
+test("every admin POST refuses a foreign or missing Origin, even with a valid admin cookie", async () => {
+  const id = sourceIdByEmail(ORG.email);
+  const before = (await mailsTo(ORG.email)).length;
+  for (const headers of [{ origin: "https://evil.example" }, { origin: "null" }, {}]) {
+    const res = await admin.post(`/admin/sources/${id}/access-link`, { headers, maxRedirects: 0 });
+    expect(res.status()).toBe(403);
+  }
+  expect(await mailsTo(ORG.email)).toHaveLength(before); // refused requests sent nothing
+  const ok = await admin.post(`/admin/sources/${id}/access-link`, { headers: originHeader, maxRedirects: 0 });
+  expect(ok.status()).toBe(303);
 });

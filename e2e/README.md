@@ -38,6 +38,16 @@ votes and rate limits are exercised.
 6. `06-housekeeping` — CLI: `--dry-run`, expiry notices, expiry, idempotency, `--now`, purge
 7. `07-negative` — XSS (HTML and browser), link purpose mix-ups, rate limits, Origin on admin routes (documented as an expected failure)
 
+8. `08-proxy` — the built image behind the production Caddy image (`compose.proxy.yml`, port 80): security headers, CSP, real client IP via `X-Forwarded-For`, spoofing, perimeter
+9. `09-turnstile-invalid` — a second app instance with Cloudflare's always-fail secret (needs internet for `siteverify`; skipped otherwise)
+10. `10-housekeeping-mail-down` — stops Mailpit, expects exit code 1 and a retry that works
+11. `11-mobile` — Pixel 5 viewport: no sideways scroll, controls >= 40 px, touch registration
+
+Tests marked `test.fail` are **known findings**: they assert the correct behaviour and are expected to fail until the app is fixed
+(then Playwright flags them as "expected to fail, but passed" so the marker can be removed).
+
+Build the images for spec 8 first: `docker build -t sos-animales:e2e .` and `docker build -t sos-animales-proxy:e2e proxy/`.
+
 ## Not covered yet
 
-Real Turnstile widget behaviour, real R2/Resend, WhatsApp link previews, phone browsers, the container image and Caddy.
+Real Turnstile widget behaviour, real R2/Resend, WhatsApp link previews, real iOS Safari, production (`APP_ENV=production`) startup.
