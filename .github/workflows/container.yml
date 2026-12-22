@@ -17,6 +17,7 @@ jobs:
   build-and-scan:
     name: Build, SBOM, Scan & Sign (SLSA / Sigstore)
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -84,6 +85,7 @@ jobs:
     needs: [build-and-scan]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     permissions:
       contents: read
       packages: write
@@ -171,31 +173,40 @@ jobs:
           push-to-registry: true
 
       - name: Verify Keyless Signature & Attestations against Rekor / Fulcio
+        timeout-minutes: 15
         env:
           IMAGE_URI: ${{ steps.repo_name.outputs.image_name }}@${{ steps.push_image.outputs.digest }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           CERT_IDENTITY_REGEXP="^https://github\.com/${GITHUB_REPOSITORY}"
           CERT_IDENTITY_REGEXP="${CERT_IDENTITY_REGEXP}/\.github/workflows/container\.ya?ml@refs/(heads/main|tags/v.*)$"
-          cosign verify \
+          ISSUER="https://token.actions.githubusercontent.com"
+          # verify-attestation prints the whole signed statement (megabytes of SBOM on one line).
+          # Streaming that into the job log stalls the step for hours, so stdout is discarded;
+          # the verdict is the exit code and the checks summary stays on stderr.
+          # Each call is retried a few times with a growing pause for transient Rekor/registry errors.
+          retry() {
+            local attempt
+            for attempt in 1 2 3; do
+              if timeout 300 "$@" > /dev/null; then
+                return 0
+              fi
+              echo "::warning::Attempt ${attempt} failed: ${*:1:2}" >&2
+              sleep $((attempt * 20))
+            done
+            return 1
+          }
+          retry cosign verify \
             --certificate-identity-regexp "${CERT_IDENTITY_REGEXP}" \
-            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            --certificate-oidc-issuer "${ISSUER}" \
             "${IMAGE_URI}"
-          cosign verify-attestation \
-            --type spdxjson \
-            --certificate-identity-regexp "${CERT_IDENTITY_REGEXP}" \
-            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
-            "${IMAGE_URI}"
-          cosign verify-attestation \
-            --type cyclonedx \
-            --certificate-identity-regexp "${CERT_IDENTITY_REGEXP}" \
-            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
-            "${IMAGE_URI}"
-          cosign verify-attestation \
-            --type openvex \
-            --certificate-identity-regexp "${CERT_IDENTITY_REGEXP}" \
-            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
-            "${IMAGE_URI}"
+          for type in spdxjson cyclonedx openvex; do
+            retry cosign verify-attestation \
+              --type "${type}" \
+              --certificate-identity-regexp "${CERT_IDENTITY_REGEXP}" \
+              --certificate-oidc-issuer "${ISSUER}" \
+              "${IMAGE_URI}"
+          done
 
       - name: Tag verified OCI digest
         env:

@@ -71,6 +71,17 @@
     import security_headers
     import rate_limiting
 
+    # Access log in a rotating file: files roll at 100 MiB, at most 30 are kept, and any file
+    # older than 90 days (2160h) is deleted. /data/logs must be a writable volume.
+    log {
+        output file /data/logs/access.log {
+            roll_size 100MiB
+            roll_keep 30
+            roll_keep_for 2160h
+        }
+        format json
+    }
+
     # Max body size for multipart image and report submissions
     request_body {
         max_size 10MB

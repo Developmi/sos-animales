@@ -63,3 +63,13 @@ When deploying behind Tailscale on a private VPS:
 ## Metrics
 
 The application serves Prometheus metrics on `METRICS_PORT` (9100 by default), a separate port that this proxy does not publish. Keep it that way: scraping over the private network is configured in the private infrastructure repository.
+
+## Logs and retention
+
+| Log | Where it goes | Retention |
+| :--- | :--- | :--- |
+| Access log (JSON) | `/data/logs/access.log` | Rolled by Caddy at 100 MiB, at most 30 files, and every file older than 90 days (`roll_keep_for 2160h`) is deleted. Mount `/data/logs` as a writable volume; the proxy does not start without it. |
+| Coraza audit log (matched or relevant transactions) | `/data/logs/coraza-audit.log` | Written by Coraza, not by Caddy, so Caddy cannot rotate it. The operator must expire it, for example with a daily `find /data/logs -name 'coraza-audit.log*' -mtime +90 -delete` job. |
+| Caddy runtime log and the application log | Standard output of each container | Owned by the container runtime. Set a size and file limit on the logging driver (for example Docker `json-file` with `max-size` and `max-file`) or the agent that collects them, so nothing is kept longer than 90 days. |
+
+The access log contains the client address and the requested path, which is the 90-day retention the privacy policy states for server logs.

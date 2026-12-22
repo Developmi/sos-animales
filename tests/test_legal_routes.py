@@ -40,7 +40,7 @@ async def test_legal_data_processing_returns_200(client: AsyncClient) -> None:
     assert "datos personales" in text.lower()
     assert "Miguel Ángel Lozano Aguilar" in text
     assert "miguel@developmi.com" in text
-    assert "25 de diciembre de 2026" in text
+    assert "31 de diciembre de 2026" in text
 
 
 @pytest.mark.asyncio
@@ -142,9 +142,9 @@ async def test_privacy_policy_names_processors_and_the_voter_digest(
         "Resend",
         "Plausible Analytics",
         "OpenStreetMap",
-        "Unsplash",
     ):
         assert processor in text
+    assert "Unsplash" not in text
     assert "resumen criptográfico con clave" in text
     assert "/24" in text and "/64" in text
     for fact in (
@@ -160,8 +160,8 @@ async def test_privacy_policy_names_processors_and_the_voter_digest(
         "security@developmi.com",
         "Oracle Cloud Infrastructure",
         "90 días",
-        "25 de diciembre de 2026",
-        "1.4.0",
+        "31 de diciembre de 2026",
+        "1.4.1",
     ):
         assert fact in text
     assert "SOS Animales Colombia" in text
@@ -210,3 +210,31 @@ async def test_analytics_is_only_announced_when_configured(
     assert ("Plausible Analytics:" in cookies) is configured
     home = (await client.get("/")).text
     assert ("estadísticas de visitas" in home) is configured
+
+
+@pytest.mark.asyncio
+async def test_all_legal_texts_share_one_version_and_date(
+    client: AsyncClient,
+) -> None:
+    from app.shared.legal import LEGAL_VERSION, effective_date_es
+
+    for path in (
+        "/legal/privacy",
+        "/legal/terms",
+        "/legal/cookies",
+        "/legal/data-processing",
+    ):
+        text = (await client.get(path)).text
+        assert f"Versión {LEGAL_VERSION}" in text, path
+        assert effective_date_es() in text, path
+        assert "1.4.0" not in text and "25 de diciembre" not in text, path
+        assert "julio de 2026" not in text, path
+
+
+@pytest.mark.asyncio
+async def test_minimum_age_is_stated_in_terms_policy_and_form(
+    client: AsyncClient,
+) -> None:
+    assert "mayor de 18 años" in (await client.get("/legal/terms")).text
+    assert "mayores de 18 años" in (await client.get("/legal/privacy")).text
+    assert "mayor de 18 años" in (await client.get("/sources/register")).text

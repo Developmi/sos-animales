@@ -16,6 +16,14 @@ from typing import Literal, Self
 from pydantic import ValidationInfo, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# The signing keys printed in .env.example; copying them to production must not start the app
+_EXAMPLE_SECRETS = frozenset(
+    {
+        "change-me-to-a-secure-random-secret-key-at-least-32-chars",
+        "replace-with-a-random-secret-key-at-least-32-chars",
+    }
+)
+_MIN_SECRET_LENGTH = 32
 _PLACEHOLDER_HOSTS = (
     "localhost",
     "127.0.0.1",
@@ -181,6 +189,20 @@ class Settings(BaseSettings):
         ]
         if missing:
             raise ValueError(f"APP_ENV=production requires: {', '.join(missing)}")
+        weak = [
+            name
+            for name in ("SECRET_KEY", "JWT_SECRET")
+            if len(getattr(self, name)) < _MIN_SECRET_LENGTH
+            or getattr(self, name) in _EXAMPLE_SECRETS
+        ]
+        if self.SECRET_KEY == self.JWT_SECRET:
+            weak += [name for name in ("SECRET_KEY", "JWT_SECRET") if name not in weak]
+        if weak:
+            raise ValueError(
+                "APP_ENV=production needs distinct random values of at least "
+                f"{_MIN_SECRET_LENGTH} characters, not the .env.example ones, for: "
+                f"{', '.join(weak)}"
+            )
         return self
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
