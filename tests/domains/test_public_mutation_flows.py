@@ -34,7 +34,7 @@ async def sample_test_source(db_session: AsyncSession) -> Source:
         type="verified_shelter",
         municipality="Bogotá",
         department="Cundinamarca",
-        contact_email="sanroque@sos-animales.org",
+        contact_email="sanroque@example.org",
         contact_whatsapp="+573101234567",
         is_active=True,
         status="verified",

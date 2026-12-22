@@ -52,7 +52,7 @@ async def sample_source(db_session: AsyncSession) -> Source:
         status="verified",
         municipality="Bogotá",
         department="Cundinamarca",
-        contact_email="red@sos-animales.org",
+        contact_email="red@example.org",
         contact_whatsapp="+573100001122",
         is_active=True,
     )

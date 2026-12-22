@@ -16,6 +16,22 @@ from typing import Literal, Self
 from pydantic import ValidationInfo, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+_PLACEHOLDER_HOSTS = (
+    "localhost",
+    "127.0.0.1",
+    "example.com",
+    "example.org",
+    "example.net",
+)
+
+
+def _is_placeholder_host(host: str) -> bool:
+    """True for hosts that cannot be a real public address (local or reserved for examples)."""
+    name = host.split("/", 1)[0].split(":", 1)[0].lower()
+    return not name or any(
+        name == p or name.endswith("." + p) for p in _PLACEHOLDER_HOSTS
+    )
+
 
 class Settings(BaseSettings):
     DATABASE_URL: str
@@ -37,7 +53,10 @@ class Settings(BaseSettings):
     SMTP_PORT: int = 587
     SMTP_USER: str = ""
     SMTP_PASSWORD: str = ""
-    FROM_EMAIL: str = "noreply@sos-animales.org"
+    # Sender address; required in production, there is no default domain
+    FROM_EMAIL: str = ""
+    # Contact shown to OpenStreetMap Nominatim in the User-Agent (its usage policy asks for one)
+    NOMINATIM_CONTACT: str = "info@developmi.com"
 
     # Cloudflare Turnstile; the defaults are Cloudflare's always-pass test keys
     TURNSTILE_SITE_KEY: str | None = "1x00000000000000000000AA"
@@ -146,8 +165,14 @@ class Settings(BaseSettings):
             )
             if not getattr(self, name)
         ]
-        if not self.BASE_URL.startswith("https://"):
+        if not self.BASE_URL.startswith("https://") or _is_placeholder_host(
+            self.BASE_URL.split("//", 1)[1]
+        ):
             missing.append("BASE_URL")
+        if not self.FROM_EMAIL or _is_placeholder_host(
+            self.FROM_EMAIL.rpartition("@")[2]
+        ):
+            missing.append("FROM_EMAIL")
         missing += [
             name
             for name in ("TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY")
