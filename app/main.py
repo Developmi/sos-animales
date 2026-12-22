@@ -10,8 +10,10 @@
 
 import asyncio
 import logging
+import mimetypes
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import Depends, FastAPI, Request, status
 from fastapi.responses import (
@@ -162,11 +164,18 @@ app.include_router(auth_router)
 
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 if settings.APP_ENV == "development":
-    app.mount(
-        "/media",
-        StaticFiles(directory=settings.MEDIA_LOCAL_DIR, check_dir=False),
-        name="media",
-    )
+    # Browsers refuse webp served as octet-stream under nosniff.
+    mimetypes.add_type("image/webp", ".webp")
+    try:
+        Path(settings.MEDIA_LOCAL_DIR).mkdir(parents=True, exist_ok=True)
+    except OSError:
+        pass  # read-only filesystem: /media answers 404 instead of crashing
+    else:
+        app.mount(
+            "/media",
+            StaticFiles(directory=settings.MEDIA_LOCAL_DIR),
+            name="media",
+        )
 
 
 @app.get("/favicon.ico", include_in_schema=False)
