@@ -55,3 +55,32 @@ def test_the_policy_names_a_person_and_the_two_contact_channels() -> None:
     assert "persona natural" in text
     assert "mailto:info@developmi.com" in text
     assert "mailto:security@developmi.com" in text
+
+
+# Street words and numbering marks of a Colombian address, or a postal code
+ADDRESS = re.compile(
+    r"\b(calle|carrera|avenida|diagonal|transversal|barrio|conjunto|edificio|torre|apto|apartamento"
+    r"|cra|cl|av|kr|kra)\b\.?\s*\d"
+    r"|#\s*\d+\s*[-–]\s*\d+"
+    r"|c[oó]digo postal",
+    re.IGNORECASE,
+)
+
+
+@pytest.mark.parametrize(
+    "name", ["privacy_policy.html", "data_processing_consent.html"]
+)
+def test_legal_pages_show_the_city_only_never_a_street_address(name: str) -> None:
+    text = (LEGAL / name).read_text(encoding="utf-8")
+    assert ADDRESS.search(text) is None
+
+
+def test_the_address_pattern_catches_what_it_should() -> None:
+    for sample in (
+        "Calle 10 # 20-30",
+        "Cra 7 No. 5",
+        "Av. 68 con 26",
+        "Torre 2 Apto 301",
+    ):
+        assert ADDRESS.search(sample), sample
+    assert ADDRESS.search("domiciliado en Bogotá, Colombia") is None
