@@ -317,7 +317,7 @@ The root [`.env.example`](./.env.example) file is the **Single Source of Truth (
 | **Database** | `DATABASE_ECHO` | `false` | No | Log all generated SQL statements when `true` |
 | **Cache & Rate Limit** | `VALKEY_URL` | `redis://localhost:6379/0` | Yes | Valkey 8 connection URI for rate limiting and caching |
 | **Cache & Rate Limit** | `VALKEY_PORT` | `6379` | No | Host loopback port mapped to Valkey container `6379` |
-| **Security & Auth** | `BASE_URL` | `http://localhost:8000` | Yes (production, https, not a local or example host) | Public address used in emailed links; panel form posts must come from it |
+| **Security & Auth** | `BASE_URL` | `http://localhost:8000` | Yes (production, https, not a local or example host) | Public address used in emailed links; panel form posts must come from it. Launch value: `https://sosanimales.developmi.com` |
 | **Security & Auth** | `ADMIN_EMAIL` | _(empty in template)_ | Yes (production) | Receives copies of reports and new campaigns |
 | **Security & Auth** | `SECRET_KEY` | `change-me-to-a-secure-random-secret-key-at-least-32-chars` | Yes (production: 32+ random characters, not the example, different from `JWT_SECRET`) | Internal cryptographic signing secret |
 | **Security & Auth** | `ADMIN_PASSWORD_HASH` | `generate_with_uv_run_python_scripts_hash_admin_py` | Yes | Bcrypt hash of the administrator password |
@@ -332,7 +332,7 @@ The root [`.env.example`](./.env.example) file is the **Single Source of Truth (
 | **Email** | `SMTP_PORT` | `587` | Yes (`smtp`) | SMTP server TLS port |
 | **Email** | `SMTP_USER` | _(empty in template)_ | Yes (`smtp`) | SMTP authentication username |
 | **Email** | `SMTP_PASSWORD` | _(empty in template)_ | Yes (`smtp`) | SMTP authentication password or app password |
-| **Email** | `FROM_EMAIL` | _(empty in template)_ | Yes (production refuses to start without a real domain) | Sender email address for notifications |
+| **Email** | `FROM_EMAIL` | _(empty in template)_ | Yes (production refuses to start without a real domain) | Sender email address for notifications. Launch value: `noreply@sosanimales.developmi.com` (Resend verifies the subdomain through DNS) |
 | **Email** | `NOMINATIM_CONTACT` | `info@developmi.com` | No | Contact placed in the User-Agent sent to OpenStreetMap Nominatim |
 | **Email** | `RESEND_API_KEY` | _(empty in template)_ | Yes (`resend`) | Resend REST API key when `EMAIL_PROVIDER=resend` |
 | **Cloudflare R2** | `R2_ENDPOINT` | _(optional)_ | No | Cloudflare R2 S3-compatible endpoint URL |
