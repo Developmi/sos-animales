@@ -112,6 +112,13 @@ test("the real client address reaches the app (one vote per /24, seen from two n
   expect(sql(`SELECT status || '|' || votes FROM community_updates WHERE id=${id}`)).toBe("flagged|3");
 });
 
+test("the report review page keeps no-referrer after Caddy", async () => {
+  const mail = await waitForMail(ORG.email, /Reporte pendiente/, 8000);
+  const res = await viaProxy.get(linkIn(mail, "reportes").path);
+  expect(res.status()).toBe(200);
+  expect(res.headers()["referrer-policy"]).toBe("no-referrer");
+});
+
 test("a client-supplied X-Forwarded-For cannot choose its own address", async () => {
   const id = Number(sql("SELECT max(id) FROM community_updates"));
   sql(`UPDATE community_updates SET status='pending', votes=1 WHERE id=${id}`);
