@@ -230,3 +230,11 @@ async def test_all_legal_texts_share_one_version_and_date(
         assert "1.4.0" not in text and "25 de diciembre" not in text, path
         assert "julio de 2026" not in text, path
 
+
+@pytest.mark.asyncio
+async def test_minimum_age_is_stated_in_terms_policy_and_form(
+    client: AsyncClient,
+) -> None:
+    assert "mayor de 18 años" in (await client.get("/legal/terms")).text
+    assert "mayores de 18 años" in (await client.get("/legal/privacy")).text
+    assert "mayor de 18 años" in (await client.get("/sources/register")).text
