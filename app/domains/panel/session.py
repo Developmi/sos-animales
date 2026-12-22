@@ -4,9 +4,8 @@ import hashlib
 import hmac
 import time
 from datetime import timedelta
-from urllib.parse import urlsplit
 
-from fastapi import Depends, HTTPException, Request, Response
+from fastapi import Depends, Request, Response
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -14,6 +13,9 @@ from app.config import settings
 from app.database import get_db
 from app.domains.sources.models import Source
 from app.domains.sources.tools import get_public_source
+from app.shared.origin import require_origin
+
+__all__ = ["require_origin"]  # still imported from here by the panel routers
 
 COOKIE_NAME = "sos_panel"
 COOKIE_PATH = "/panel"
@@ -79,15 +81,6 @@ def end_session(response: Response) -> None:
         secure=settings.APP_ENV == "production",
         samesite="strict",
     )
-
-
-async def require_origin(request: Request) -> None:
-    """Refuse any state-changing request that did not come from our own pages."""
-    if request.method in ("GET", "HEAD", "OPTIONS"):
-        return
-    site = urlsplit(settings.BASE_URL)
-    if request.headers.get("origin") != f"{site.scheme}://{site.netloc}":
-        raise HTTPException(status_code=403, detail="Solicitud no permitida.")
 
 
 async def signed_source(request: Request, db: AsyncSession) -> Source | None:

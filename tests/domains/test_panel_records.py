@@ -629,7 +629,7 @@ async def _admin_sets(client: AsyncClient, animal_id: int, status: str) -> None:
     response = await client.post(
         f"/admin/animals/{animal_id}/edit",
         data=ANIMAL | {"status": status},
-        headers={"Cookie": f"access_token={token}"},
+        headers={"Cookie": f"access_token={token}"} | ORIGIN,
     )
     assert response.status_code == 303
 
