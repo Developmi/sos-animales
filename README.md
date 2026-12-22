@@ -340,6 +340,7 @@ The root [`.env.example`](./.env.example) file is the **Single Source of Truth (
 | **Cloudflare R2** | `R2_SECRET_ACCESS_KEY` | _(optional)_ | No | R2 API secret access key |
 | **Cloudflare R2** | `R2_BUCKET_NAME` | `sos-animales-fotos` | No | Target R2 bucket name for animal photos |
 | **Cloudflare R2** | `R2_PUBLIC_URL` | `https://pub-xxxxxx.r2.dev` | No | Public CDN/bucket base URL for rendering uploaded photos |
+| **Cloudflare R2** | `MEDIA_PUBLIC_ORIGIN` | `https://pub-xxxxxx.r2.dev` | Yes (production) | Public origin that serves the photos; added to the CSP `img-src`. Launch value: `https://media-sosanimales.developmi.com` (use a single-level hostname: Cloudflare Universal SSL covers only first-level subdomains) |
 | **Analytics** | `PLAUSIBLE_DOMAIN` | _(optional)_ | No | Plausible Analytics domain (loaded only after explicit cookie consent) |
 | **Analytics** | `PLAUSIBLE_URL` | _(optional)_ | No | Custom Plausible script URL |
 

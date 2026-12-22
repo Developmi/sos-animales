@@ -152,7 +152,7 @@ PRODUCTION = {
     "R2_PUBLIC_URL": "https://media.example.org",
     "TURNSTILE_SITE_KEY": "0x4real",
     "TURNSTILE_SECRET_KEY": "0x4secret",
-    "MEDIA_PUBLIC_ORIGIN": "https://media.sosanimales.developmi.com",
+    "MEDIA_PUBLIC_ORIGIN": "https://media-sosanimales.developmi.com",
 }
 
 
