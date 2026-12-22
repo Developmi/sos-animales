@@ -142,8 +142,8 @@ PRODUCTION = {
     "APP_ENV": "production",
     "SECRET_KEY": "k" * 40,
     "JWT_SECRET": "j" * 40,
-    "BASE_URL": "https://animales.mi-dominio.org",
-    "FROM_EMAIL": "noreply@mi-dominio.org",
+    "BASE_URL": "https://sosanimales.developmi.com",
+    "FROM_EMAIL": "noreply@sosanimales.developmi.com",
     "ADMIN_EMAIL": "admin@example.org",
     "R2_ENDPOINT": "https://r2.invalid",
     "R2_ACCESS_KEY_ID": "id",
@@ -152,8 +152,14 @@ PRODUCTION = {
     "R2_PUBLIC_URL": "https://media.example.org",
     "TURNSTILE_SITE_KEY": "0x4real",
     "TURNSTILE_SECRET_KEY": "0x4secret",
-    "MEDIA_PUBLIC_ORIGIN": "https://media.example.org",
+    "MEDIA_PUBLIC_ORIGIN": "https://media-sosanimales.developmi.com",
 }
+
+
+def test_production_accepts_the_launch_subdomain() -> None:
+    cfg = Settings.model_validate(settings.model_dump() | PRODUCTION)
+    assert cfg.BASE_URL == "https://sosanimales.developmi.com"
+    assert cfg.FROM_EMAIL == "noreply@sosanimales.developmi.com"
 
 
 @pytest.mark.parametrize("missing", [k for k in PRODUCTION if k != "APP_ENV"])
