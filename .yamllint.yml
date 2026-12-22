@@ -4,6 +4,7 @@ extends: default
 
 ignore: |
   tools/bin/
+  e2e/node_modules/
   .venv/
   .agents/
   .engram/

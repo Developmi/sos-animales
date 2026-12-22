@@ -5,6 +5,7 @@ from httpx import ASGITransport, AsyncClient
 
 from app.main import app
 from app.shared import maintenance
+from tests.conftest import ORIGIN
 
 
 @pytest.mark.asyncio
@@ -187,7 +188,7 @@ async def test_admin_toggle_maintenance_requires_auth() -> None:
     """Unauthenticated requests to toggle maintenance must be redirected or rejected."""
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
-        res = await client.post("/admin/maintenance/toggle")
+        res = await client.post("/admin/maintenance/toggle", headers=ORIGIN)
         # require_auth raises HTTPException 401 or redirects to /auth/login
         assert res.status_code in (401, 302, 307)
 
@@ -216,13 +217,13 @@ async def test_admin_toggle_maintenance_success_with_auth() -> None:
         ) as client:
             # Initially inactive -> toggle to active
             assert await maintenance.is_maintenance_active() is False
-            res = await client.post("/admin/maintenance/toggle")
+            res = await client.post("/admin/maintenance/toggle", headers=ORIGIN)
             assert res.status_code == 200
             assert "Modo Mantenimiento Activado" in res.text
             assert await maintenance.is_maintenance_active() is True
 
             # Toggle back to inactive
-            res2 = await client.post("/admin/maintenance/toggle")
+            res2 = await client.post("/admin/maintenance/toggle", headers=ORIGIN)
             assert res2.status_code == 200
             assert "Portal Público en Línea" in res2.text
             assert await maintenance.is_maintenance_active() is False

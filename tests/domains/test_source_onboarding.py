@@ -30,6 +30,7 @@ async def admin(panel_client: AsyncClient) -> AsyncGenerator[AsyncClient, None]:
     panel_client.cookies.set(
         "access_token", jwt.encode(claims, settings.JWT_SECRET, algorithm="HS256")
     )
+    panel_client.headers["Origin"] = "http://localhost:8000"
     yield panel_client
 
 
@@ -198,7 +199,9 @@ async def test_rejecting_needs_the_admin(
 ) -> None:
     source = await make_source(db_session, status="pending")
     response = await panel_client.post(
-        f"/admin/sources/{source.id}/reject", data={"reason": "x"}
+        f"/admin/sources/{source.id}/reject",
+        data={"reason": "x"},
+        headers={"Origin": "http://localhost:8000"},
     )
     assert response.status_code == 302
     await db_session.refresh(source)

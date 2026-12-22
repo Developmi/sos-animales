@@ -39,7 +39,9 @@ AUTH_COOKIES = {"access_token": make_token()}
 @pytest_asyncio.fixture
 async def client() -> AsyncGenerator[AsyncClient, None]:
     async with AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://test"
+        transport=ASGITransport(app=app),
+        base_url="http://test",
+        headers={"Origin": "http://localhost:8000"},
     ) as ac:
         yield ac
 
@@ -50,6 +52,7 @@ async def auth_client() -> AsyncGenerator[AsyncClient, None]:
         transport=ASGITransport(app=app),
         base_url="http://test",
         cookies=AUTH_COOKIES,
+        headers={"Origin": "http://localhost:8000"},
     ) as ac:
         yield ac
 
