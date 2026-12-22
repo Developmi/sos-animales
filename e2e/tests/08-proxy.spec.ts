@@ -139,6 +139,26 @@ test("token pages keep a restrictive Referrer-Policy after Caddy", async () => {
   expect(res.headers()["referrer-policy"]).toBe("no-referrer");
 });
 
+test("the access log is a rolling file that expires after 90 days", async () => {
+  const adapted = JSON.parse(docker("exec", "sos_e2e_proxy_caddy", "caddy", "adapt", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"));
+  const writers: Array<Record<string, unknown>> = [];
+  const walk = (node: unknown): void => {
+    if (Array.isArray(node)) node.forEach(walk);
+    else if (node && typeof node === "object") {
+      const obj = node as Record<string, unknown>;
+      if (obj.filename === "/data/logs/access.log") writers.push(obj);
+      Object.values(obj).forEach(walk);
+    }
+  };
+  walk(adapted);
+  expect(writers.length).toBeGreaterThan(0);
+  expect(writers[0]).toMatchObject({ roll_keep_days: 90, roll_size_mb: 100, roll_keep: 30 });
+
+  expect((await viaProxy.get("/health/live")).ok()).toBe(true);
+  const tail = docker("exec", "sos_e2e_proxy_caddy", "tail", "-n", "1", "/data/logs/access.log");
+  expect(JSON.parse(tail)).toMatchObject({ logger: "http.log.access.log0" });
+});
+
 test("the perimeter blocks dotfiles and oversized bodies", async () => {
   expect((await viaProxy.get("/.env")).status()).toBe(403);
   expect((await viaProxy.get("/.git/config")).status()).toBe(403);
