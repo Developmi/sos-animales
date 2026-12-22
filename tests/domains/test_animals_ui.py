@@ -33,7 +33,7 @@ async def shelter_source(db_session: AsyncSession) -> Source:
         type="verified_shelter",
         municipality="Medellín",
         department="Antioquia",
-        contact_email="refugio@sos-animales.org",
+        contact_email="refugio@example.org",
         contact_whatsapp="+573001234567",
         is_active=True,
         status="verified",
@@ -60,7 +60,7 @@ async def test_animal_detail_has_lightbox_modal_and_trigger(
             "municipality": "Medellín",
             "description": "Perrita rescatada muy cariñosa.",
         },
-        "https://r2.sos-animales.org/luna_main.jpg",
+        "https://r2.example.org/luna_main.jpg",
     )
     animal = res
 
@@ -100,11 +100,11 @@ async def test_animal_gallery_renders_all_photos_when_three_uploaded(
             "municipality": "Medellín",
             "description": "Cachorro juguetón.",
             "foto_urls": [
-                "https://r2.sos-animales.org/rocky_extra1.jpg",
-                "https://r2.sos-animales.org/rocky_extra2.jpg",
+                "https://r2.example.org/rocky_extra1.jpg",
+                "https://r2.example.org/rocky_extra2.jpg",
             ],
         },
-        "https://r2.sos-animales.org/rocky_main.jpg",
+        "https://r2.example.org/rocky_main.jpg",
     )
     animal = res
 
@@ -144,10 +144,10 @@ async def test_animal_gallery_renders_when_two_photos_uploaded(
             "municipality": "Medellín",
             "description": "Perrito noble.",
             "foto_urls": [
-                "https://r2.sos-animales.org/max_extra1.jpg",
+                "https://r2.example.org/max_extra1.jpg",
             ],
         },
-        "https://r2.sos-animales.org/max_main.jpg",
+        "https://r2.example.org/max_main.jpg",
     )
     animal = res
 

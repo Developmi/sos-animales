@@ -1,0 +1,57 @@
+"""Contact details: no domain that is not ours, no personal phone, no organization behind the project."""
+
+import re
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+LEGAL = ROOT / "app" / "shared" / "templates" / "legal"
+# Built in pieces so this file does not contain the string it forbids
+RETIRED_DOMAIN = "sos-animales" + "." + "org"
+
+
+def _tracked_files() -> list[Path]:
+    out = subprocess.run(  # noqa: S603
+        ["git", "ls-files", "-z"],  # noqa: S607
+        cwd=ROOT,
+        capture_output=True,
+        check=True,
+    ).stdout.decode()
+    return [ROOT / name for name in out.split("\0") if name]
+
+
+def test_no_tracked_file_mentions_the_retired_domain() -> None:
+    offenders = [
+        str(path.relative_to(ROOT))
+        for path in _tracked_files()
+        if path.is_file()
+        and RETIRED_DOMAIN in path.read_bytes().decode("utf-8", errors="ignore").lower()
+    ]
+    assert offenders == []
+
+
+@pytest.mark.parametrize(
+    "name", ["privacy_policy.html", "data_processing_consent.html"]
+)
+def test_legal_pages_publish_no_phone_number(name: str) -> None:
+    text = (LEGAL / name).read_text(encoding="utf-8")
+    assert not re.search(r"(?<!\d)(\+?57[ -]?)?3\d{2}[ -]?\d{3}[ -]?\d{4}(?!\d)", text)
+    assert "teléfono:" not in text.lower()
+
+
+@pytest.mark.parametrize(
+    "name", ["privacy_policy.html", "data_processing_consent.html"]
+)
+def test_legal_pages_do_not_present_a_company_behind_the_project(name: str) -> None:
+    text = (LEGAL / name).read_text(encoding="utf-8").lower()
+    for phrase in ("razón social", "persona jurídica", "nit "):
+        assert phrase not in text
+
+
+def test_the_policy_names_a_person_and_the_two_contact_channels() -> None:
+    text = (LEGAL / "privacy_policy.html").read_text(encoding="utf-8")
+    assert "persona natural" in text
+    assert "mailto:info@developmi.com" in text
+    assert "mailto:security@developmi.com" in text

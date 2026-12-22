@@ -173,7 +173,7 @@ async def test_get_animals_list_default_parameters(
         db_session,
         active_source.id,
         {"name": "Luna Default", "species": "canino", "municipality": "Bogotá"},
-        "https://r2.sos-animales.org/luna.jpg",
+        "https://r2.example.org/luna.jpg",
     )
 
     response = await app_client.get("/animals/list")
@@ -193,13 +193,13 @@ async def test_get_animals_list_filters_species_and_municipality(
         db_session,
         active_source.id,
         {"name": "Perro Bogota", "species": "canino", "municipality": "Bogotá"},
-        "https://r2.sos-animales.org/p1.jpg",
+        "https://r2.example.org/p1.jpg",
     )
     await create_animal_profile(
         db_session,
         active_source.id,
         {"name": "Gato Bogota", "species": "felino", "municipality": "Bogotá"},
-        "https://r2.sos-animales.org/g1.jpg",
+        "https://r2.example.org/g1.jpg",
     )
 
     # Filter by canine

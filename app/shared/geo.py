@@ -12,6 +12,8 @@ import httpx
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import settings
+
 logger = logging.getLogger(__name__)
 
 # Valkey client — initialized via init_valkey() during lifespan, not at import-time
@@ -82,7 +84,9 @@ async def geocode_address(
 
     # 2. Query Nominatim if not cached
     url = "https://nominatim.openstreetmap.org/search"
-    headers = {"User-Agent": "SOSAnimalesColombiaMVP/1.0 (contacto@sos-animales.org)"}
+    headers = {
+        "User-Agent": f"SOSAnimalesColombiaMVP/1.0 ({settings.NOMINATIM_CONTACT})"
+    }
     params = {"q": query, "format": "json", "limit": "1"}
 
     try:

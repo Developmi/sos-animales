@@ -140,7 +140,8 @@ async def test_r2_storage_sets_content_type_and_cache(
 
 PRODUCTION = {
     "APP_ENV": "production",
-    "BASE_URL": "https://sos.example.org",
+    "BASE_URL": "https://animales.mi-dominio.org",
+    "FROM_EMAIL": "noreply@mi-dominio.org",
     "ADMIN_EMAIL": "admin@example.org",
     "R2_ENDPOINT": "https://r2.invalid",
     "R2_ACCESS_KEY_ID": "id",
@@ -158,6 +159,27 @@ def test_production_refuses_to_start_without_media_settings(missing: str) -> Non
     values = settings.model_dump() | PRODUCTION | {missing: ""}
     with pytest.raises(ValidationError, match=missing):
         Settings.model_validate(values)
+
+
+@pytest.mark.parametrize(
+    ("name", "value"),
+    [
+        ("FROM_EMAIL", "noreply@example.org"),
+        ("FROM_EMAIL", "noreply@localhost"),
+        ("BASE_URL", "https://localhost"),
+        ("BASE_URL", "https://app.example.com"),
+    ],
+)
+def test_production_refuses_placeholder_hosts(name: str, value: str) -> None:
+    values = settings.model_dump() | PRODUCTION | {name: value}
+    with pytest.raises(ValidationError, match=name):
+        Settings.model_validate(values)
+
+
+def test_no_default_sender_or_nominatim_contact_domain_of_the_old_project() -> None:
+    defaults = Settings.model_fields
+    assert defaults["FROM_EMAIL"].default == ""
+    assert defaults["NOMINATIM_CONTACT"].default == "info@developmi.com"
 
 
 def test_production_starts_with_every_media_setting() -> None:

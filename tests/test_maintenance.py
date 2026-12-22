@@ -87,7 +87,7 @@ async def test_cli_test_smtp_command(capsys: pytest.CaptureFixture[str]) -> None
         "app.cli.test_smtp_connection",
         return_value=(True, "Conexión exitosa"),
     ):
-        ret = await cli_main(["test-smtp", "--to", "admin@sos-animales.org"])
+        ret = await cli_main(["test-smtp", "--to", "admin@example.org"])
         assert ret == 0
         captured = capsys.readouterr()
         assert "ÉXITO" in captured.out
@@ -107,7 +107,7 @@ async def test_cli_test_smtp_command(capsys: pytest.CaptureFixture[str]) -> None
         "app.cli.test_smtp_connection",
         return_value=(True, "Conexión exitosa vía Resend"),
     ):
-        ret = await cli_main(["test-email", "--to", "admin@sos-animales.org"])
+        ret = await cli_main(["test-email", "--to", "admin@example.org"])
         assert ret == 0
         captured = capsys.readouterr()
         assert "ÉXITO" in captured.out

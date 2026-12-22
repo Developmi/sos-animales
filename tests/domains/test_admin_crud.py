@@ -322,7 +322,7 @@ async def test_admin_animals_list_update_delete(
         name="Pirata",
         species="canino",
         municipality="Bucaramanga",
-        foto_url="https://r2.sos-animales.org/pirata.jpg",
+        foto_url="https://r2.example.org/pirata.jpg",
         description="Perrito tuerto muy cariñoso.",
         status="available",
         is_sterilized=False,
