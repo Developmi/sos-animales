@@ -295,11 +295,11 @@ make logs-web
 
 ---
 
-### Migraciones y tareas periódicas
+### Migrations and periodic jobs
 
-El contenedor ejecuta las migraciones y la carga de datos al arrancar (`RUN_MIGRATIONS` y `RUN_SEED`, `true` por defecto). En producción van como paso aparte: define ambas en `false` y ejecuta `alembic upgrade head` y `python -m seed` antes de publicar la versión.
+The container runs the migrations and the seed on startup (`RUN_MIGRATIONS` and `RUN_SEED`, `true` by default). In production run them as a separate step: set both to `false` and run `alembic upgrade head` and `python -m seed` before releasing the version.
 
-`python -m app.cli housekeeping [--dry-run] [--now ISO]` avisa a las organizaciones 7 días antes de que venza un animal, marca los vencidos, finaliza jornadas pasadas, aplica reportes sin respuesta en 72 horas y purga enlaces y votos antiguos. Imprime una línea JSON y sale con 1 si algún paso falló. Prográmalo cada hora.
+`python -m app.cli housekeeping [--dry-run] [--now ISO]` warns organizations 7 days before an animal expires, marks the expired ones, finishes past campaigns, applies reports left unanswered for 72 hours, and purges old links and votes. It prints one JSON line and exits with 1 if any step failed. Schedule it every hour.
 
 ## 🔧 Configuration
 

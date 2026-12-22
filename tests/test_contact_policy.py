@@ -32,13 +32,31 @@ def test_no_tracked_file_mentions_the_retired_domain() -> None:
     assert offenders == []
 
 
-@pytest.mark.parametrize(
-    "name", ["privacy_policy.html", "data_processing_consent.html"]
-)
-def test_legal_pages_publish_no_phone_number(name: str) -> None:
-    text = (LEGAL / name).read_text(encoding="utf-8")
-    assert not re.search(r"(?<!\d)(\+?57[ -]?)?3\d{2}[ -]?\d{3}[ -]?\d{4}(?!\d)", text)
-    assert "teléfono:" not in text.lower()
+PHONE = re.compile(r"(?<!\d)(\+?57[ -]?)?3\d{2}[ -]?\d{3}[ -]?\d{4}(?!\d)")
+POLICY = "app/shared/templates/legal/privacy_policy.html"
+
+
+def test_the_phone_number_appears_once_and_only_in_the_controller_paragraph() -> None:
+    holders: list[str] = []
+    for path in _tracked_files():
+        rel = path.relative_to(ROOT).as_posix()
+        # Shared templates (legal pages, footer, emails) and the project documents;
+        # form placeholders and fake numbers in tests are not published contact data
+        in_scope = rel.startswith("app/shared/templates/") or (
+            path.suffix == ".md" and not rel.startswith("e2e/")
+        )
+        if not in_scope or not path.is_file():
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        holders += [rel] * len(PHONE.findall(text))
+    assert holders == [POLICY]
+
+    policy = (ROOT / POLICY).read_text(encoding="utf-8")
+    controller = next(
+        p for p in policy.split("<p ") if "<strong>Responsable:</strong>" in p
+    )
+    assert len(PHONE.findall(controller)) == 1
+    assert "Teléfono:" in controller
 
 
 @pytest.mark.parametrize(
