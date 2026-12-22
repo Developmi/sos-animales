@@ -36,7 +36,7 @@ async def populate_demo_data(db: AsyncSession) -> None:
             status="verified",
             municipality="bogota",
             department="bogota",
-            contact_email="demo@sos-animales.org",
+            contact_email="demo@example.org",
         )
         db.add(source)
         await db.commit()
