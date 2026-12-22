@@ -4,7 +4,7 @@
   "author": "Miguel Lozano | Developmi <miguel@developmi.com>",
   "role": "Software Supply Chain Security Architect",
   "timestamp": "2026-12-15T20:36:00Z",
-  "version": 5,
+  "version": 6,
   "statements": [
     {
       "vulnerability": {
@@ -858,7 +858,33 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_present",
       "impact_statement": "Denial of service in the MIT krb5 KDC while processing AS-REQ padata. The image ships only the krb5 client libraries (no krb5-kdc package and no krb5kdc binary) and never runs a KDC. No fixed Debian bookworm package is available as of 2026-12-18."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-154739"
+      },
+      "products": [
+        {
+          "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?arch=amd64&distro=debian-12.15"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "SQLite FTS5 heap buffer overflow in libsqlite3-0, pulled in by the Python base image. The application uses PostgreSQL through asyncpg and never imports sqlite3, creates no SQLite database and exposes no way to run FTS5 queries. No fixed Debian bookworm package is available as of 2026-12-22. Re-evaluate and remove this statement when Debian publishes a fix."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-154740"
+      },
+      "products": [
+        {
+          "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?arch=amd64&distro=debian-12.15"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "SQLite FTS5 heap buffer overflow in libsqlite3-0, pulled in by the Python base image. The application uses PostgreSQL through asyncpg and never imports sqlite3, creates no SQLite database and exposes no way to run FTS5 queries. No fixed Debian bookworm package is available as of 2026-12-22. Re-evaluate and remove this statement when Debian publishes a fix."
     }
   ],
-  "last_updated": "2026-12-18T11:20:00Z"
+  "last_updated": "2026-12-22T03:50:00Z"
 }
