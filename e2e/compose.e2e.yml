@@ -1,0 +1,12 @@
+# Local test dependencies only. Postgres and Valkey come from the root docker-compose.yml.
+services:
+  mailpit:
+    image: axllent/mailpit:latest@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    container_name: sos_e2e_mailpit
+    environment:
+      # The app logs in over SMTP; accept any credentials on the plain local port
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+    ports:
+      - "127.0.0.1:1025:1025" # SMTP
+      - "127.0.0.1:8025:8025" # UI + REST API

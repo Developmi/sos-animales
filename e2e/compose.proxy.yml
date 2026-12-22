@@ -1,0 +1,42 @@
+# The built app image behind the production Caddy WAF image, on a local network.
+# Database, Valkey and Mailpit are the ones the rest of the suite uses (joined through sos_animales_net).
+name: sos_e2e_proxy
+services:
+  web:
+    image: sos-animales:e2e # docker build -t sos-animales:e2e .
+    container_name: sos_e2e_proxy_web
+    env_file: [env.e2e]
+    environment:
+      DATABASE_URL: postgresql+asyncpg://user:pass@db:5432/sos_e2e
+      VALKEY_URL: redis://valkey:6379/5
+      SMTP_HOST: sos_e2e_mailpit
+      BASE_URL: http://localhost
+      MEDIA_LOCAL_DIR: /tmp/media
+      RUN_MIGRATIONS: "false"
+      RUN_SEED: "false"
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=64m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks:
+      proxy_net: {}
+      db_net: {}
+  proxy:
+    image: sos-animales-proxy:e2e # docker build -t sos-animales-proxy:e2e proxy/
+    container_name: sos_e2e_proxy_caddy
+    environment:
+      UPSTREAM_HOST: web:8000
+      MEDIA_PUBLIC_ORIGIN: https://media.e2e.example
+    ports: ["127.0.0.1:80:80"]
+    depends_on: [web]
+    networks:
+      proxy_net: {}
+networks:
+  proxy_net:
+    name: sos_e2e_proxy_net
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
+  db_net:
+    name: sos_animales_net
+    external: true
