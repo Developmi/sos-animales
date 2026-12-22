@@ -75,10 +75,9 @@
       <ul style="margin-bottom: 20px; padding-left: 20px; color: var(--color-text-secondary);">
         <li style="margin-bottom: 8px;"><strong>Oracle Cloud Infrastructure (OCI)</strong> (alojamiento): hospeda la aplicación, la base de datos y la caché.</li>
         <li style="margin-bottom: 8px;"><strong>Cloudflare Turnstile</strong> (protección de formularios): su código se carga en las páginas del sitio, salvo las que se abren desde un enlace enviado por correo, y recibe tu dirección IP y datos del navegador.</li>
-        <li style="margin-bottom: 8px;"><strong>Cloudflare R2</strong> (almacenamiento): guarda las fotos y los logos publicados.</li>
+        <li style="margin-bottom: 8px;"><strong>Cloudflare R2</strong> (almacenamiento): guarda las fotos y los logos publicados, y tu navegador los carga desde sus servidores, que reciben tu dirección IP.</li>
         <li style="margin-bottom: 8px;">{% if settings.EMAIL_PROVIDER == "resend" %}<strong>Resend</strong> (envío de correo){% else %}<strong>Proveedor de correo SMTP</strong> (envío de correo){% endif %}: recibe la dirección de destino y el contenido del mensaje.</li>
         <li style="margin-bottom: 8px;"><strong>OpenStreetMap</strong>: tu navegador carga los mapas desde sus servidores, que reciben tu dirección IP, y le enviamos las direcciones de las jornadas y puntos fijos para ubicarlas (servicio Nominatim).</li>
-        <li style="margin-bottom: 8px;"><strong>Unsplash</strong>: tu navegador carga desde sus servidores la imagen de la página de inicio.</li>
       </ul>
       {% if settings.PLAUSIBLE_DOMAIN and settings.PLAUSIBLE_URL %}
       <p style="margin-bottom: 12px; color: var(--color-text-secondary);">

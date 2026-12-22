@@ -142,9 +142,9 @@ async def test_privacy_policy_names_processors_and_the_voter_digest(
         "Resend",
         "Plausible Analytics",
         "OpenStreetMap",
-        "Unsplash",
     ):
         assert processor in text
+    assert "Unsplash" not in text
     assert "resumen criptográfico con clave" in text
     assert "/24" in text and "/64" in text
     for fact in (
