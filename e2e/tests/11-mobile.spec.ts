@@ -124,7 +124,6 @@ test("phone: the panel dashboard, animal form and campaign form fit and are usab
 });
 
 test("phone: text inputs are 16 px or larger so iOS does not zoom on focus", async ({ page }) => {
-  test.fail(true, "Finding: .form-control is 14 px (app/static/css/sos-animales.css), so iOS Safari zooms the page on focus");
   await page.goto("/sources/register");
   const tiny = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>("input:not([type=hidden]):not([type=checkbox]), select, textarea")]

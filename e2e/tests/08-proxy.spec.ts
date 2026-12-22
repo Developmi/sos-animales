@@ -89,7 +89,6 @@ test("browser through the proxy: pages render with no CSP violation", async ({ p
 });
 
 test("the landing page hero image is allowed by the CSP", async ({ page }) => {
-  test.fail(true, "Finding: app/shared/templates/home.html:18 hotlinks images.unsplash.com, which the Caddy CSP (img-src) blocks");
   const blocked: string[] = [];
   page.on("console", (m) => { if (/Refused|violates/i.test(m.text())) blocked.push(m.text()); });
   await page.goto(`${PROXY}/`);
@@ -125,13 +124,12 @@ test("a client-supplied X-Forwarded-For cannot choose its own address", async ()
 });
 
 test("token pages keep a restrictive Referrer-Policy after Caddy", async () => {
-  test.fail(true, "Finding: Caddy sets Referrer-Policy strict-origin-when-cross-origin over the app no-referrer (proxy/Caddyfile:~52)");
   await registerOrg(viaProxy, { name: "Enlace Referer", email: "referer@sos-e2e.com" });
   const mail = await waitForMail("referer@sos-e2e.com", /Confirma/);
   const link = linkIn(mail, "sources/confirm");
   const res = await viaProxy.get(new URL(link.url).pathname);
   expect(res.status()).toBe(200);
-  expect(["no-referrer", "same-origin"]).toContain(res.headers()["referrer-policy"]);
+  expect(res.headers()["referrer-policy"]).toBe("no-referrer");
 });
 
 test("the perimeter blocks dotfiles and oversized bodies", async () => {
@@ -144,7 +142,6 @@ test("the perimeter blocks dotfiles and oversized bodies", async () => {
 });
 
 test("before any photo exists, /media answers 404 and not 500", async () => {
-  test.fail(true, "Finding: StaticFiles raises RuntimeError('directory does not exist') -> 500 (app/main.py:165, development only)");
   const fresh = await viaProxy.get("/media/inexistente.webp");
   expect(fresh.status()).toBe(404);
 });
@@ -169,7 +166,6 @@ test("a photo uploaded through the proxy is served back with the security header
 });
 
 test("the served photo has an image content type (nosniff makes browsers refuse octet-stream)", async () => {
-  test.fail(true, "Finding: the slim image has no mime table; /media/*.webp is application/octet-stream (app/main.py:165, development mount)");
   const url = sql("SELECT foto_url FROM animal_profiles WHERE name='Foto Caddy'");
   expect((await viaProxy.get(url)).headers()["content-type"]).toContain("image/webp");
 });
