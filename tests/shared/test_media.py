@@ -140,6 +140,8 @@ async def test_r2_storage_sets_content_type_and_cache(
 
 PRODUCTION = {
     "APP_ENV": "production",
+    "SECRET_KEY": "k" * 40,
+    "JWT_SECRET": "j" * 40,
     "BASE_URL": "https://animales.mi-dominio.org",
     "FROM_EMAIL": "noreply@mi-dominio.org",
     "ADMIN_EMAIL": "admin@example.org",
@@ -180,6 +182,27 @@ def test_no_default_sender_or_nominatim_contact_domain_of_the_old_project() -> N
     defaults = Settings.model_fields
     assert defaults["FROM_EMAIL"].default == ""
     assert defaults["NOMINATIM_CONTACT"].default == "info@developmi.com"
+
+
+@pytest.mark.parametrize(
+    ("name", "value"),
+    [
+        ("SECRET_KEY", "short"),
+        ("JWT_SECRET", "x" * 31),
+        ("SECRET_KEY", "change-me-to-a-secure-random-secret-key-at-least-32-chars"),
+        ("JWT_SECRET", "replace-with-a-random-secret-key-at-least-32-chars"),
+    ],
+)
+def test_production_refuses_weak_or_example_signing_keys(name: str, value: str) -> None:
+    values = settings.model_dump() | PRODUCTION | {name: value}
+    with pytest.raises(ValidationError, match=name):
+        Settings.model_validate(values)
+
+
+def test_production_refuses_the_same_value_for_both_signing_keys() -> None:
+    values = settings.model_dump() | PRODUCTION | {"JWT_SECRET": "k" * 40}
+    with pytest.raises(ValidationError, match="distinct"):
+        Settings.model_validate(values)
 
 
 def test_production_starts_with_every_media_setting() -> None:

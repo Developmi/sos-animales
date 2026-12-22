@@ -319,9 +319,9 @@ The root [`.env.example`](./.env.example) file is the **Single Source of Truth (
 | **Cache & Rate Limit** | `VALKEY_PORT` | `6379` | No | Host loopback port mapped to Valkey container `6379` |
 | **Security & Auth** | `BASE_URL` | `http://localhost:8000` | Yes (production, https, not a local or example host) | Public address used in emailed links; panel form posts must come from it |
 | **Security & Auth** | `ADMIN_EMAIL` | _(empty in template)_ | Yes (production) | Receives copies of reports and new campaigns |
-| **Security & Auth** | `SECRET_KEY` | `change-me-to-a-secure-random-secret-key-at-least-32-chars` | Yes | Internal cryptographic signing secret |
+| **Security & Auth** | `SECRET_KEY` | `change-me-to-a-secure-random-secret-key-at-least-32-chars` | Yes (production: 32+ random characters, not the example, different from `JWT_SECRET`) | Internal cryptographic signing secret |
 | **Security & Auth** | `ADMIN_PASSWORD_HASH` | `generate_with_uv_run_python_scripts_hash_admin_py` | Yes | Bcrypt hash of the administrator password |
-| **Security & Auth** | `JWT_SECRET` | `replace-with-a-random-secret-key-at-least-32-chars` | Yes | Secret key used to sign and verify `HS256` admin JWT cookies |
+| **Security & Auth** | `JWT_SECRET` | `replace-with-a-random-secret-key-at-least-32-chars` | Yes (production: 32+ random characters, not the example, different from `SECRET_KEY`) | Secret key used to sign and verify `HS256` admin JWT cookies |
 | **Security & Auth** | `JWT_EXPIRE_MINUTES` | `480` | No | Administrator JWT session lifetime in minutes |
 | **Security & Auth** | `TRUSTED_PROXY_IPS` | `127.0.0.1,::1,100.64.0.0/10,172.16.0.0/12` | No | Comma-separated trusted reverse proxy IPs or CIDR ranges |
 | **Governance** | `COMMUNITY_VOTE_THRESHOLD` | `5` | Yes | Minimum community votes required to override official status |
