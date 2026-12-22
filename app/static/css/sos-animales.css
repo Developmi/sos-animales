@@ -1166,7 +1166,7 @@ input, select, textarea {
 .search-select {
   border: none;
   background: transparent;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 500;
   color: var(--color-text-main);
   outline: none;
@@ -2128,7 +2128,7 @@ input, select, textarea {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: #FFFFFF;
-  font-size: 14px;
+  font-size: 16px;
   color: var(--color-text-main);
   transition: var(--transition-fast);
 }
@@ -2728,4 +2728,11 @@ input[type="file"].form-control::file-selector-button:hover {
 .header-dropdown-menu a:hover {
   background-color: var(--color-bg-page);
   color: var(--color-primary);
+}
+
+/* Text-entry controls stay at 16px so iOS Safari does not zoom the page on focus. */
+select,
+textarea,
+input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="submit"], [type="button"], [type="hidden"])) {
+  font-size: 16px;
 }
