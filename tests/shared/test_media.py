@@ -184,10 +184,10 @@ def test_production_refuses_placeholder_hosts(name: str, value: str) -> None:
         Settings.model_validate(values)
 
 
-def test_no_default_sender_or_nominatim_contact_domain_of_the_old_project() -> None:
+def test_no_default_sender_and_nominatim_contact_uses_the_public_domain() -> None:
     defaults = Settings.model_fields
     assert defaults["FROM_EMAIL"].default == ""
-    assert defaults["NOMINATIM_CONTACT"].default == "info@developmi.com"
+    assert defaults["NOMINATIM_CONTACT"].default == "info@sosanimales.app"
 
 
 @pytest.mark.parametrize(
