@@ -244,6 +244,11 @@ async def ping_htmx() -> Response:
     )
 
 
+@app.get("/acerca", response_class=HTMLResponse)
+async def about(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(request, "about.html", {})
+
+
 @app.get("/legal/privacy", response_class=HTMLResponse)
 async def privacy_policy(request: Request) -> HTMLResponse:
     return templates.TemplateResponse(request, "legal/privacy_policy.html", {})
