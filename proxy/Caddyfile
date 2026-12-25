@@ -36,9 +36,11 @@
             SecAuditLogFormat JSON
             SecAuditLogParts ABCDEFGHIJKZ
 
-            # Request Body Tuning: Allow multipart animal photo uploads up to 10MB
+            # Request Body Tuning: a panel form takes up to 5 photos of 5 MiB each (about 26 MB in one
+            # multipart request). Caddy cuts at 27MiB first and answers 413; Coraza's limit (bytes) sits
+            # just above it. Keep both above MAX_PHOTOS * MAX_INPUT_BYTES (tests/test_proxy_client_ip.py).
             SecRequestBodyAccess On
-            SecRequestBodyLimit 10485760
+            SecRequestBodyLimit 29360128
             SecRequestBodyNoFilesLimit 1048576
         `
     }
@@ -91,9 +93,10 @@
         format json
     }
 
-    # Max body size for multipart image and report submissions
+    # Max body size for multipart image and report submissions: 5 photos of 5 MiB per form.
+    # MiB, not MB: 27MiB = 28311552 bytes, while 27MB would be 27000000.
     request_body {
-        max_size 10MB
+        max_size 27MiB
     }
 
     # Defensive perimeter: block secret, backup, and dotfiles
