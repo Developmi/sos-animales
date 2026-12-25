@@ -132,7 +132,7 @@ async def post_register_form(
                 request=request,
                 name="error_not_found.html",
                 context={
-                    "message": "No pudimos enviar el correo de confirmación. Intenta de nuevo."
+                    "message": "No fue posible enviar el correo de confirmación. Intenta de nuevo."
                 },
                 status_code=503,
             )
@@ -141,7 +141,7 @@ async def post_register_form(
         logger.warning("Source registration failed", exc_info=True)
         message = public_message(
             e,
-            "No pudimos registrar la organización. Revisa los datos: el correo de contacto es obligatorio y debe ser válido.",
+            "No fue posible registrar la organización. Revisa los datos: el correo de contacto es obligatorio y debe ser válido.",
         )
         return templates.TemplateResponse(
             request=request,

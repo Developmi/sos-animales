@@ -123,7 +123,7 @@ async def post_new_campaign(
     msg_mapa = (
         "📍 Ubicación detectada en el mapa."
         if camp.lat
-        else "⚠️ No pudimos ubicar la dirección exacta."
+        else "⚠️ No fue posible ubicar la dirección exacta."
     )
 
     # Success confirmation message

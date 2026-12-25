@@ -1,0 +1,79 @@
+<!-- Qué es SOS Animales — página pública que explica el proyecto -->
+{% extends "base.html" %}
+{% import "macros/icons.html" as icons %}
+
+{% block title %}Qué es SOS Animales | SOS Animales Colombia{% endblock %}
+
+{% block meta %}
+  {% import "macros/meta.html" as og %}
+  {% set summary = "Iniciativa ciudadana y gratuita que reúne jornadas de esterilización, animales que buscan hogar y organizaciones de protección animal en Colombia." %}
+  <meta name="description" content="{{ summary }}">
+  {{ og.tags(settings.BASE_URL, "Qué es SOS Animales", summary, "/acerca") }}
+{% endblock %}
+
+{% block content %}
+<div class="container creation-view">
+  <article class="creation-card" style="max-width: 820px; margin: 40px auto;">
+    <header class="form-header-box">
+      <span class="brand-badge" style="margin-bottom: 8px; display: inline-block;">EL PROYECTO</span>
+      <h1 class="form-header-title">Qué es SOS Animales</h1>
+      <p class="form-header-desc">
+        Una iniciativa ciudadana y gratuita para encontrar jornadas de esterilización, animales en adopción y organizaciones de protección animal en Colombia.
+      </p>
+    </header>
+
+    <div style="color: var(--color-text-main); font-size: 15px; line-height: 1.7;">
+      <p style="margin-bottom: 20px; color: var(--color-text-secondary);">
+        SOS Animales reúne en un solo lugar lo que hoy está disperso en redes sociales: jornadas de esterilización, animales que buscan hogar y organizaciones de protección animal.
+      </p>
+
+      <h2 class="form-section-title">
+        {{ icons.heart("", 20) }} Si quieres adoptar o esterilizar
+      </h2>
+      <p style="margin-bottom: 20px; color: var(--color-text-secondary);">
+        Busca por municipio y contacta a la organización responsable por WhatsApp o por correo, según los canales que haya publicado. No hace falta cuenta y no se cobra comisión. Si la información de un animal o de una jornada cambió, por ejemplo porque ya fue adoptado, puedes reportarlo sin registrarte.
+      </p>
+
+      <h2 class="form-section-title">
+        {{ icons.shield_check("", 20) }} Si eres fundación o rescatista
+      </h2>
+      <p style="margin-bottom: 20px; color: var(--color-text-secondary);">
+        Registra tu organización con un correo. SOS Animales revisa cada solicitud antes de publicarla. Cuando tu organización quede verificada, entras a tu panel con un enlace que llega al correo, sin contraseña, y publicas tus animales y jornadas.
+      </p>
+
+      <h2 class="form-section-title">
+        {{ icons.info("", 20) }} Lo que SOS Animales no es
+      </h2>
+      <ul style="margin-bottom: 20px; padding-left: 20px; color: var(--color-text-secondary);">
+        <li style="margin-bottom: 8px;">No es una fundación ni un refugio, y no recibe animales.</li>
+        <li style="margin-bottom: 8px;">No atiende emergencias. Para denunciar maltrato animal, llama a la Línea 123.</li>
+        <li style="margin-bottom: 8px;">No recibe pagos ni donaciones, y no permite vender animales.</li>
+        <li style="margin-bottom: 8px;">Cada organización responde por lo que publica. Confirma los datos antes de ir.</li>
+      </ul>
+
+      <h2 class="form-section-title">
+        {{ icons.building("", 20) }} Quién está detrás
+      </h2>
+      <p style="margin-bottom: 20px; color: var(--color-text-secondary);">
+        Es un proyecto personal y sin ánimo de lucro de Miguel Ángel Lozano Aguilar, consultor de infraestructura y seguridad. El código es abierto y los datos públicos están disponibles en la sección de <a href="/datos">datos abiertos</a>.
+      </p>
+
+      <h2 class="form-section-title">
+        {{ icons.check("", 20) }} Contacto
+      </h2>
+      <p style="margin-bottom: 20px; color: var(--color-text-secondary);">
+        <a href="mailto:info@developmi.com">info@developmi.com</a>. Sobre datos personales, consulta la <a href="/legal/privacy">Política de Privacidad</a>.
+      </p>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 32px;">
+      <a href="/" class="btn-secondary" style="text-decoration: none;">
+        {{ icons.arrow_left("", 18) }} Volver al Inicio
+      </a>
+      <a href="/animals/" class="btn-primary" style="text-decoration: none;">
+        Explorar Peluditos {{ icons.arrow_right("", 18) }}
+      </a>
+    </div>
+  </article>
+</div>
+{% endblock %}

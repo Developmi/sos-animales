@@ -53,5 +53,5 @@ async def require_turnstile(request: Request) -> None:
         TURNSTILE_REJECTED.inc()
         raise HTTPException(
             status_code=403,
-            detail="No pudimos verificar que eres una persona. Recarga la página e intenta de nuevo.",
+            detail="No fue posible verificar que eres una persona. Recarga la página e intenta de nuevo.",
         )
