@@ -147,7 +147,7 @@ class MaintenanceMiddleware(BaseHTTPMiddleware):
         return await call_next(request)
 
 
-app = FastAPI(title="SOS Animales", version="1.4.0", lifespan=lifespan)
+app = FastAPI(title="SOS Animales", version="1.4.1", lifespan=lifespan)
 
 # Maintenance interceptor: outer layer behind proxy headers
 app.add_middleware(MaintenanceMiddleware)

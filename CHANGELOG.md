@@ -7,12 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-31
+
+### Upgrade notes
+- In production `SECRET_KEY` and `JWT_SECRET` must be at least 32 characters long, differ from each other and not be the values shipped in `.env.example`; the application refuses to start otherwise.
+- Launch addresses: `BASE_URL=https://sosanimales.developmi.com`, `FROM_EMAIL=noreply@sosanimales.developmi.com` (Resend verifies the subdomain through DNS records) and a single-level `MEDIA_PUBLIC_ORIGIN` such as `https://media-sosanimales.developmi.com` (Cloudflare Universal SSL covers only first-level subdomains).
+- The Caddy access log now rolls by size and expires after 90 days. Caddy cannot rotate the Coraza audit log, so deleting `coraza-audit.log*` after 90 days is an operator task (see `proxy/README.md`); the runtime must also cap the app and Caddy stdout logs.
+- Organizations must declare that they are registered by a person of at least 18 years; the registration checkbox now says so.
+- `vex/sos-animales-vex.json` is at version 7, with statements for the glibc and krb5 findings of the Debian 12 base image; review them before 2027-01-19.
+
 ### Added
 - `/acerca` page explaining what the project is, how it works for people and organizations, what it is not and who is behind it, linked from the menu, the home page and the footer, with share metadata.
+- Minimum age: the registration checkbox and the terms and privacy texts state that organizations are registered by people of at least 18 years and that no data from minors is collected.
+- One place for the version and effective date of the legal texts (`app/shared/legal.py`), rendered in the privacy policy, consent, terms and cookies texts.
+- Configurable sender (`FROM_EMAIL`) and Nominatim contact (`NOMINATIM_CONTACT`); production refuses placeholder addresses.
+- Rolling access log in the proxy (100 MiB, 30 files, 90 days).
+- Local Playwright suite covering every launch flow, the proxy, an invalid Turnstile token, a mail outage and a phone viewport.
 
 ### Changed
 - The home page shows the next published campaign (or a neutral message when there is none) instead of a fixed date, and every public "publish a campaign" link leads to the organization panel, where campaigns are published; the admin form and its permissions are unchanged.
 - Visible texts, emails and legal texts no longer use the first person plural (wording only: same promises, periods, data, rights and controller); the home page drops "national network" and "certified veterinarians", which the platform cannot back.
+- Privacy policy: Unsplash removed, R2 noted as serving photos to the browser, the retention of server and proxy logs set to 90 days and the controller's phone number shown only on the controller line.
+- Contact scheme on the developmi.com addresses; the retired domain is guarded against in tests.
+- Form controls use 16 px text and the media route answers 404 without a media directory and serves WebP as `image/webp`.
+
+### Security
+- Production refuses weak, example or identical signing keys.
+- Every `/admin` POST requires a same-site Origin.
+- The proxy pins caddy-waf v3.9.1 by digest and keeps the application's `Referrer-Policy`.
+- The hero banner is served from a local SVG, so the home page no longer loads images from Unsplash.
+- The container verification step no longer streams the signed attestations into the CI log and has timeouts and retries.
+- OpenVEX statements for the `libsqlite3-0` FTS5 findings and the glibc and krb5 findings of the base image.
+
+### Dependencies
+- bcrypt 5.1.0, httpx 0.29.0, python-multipart 0.0.34, ruff 0.17.7.
 
 ## [1.4.0] - 2026-12-18
 
