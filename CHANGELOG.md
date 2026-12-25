@@ -11,7 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Upgrade notes
 - In production `SECRET_KEY` and `JWT_SECRET` must be at least 32 characters long, differ from each other and not be the values shipped in `.env.example`; the application refuses to start otherwise.
-- Launch addresses: `BASE_URL=https://sosanimales.developmi.com`, `FROM_EMAIL=noreply@sosanimales.developmi.com` (Resend verifies the subdomain through DNS records) and a single-level `MEDIA_PUBLIC_ORIGIN` such as `https://media-sosanimales.developmi.com` (Cloudflare Universal SSL covers only first-level subdomains).
+- Launch addresses: `BASE_URL=https://sosanimales.app`, `FROM_EMAIL=noreply@sosanimales.app` (Resend verifies the domain through DNS records) and `MEDIA_PUBLIC_ORIGIN=https://media.sosanimales.app` (a first-level host of the zone, covered by the Cloudflare Universal SSL certificate).
+- Behind Cloudflare the proxy trusts only Cloudflare's published ranges (`proxy/cloudflare-ips.caddy`; refresh the list when Cloudflare changes it) and `TRUSTED_PROXY_IPS` must include the network of the proxy. The origin must be reachable only through Cloudflare or a tunnel; that is part of the deployment.
+- In production `/docs`, `/redoc` and `/openapi.json` no longer exist.
 - The Caddy access log now rolls by size and expires after 90 days. Caddy cannot rotate the Coraza audit log, so deleting `coraza-audit.log*` after 90 days is an operator task (see `proxy/README.md`); the runtime must also cap the app and Caddy stdout logs.
 - Organizations must declare that they are registered by a person of at least 18 years; the registration checkbox now says so.
 - `vex/sos-animales-vex.json` is at version 7, with statements for the glibc and krb5 findings of the Debian 12 base image; review them before 2027-01-19.
@@ -23,12 +25,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Configurable sender (`FROM_EMAIL`) and Nominatim contact (`NOMINATIM_CONTACT`); production refuses placeholder addresses.
 - Rolling access log in the proxy (100 MiB, 30 files, 90 days).
 - Local Playwright suite covering every launch flow, the proxy, an invalid Turnstile token, a mail outage and a phone viewport.
+- Read-only Playwright variant for a deployed server (`e2e/playwright.staging.config.ts`).
 
 ### Changed
 - The home page shows the next published campaign (or a neutral message when there is none) instead of a fixed date, and every public "publish a campaign" link leads to the organization panel, where campaigns are published; the admin form and its permissions are unchanged.
 - Visible texts, emails and legal texts no longer use the first person plural (wording only: same promises, periods, data, rights and controller); the home page drops "national network" and "certified veterinarians", which the platform cannot back.
 - Privacy policy: Unsplash removed, R2 noted as serving photos to the browser, the retention of server and proxy logs set to 90 days and the controller's phone number shown only on the controller line.
-- Contact scheme on the developmi.com addresses; the retired domain is guarded against in tests.
+- Contact addresses (`security@`, `info@`, `miguel@`) are on `sosanimales.app`; a test keeps the previous mail and launch hosts out of the repository.
 - Form controls use 16 px text and the media route answers 404 without a media directory and serves WebP as `image/webp`.
 
 ### Security
@@ -38,6 +41,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The hero banner is served from a local SVG, so the home page no longer loads images from Unsplash.
 - The container verification step no longer streams the signed attestations into the CI log and has timeouts and retries.
 - OpenVEX statements for the `libsqlite3-0` FTS5 findings and the glibc and krb5 findings of the base image.
+- The proxy takes the visitor address from `CF-Connecting-IP` only when the connection comes from Cloudflare, and uses it (`{client_ip}`) for the rate limit and the forwarded headers.
+- The proxy accepts bodies of up to 27 MiB on the photo routes, enough for a form with 5 photos (the previous 10 MB refused large photos), and 256 KiB elsewhere.
+- The proxy answers 415 to bodies of an unexpected type and 413 to oversized ones before the WAF reads them; a single upload of a few MB could otherwise keep the WAF at full CPU.
 
 ### Dependencies
 - bcrypt 5.1.0, httpx 0.29.0, python-multipart 0.0.34, ruff 0.17.7.
