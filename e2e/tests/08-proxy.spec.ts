@@ -163,7 +163,7 @@ test("the perimeter blocks dotfiles and oversized bodies", async () => {
   expect((await viaProxy.get("/.env")).status()).toBe(403);
   expect((await viaProxy.get("/.git/config")).status()).toBe(403);
   const big = await viaProxy.post("/sources/register", {
-    multipart: { name: "x", file: { name: "a.bin", mimeType: "application/octet-stream", buffer: Buffer.alloc(11 * 1024 * 1024) } },
+    multipart: { name: "x", file: { name: "a.bin", mimeType: "application/octet-stream", buffer: Buffer.alloc(28 * 1024 * 1024) } },
   });
   expect(big.status()).toBe(413);
 });

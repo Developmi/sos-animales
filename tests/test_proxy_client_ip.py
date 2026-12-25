@@ -46,3 +46,36 @@ def test_rate_limit_and_forwarded_headers_use_the_resolved_client_ip() -> None:
     assert "header_up X-Forwarded-For {client_ip}" in text
     assert "header_up X-Real-IP {client_ip}" in text
     assert "{remote_host}" not in text
+
+
+def _bytes(value: str) -> int:
+    number, unit = re.fullmatch(r"(\d+)(MiB|MB|KiB|KB)?", value).groups()  # type: ignore[union-attr]
+    factor = {None: 1, "KB": 1000, "KiB": 1024, "MB": 1000**2, "MiB": 1024**2}[unit]
+    return int(number) * factor
+
+
+def test_upload_limits_fit_a_form_with_all_its_photos() -> None:
+    from app.domains.panel.animals import MAX_PHOTOS
+    from app.shared.media import MAX_INPUT_BYTES
+
+    text = CADDYFILE.read_text()
+    caddy = max(_bytes(value) for value in re.findall(r"max_size\s+(\S+)", text))
+    coraza = int(re.search(r"SecRequestBodyLimit\s+(\d+)", text).group(1))  # type: ignore[union-attr]
+    assert caddy > MAX_PHOTOS * MAX_INPUT_BYTES
+    # Caddy must cut first, so the oversized request gets a quick 413
+    assert coraza > caddy
+
+
+def test_checks_that_must_precede_the_waf_sit_in_a_route_before_it() -> None:
+    """`order coraza_waf first` runs the WAF ahead of loose directives; only a route keeps the written order."""
+    text = CADDYFILE.read_text()
+    site = text[text.index(":80 {") :]
+    route = site[site.index("route {") :]
+    waf = route.index("import waf")
+    for before in (
+        "respond @sensitive_paths",
+        "respond @unexpected_body",
+        "request_body",
+    ):
+        assert 0 <= route.index(before) < waf, before
+    assert "import waf" not in site[: site.index("route {")]

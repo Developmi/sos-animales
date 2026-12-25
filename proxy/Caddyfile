@@ -36,9 +36,11 @@
             SecAuditLogFormat JSON
             SecAuditLogParts ABCDEFGHIJKZ
 
-            # Request Body Tuning: Allow multipart animal photo uploads up to 10MB
+            # Request Body Tuning: a panel form takes up to 5 photos of 5 MiB each (about 26 MB in one
+            # multipart request). Caddy cuts at 27MiB first and answers 413; Coraza's limit (bytes) sits
+            # just above it. Keep both above MAX_PHOTOS * MAX_INPUT_BYTES (tests/test_proxy_client_ip.py).
             SecRequestBodyAccess On
-            SecRequestBodyLimit 10485760
+            SecRequestBodyLimit 29360128
             SecRequestBodyNoFilesLimit 1048576
         `
     }
@@ -76,9 +78,7 @@
 
 # Ingress Block
 :80 {
-    import waf
     import security_headers
-    import rate_limiting
 
     # Access log in a rotating file: files roll at 100 MiB, at most 30 are kept, and any file
     # older than 90 days (2160h) is deleted. /data/logs must be a writable volume.
@@ -91,16 +91,41 @@
         format json
     }
 
-    # Max body size for multipart image and report submissions
-    request_body {
-        max_size 10MB
-    }
+    # Everything that must happen before the WAF reads the body lives in one `route`, which keeps the
+    # written order. The global `order coraza_waf first` would otherwise run Coraza ahead of any
+    # respond or request_body written here, and Coraza buffers the whole body: a 3 MB body of an
+    # unexpected type took 47 s and a full CPU, 26 MiB exhausted 1 GiB of memory.
+    route {
+        import rate_limiting
 
-    # Defensive perimeter: block secret, backup, and dotfiles
-    @sensitive_paths {
-        path /.git* /.env* /.aws* /.docker* *.sql *.htpasswd *.bak *.conf
+        # Defensive perimeter: block secret, backup, and dotfiles without reading the body
+        @sensitive_paths {
+            path /.git* /.env* /.aws* /.docker* *.sql *.htpasswd *.bak *.conf
+        }
+        respond @sensitive_paths "Forbidden" 403
+
+        # The app only receives multipart (photos) and urlencoded forms; anything else with a body
+        # (octet-stream, text/plain, JSON, no Content-Type) gets 415 before the WAF sees it.
+        @unexpected_body {
+            method POST PUT PATCH
+            not header_regexp Content-Type (?i)^\s*(multipart/form-data|application/x-www-form-urlencoded)\s*(;|$)
+            not header Content-Length 0
+        }
+        respond @unexpected_body "Unsupported Media Type" 415
+
+        # Body limits, checked before the WAF reads anything (the stricter limit wins):
+        # forms are small, so 256KiB everywhere except the routes that take photos, which accept
+        # up to 5 photos of 5 MiB per form. MiB, not MB: 27MiB = 28311552 bytes, 27MB = 27000000.
+        @small_body expression `!({http.request.header.Content-Type}.matches('(?i)^\\s*multipart/form-data') && ({path} == '/panel/animales' || {path}.startsWith('/panel/animales/') || {path} == '/panel/perfil'))`
+        request_body @small_body {
+            max_size 256KiB
+        }
+        request_body {
+            max_size 27MiB
+        }
+
+        import waf
     }
-    respond @sensitive_paths "Forbidden" 403
 
     # Gzip and Zstandard compression
     encode zstd gzip
