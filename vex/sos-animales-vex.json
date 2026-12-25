@@ -4,7 +4,7 @@
   "author": "Miguel Lozano | Developmi <miguel@developmi.com>",
   "role": "Software Supply Chain Security Architect",
   "timestamp": "2026-12-15T20:36:00Z",
-  "version": 6,
+  "version": 7,
   "statements": [
     {
       "vulnerability": {
@@ -884,7 +884,67 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "SQLite FTS5 heap buffer overflow in libsqlite3-0, pulled in by the Python base image. The application uses PostgreSQL through asyncpg and never imports sqlite3, creates no SQLite database and exposes no way to run FTS5 queries. No fixed Debian bookworm package is available as of 2026-12-22. Re-evaluate and remove this statement when Debian publishes a fix."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-146838"
+      },
+      "products": [
+        {
+          "@id": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15"
+        },
+        {
+          "@id": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "glibc sets MB_CUR_MAX incorrectly to 1 for the CP1255 character set, so the overflow needs wcrtomb or wcsrtombs to be called with CP1255 input, which only the yi_US locale selects. The image ships no such locale and the application never converts between character sets or sets a locale. No fixed Debian bookworm package is available as of 2026-12-25. Review again when Debian publishes the fix (review before 2027-01-19) and remove this statement then."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-144713"
+      },
+      "products": [
+        {
+          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+        },
+        {
+          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+        },
+        {
+          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+        },
+        {
+          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "MIT krb5 auth_to_local rule matching, which can only be abused by an attacker who controls a Kerberos realm connected to the local realm. The application does not use Kerberos or GSSAPI and the image has no krb5 configuration or realm. No fixed Debian bookworm package is available as of 2026-12-25. Review again when Debian publishes the fix (review before 2027-01-19) and remove this statement then."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-144715"
+      },
+      "products": [
+        {
+          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+        },
+        {
+          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+        },
+        {
+          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+        },
+        {
+          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Integer and buffer overflow in the MIT krb5 kadmind service. The image ships only the krb5 client libraries and neither includes nor runs kadmind. No fixed Debian bookworm package is available as of 2026-12-25. Review again when Debian publishes the fix (review before 2027-01-19) and remove this statement then."
     }
   ],
-  "last_updated": "2026-12-22T03:50:00Z"
+  "last_updated": "2026-12-25T04:00:00Z"
 }
