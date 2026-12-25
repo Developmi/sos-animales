@@ -1,0 +1,2 @@
+# Test stand-in for proxy/cloudflare-ips.caddy: only this /24 plays the part of Cloudflare.
+trusted_proxies static 172.28.9.0/24

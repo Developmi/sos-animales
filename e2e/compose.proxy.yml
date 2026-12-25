@@ -27,6 +27,10 @@ services:
     environment:
       UPSTREAM_HOST: web:8000
       MEDIA_PUBLIC_ORIGIN: https://media.e2e.example
+      # Only 172.28.9.0/24 plays Cloudflare here; production uses proxy/cloudflare-ips.caddy
+      CLIENT_IP_TRUSTED_FILE: /etc/caddy/trusted-test.caddy
+    volumes:
+      - ./proxy/trusted-test.caddy:/etc/caddy/trusted-test.caddy:ro
     ports: ["127.0.0.1:80:80"]
     depends_on: [web]
     networks:

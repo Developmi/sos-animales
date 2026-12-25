@@ -12,6 +12,7 @@ LABEL org.opencontainers.image.title="sos-animales-proxy" \
 
 # Copy custom Caddyfile configured for SOS Animales
 COPY --chown=1337:1337 Caddyfile /etc/caddy/Caddyfile
+COPY --chown=1337:1337 cloudflare-ips.caddy /etc/caddy/cloudflare-ips.caddy
 
 USER 1337:1337
 

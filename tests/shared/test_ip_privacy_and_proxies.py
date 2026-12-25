@@ -116,3 +116,28 @@ def test_voter_cookie_hmac_signing_and_tamper_resistance() -> None:
     fresh_id, replacement_cookie = get_or_create_voter_token(req_tampered)
     assert fresh_id != voter_id
     assert replacement_cookie is not None
+
+
+def test_visitor_address_forwarded_by_the_proxy_container_is_accepted(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The default TRUSTED_PROXY_IPS covers a Docker bridge network, so the address that the
+    proxy puts in X-Forwarded-For (the visitor behind Cloudflare) is the one the app uses."""
+    from types import SimpleNamespace
+
+    from app.config import settings
+    from app.shared.ip_privacy import resolve_trusted_client_ip
+
+    default = Settings.model_fields["TRUSTED_PROXY_IPS"].default
+    assert "172.16.0.0/12" in default
+    monkeypatch.setattr(settings, "TRUSTED_PROXY_IPS", default)
+    proxy = SimpleNamespace(
+        client=SimpleNamespace(host="172.28.0.2"),
+        headers={"x-forwarded-for": "203.0.113.5"},
+    )
+    assert resolve_trusted_client_ip(proxy) == "203.0.113.5"
+    stranger = SimpleNamespace(
+        client=SimpleNamespace(host="198.51.100.9"),
+        headers={"x-forwarded-for": "203.0.113.5"},
+    )
+    assert resolve_trusted_client_ip(stranger) == "198.51.100.9"
