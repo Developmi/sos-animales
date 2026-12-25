@@ -13,3 +13,24 @@ def campaign_now(now: datetime | None = None) -> datetime:
     so they are only comparable with this and never with the real UTC time.
     """
     return (now or datetime.now(UTC)).astimezone(BOGOTA).replace(tzinfo=UTC)
+
+
+_MONTHS_ES = (
+    "ENE",
+    "FEB",
+    "MAR",
+    "ABR",
+    "MAY",
+    "JUN",
+    "JUL",
+    "AGO",
+    "SEP",
+    "OCT",
+    "NOV",
+    "DIC",
+)
+
+
+def month_abbr_es(value: datetime) -> str:
+    """Three-letter Spanish month, independent of the server locale."""
+    return _MONTHS_ES[value.month - 1]

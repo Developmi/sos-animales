@@ -44,8 +44,10 @@ from app.domains.panel.router import router as panel_router
 from app.domains.panel.session import PanelLoginRequired
 from app.domains.sources.router import router as sources_router
 from app.domains.sterilization.router import router as sterilization_router
+from app.domains.sterilization.tools import find_nearby_campaigns
 from app.domains.verification.router import router as verification_router
 from app.shared import cache, geo, maintenance, metrics
+from app.shared.clock import month_abbr_es
 from app.shared.legal import LEGAL_VERSION, effective_date_es
 
 # ── Global Logging Configuration ──────────────────────────────────────────
@@ -95,6 +97,7 @@ templates = Jinja2Templates(directory="app/shared/templates")
 templates.env.globals["settings"] = settings
 templates.env.globals["legal_version"] = LEGAL_VERSION
 templates.env.globals["legal_effective_date"] = effective_date_es()
+templates.env.globals["month_abbr_es"] = month_abbr_es
 
 
 class MaintenanceMiddleware(BaseHTTPMiddleware):
@@ -188,9 +191,20 @@ async def favicon() -> FileResponse:
 
 
 @app.get("/", response_class=HTMLResponse)
-async def home_page(request: Request) -> HTMLResponse:
-    """Home landing page."""
-    return templates.TemplateResponse(request=request, name="home.html", context={})
+async def home_page(
+    request: Request, db: AsyncSession = Depends(get_db)
+) -> HTMLResponse:
+    """Home landing page, with the next published campaign when there is one."""
+    try:
+        upcoming = await find_nearby_campaigns(db, limit=1)
+    except Exception:
+        logger.warning("Home: could not load the next campaign", exc_info=True)
+        upcoming = []
+    return templates.TemplateResponse(
+        request=request,
+        name="home.html",
+        context={"next_campaign": upcoming[0] if upcoming else None},
+    )
 
 
 # --- SRE Health & Diagnostics Endpoints ---

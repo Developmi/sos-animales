@@ -22,10 +22,10 @@
       />
       <div class="banner-hero-overlay"></div>
       <div class="banner-hero-content">
-        <span class="banner-hero-pill">{{ icons.paw_heart("", 18) }} Red Nacional de Bienestar Animal</span>
+        <span class="banner-hero-pill">{{ icons.paw_heart("", 18) }} Red Ciudadana de Bienestar Animal</span>
         <h1 class="banner-hero-title">Cada huella merece un hogar: Adopta y esteriliza en Colombia</h1>
         <p class="banner-hero-subtitle">
-          Conectamos rescatistas independientes y fundaciones verificadas con familias responsables. 100% gratuito, transparente y con contacto directo por WhatsApp.
+          SOS Animales conecta rescatistas independientes y fundaciones verificadas con familias responsables. 100% gratuito, transparente y con contacto directo por WhatsApp.
         </p>
         <div class="banner-hero-actions">
           <a href="/animals/" class="btn-primary" style="text-decoration: none;">
@@ -65,7 +65,7 @@
       <a href="/sources/" class="category-card" role="button" tabindex="0">
         <div class="category-icon-wrapper">{{ icons.shield_check("", 24) }}</div>
         <div class="category-label">Refugios Verificados</div>
-        <div class="category-sublabel">Red nacional</div>
+        <div class="category-sublabel">Red ciudadana</div>
       </a>
 
       <a href="/panel/acceso" class="category-card" role="button" tabindex="0">
@@ -98,16 +98,28 @@
 <section class="container" style="margin-bottom: 40px;">
   <div class="promo-banner">
     <div class="promo-left">
+      {% if next_campaign %}
       <div class="promo-calendar-chip" aria-hidden="true">
-        <span class="promo-cal-day">22</span>
-        <span class="promo-cal-month">OCT</span>
+        <span class="promo-cal-day">{{ next_campaign.starts_at.strftime('%d') }}</span>
+        <span class="promo-cal-month">{{ month_abbr_es(next_campaign.starts_at) }}</span>
       </div>
       <div>
-        <h2 class="promo-info-title">Próximas brigadas públicas y gratuitas de esterilización</h2>
+        <h2 class="promo-info-title">Próxima jornada de esterilización</h2>
         <p class="promo-info-desc">
-          Jornadas oficiales en Bogotá, Medellín, Cali y municipios de Colombia. Control ético y amoroso de la sobrepoblación animal con veterinarios certificados.
+          <a href="/sterilization/campaigns/{{ next_campaign.id }}">{{ next_campaign.title }}</a>, en {{ next_campaign.municipality | capitalize }}. Jornadas publicadas por organizaciones, con fecha, lugar y requisitos.
         </p>
       </div>
+      {% else %}
+      <div class="promo-calendar-chip" aria-hidden="true">
+        {{ icons.syringe("", 24) }}
+      </div>
+      <div>
+        <h2 class="promo-info-title">Jornadas de esterilización</h2>
+        <p class="promo-info-desc">
+          Todavía no hay jornadas publicadas. Cuando las organizaciones las agenden aparecen aquí y en el mapa, con fecha, lugar y requisitos.
+        </p>
+      </div>
+      {% endif %}
     </div>
     <div class="promo-action">
       <a href="/sterilization/search" class="btn-teal" style="text-decoration: none;">
@@ -125,7 +137,7 @@
         <div class="trust-icon-box">{{ icons.shield_check("", 24) }}</div>
         <div>
           <h3 class="trust-title">100% Gratuito y de Código Abierto</h3>
-          <p class="trust-text">Sin comisiones, cobros ocultos ni barreras. Desarrollado por la comunidad proteccionista colombiana.</p>
+          <p class="trust-text">Sin comisiones, cobros ocultos ni barreras. Iniciativa ciudadana. <a href="/acerca">Conoce qué es SOS Animales</a>.</p>
         </div>
       </div>
 
