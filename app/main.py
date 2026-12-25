@@ -147,7 +147,19 @@ class MaintenanceMiddleware(BaseHTTPMiddleware):
         return await call_next(request)
 
 
-app = FastAPI(title="SOS Animales", version="1.4.1", lifespan=lifespan)
+def api_docs_urls(app_env: str) -> dict[str, None]:
+    """Hide the generated API documentation in production."""
+    if app_env == "production":
+        return {"docs_url": None, "redoc_url": None, "openapi_url": None}
+    return {}
+
+
+app = FastAPI(
+    title="SOS Animales",
+    version="1.4.1",
+    lifespan=lifespan,
+    **api_docs_urls(settings.APP_ENV),  # type: ignore[arg-type]
+)
 
 # Maintenance interceptor: outer layer behind proxy headers
 app.add_middleware(MaintenanceMiddleware)
