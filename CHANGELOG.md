@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- `/acerca` page explaining what the project is, how it works for people and organizations, what it is not and who is behind it, linked from the menu, the home page and the footer, with share metadata.
+
+### Changed
+- The home page shows the next published campaign (or a neutral message when there is none) instead of a fixed date, and every public "publish a campaign" link leads to the organization panel, where campaigns are published; the admin form and its permissions are unchanged.
+- Visible texts, emails and legal texts no longer use the first person plural (wording only: same promises, periods, data, rights and controller); the home page drops "national network" and "certified veterinarians", which the platform cannot back.
+
 ## [1.4.0] - 2026-12-18
 
 ### Upgrade notes
