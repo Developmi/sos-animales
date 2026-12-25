@@ -11,7 +11,7 @@
       <span class="brand-badge" style="margin-bottom: 8px; display: inline-block;">MARCO LEGAL Y PRIVACIDAD</span>
       <h1 class="form-header-title">Política de Tratamiento de Datos</h1>
       <p class="form-header-desc">
-        Cómo tratamos los datos personales, conforme a la Ley 1581 de 2012 de Colombia.
+        Cómo se tratan los datos personales, conforme a la Ley 1581 de 2012 de Colombia.
       </p>
     </div>
 
@@ -26,15 +26,15 @@
         <strong>Responsable:</strong> Miguel Ángel Lozano Aguilar (persona natural, Infrastructure &amp; DevSecOps Consultant), domiciliado en Bogotá, Colombia. Teléfono: 3134692221. Correo de contacto y habeas data: <a href="mailto:miguel@developmi.com">miguel@developmi.com</a>. Información general: <a href="mailto:info@developmi.com">info@developmi.com</a>. Reportes de seguridad: <a href="mailto:security@developmi.com">security@developmi.com</a>. Por tratarse de un proyecto sin ánimo de lucro operado por persona natural, no aplica inscripción en el Registro Nacional de Bases de Datos (RNBD) ante la Superintendencia de Industria y Comercio.
       </p>
       <div class="form-section-title" style="margin-top: 24px; margin-bottom: 12px;">
-        {{ icons.pin_location("", 20) }} 2. Datos que tratamos
+        {{ icons.pin_location("", 20) }} 2. Datos que se tratan
       </div>
       <ul style="margin-bottom: 20px; padding-left: 20px; color: var(--color-text-secondary);">
         <li style="margin-bottom: 8px;"><strong>Organizaciones y rescatistas:</strong> nombre, tipo, municipio, departamento, correo de contacto y, si se suministran, número de WhatsApp, enlace de contacto, descripción y logo.</li>
         <li style="margin-bottom: 8px;"><strong>Verificación:</strong> evidencia aportada, fecha y modalidad de la visita, nombre de la persona que visita, resultados y notas de la revisión.</li>
         <li style="margin-bottom: 8px;"><strong>Animales, jornadas y puntos fijos:</strong> datos del animal (incluido el microchip, si se registra), fotos, direcciones de las jornadas y sus coordenadas, requisitos y enlaces.</li>
         <li style="margin-bottom: 8px;"><strong>Fotos y logos:</strong> se convierten antes de guardarse y se eliminan sus metadatos, incluida la ubicación GPS. Lo que se vea en la imagen no se altera.</li>
-        <li style="margin-bottom: 8px;"><strong>Reportes de la comunidad:</strong> tipo de reporte, nota escrita libremente y fecha. No pedimos nombre ni correo. La nota se muestra públicamente, así que no incluyas en ella datos personales.</li>
-        <li style="margin-bottom: 8px;"><strong>Votos sobre reportes:</strong> para contar un voto por red y navegador guardamos un resumen criptográfico con clave del prefijo de la red (/24 en IPv4 o /64 en IPv6) y otro del identificador de la cookie de votante. No guardamos la dirección IP en esos registros. El resumen permanece igual en el tiempo para un mismo reporte, por lo que es un dato seudonimizado y no anónimo.</li>
+        <li style="margin-bottom: 8px;"><strong>Reportes de la comunidad:</strong> tipo de reporte, nota escrita libremente y fecha. No se pide nombre ni correo. La nota se muestra públicamente, así que no incluyas en ella datos personales.</li>
+        <li style="margin-bottom: 8px;"><strong>Votos sobre reportes:</strong> para contar un voto por red y navegador se guarda un resumen criptográfico con clave del prefijo de la red (/24 en IPv4 o /64 en IPv6) y otro del identificador de la cookie de votante. No se guarda la dirección IP en esos registros. El resumen permanece igual en el tiempo para un mismo reporte, por lo que es un dato seudonimizado y no anónimo.</li>
         <li style="margin-bottom: 8px;"><strong>Límites de uso:</strong> para frenar abusos se guardan temporalmente resúmenes criptográficos de la dirección IP o de la red y del correo que pide acceso, además del identificador de votante al enviar un reporte. Se conservan entre un minuto y una hora.</li>
         <li style="margin-bottom: 8px;"><strong>Enlaces enviados por correo:</strong> finalidad, registro al que corresponden, vencimiento y fecha de uso.</li>
         <li style="margin-bottom: 8px;"><strong>Panel de organizaciones:</strong> registro de auditoría con la organización, la acción, el registro afectado y la fecha.</li>
@@ -77,7 +77,7 @@
         <li style="margin-bottom: 8px;"><strong>Cloudflare Turnstile</strong> (protección de formularios): su código se carga en las páginas del sitio, salvo las que se abren desde un enlace enviado por correo, y recibe tu dirección IP y datos del navegador.</li>
         <li style="margin-bottom: 8px;"><strong>Cloudflare R2</strong> (almacenamiento): guarda las fotos y los logos publicados, y tu navegador los carga desde sus servidores, que reciben tu dirección IP.</li>
         <li style="margin-bottom: 8px;">{% if settings.EMAIL_PROVIDER == "resend" %}<strong>Resend</strong> (envío de correo){% else %}<strong>Proveedor de correo SMTP</strong> (envío de correo){% endif %}: recibe la dirección de destino y el contenido del mensaje.</li>
-        <li style="margin-bottom: 8px;"><strong>OpenStreetMap</strong>: tu navegador carga los mapas desde sus servidores, que reciben tu dirección IP, y le enviamos las direcciones de las jornadas y puntos fijos para ubicarlas (servicio Nominatim).</li>
+        <li style="margin-bottom: 8px;"><strong>OpenStreetMap</strong>: tu navegador carga los mapas desde sus servidores, que reciben tu dirección IP, y se le envían las direcciones de las jornadas y puntos fijos para ubicarlas (servicio Nominatim).</li>
       </ul>
       {% if settings.PLAUSIBLE_DOMAIN and settings.PLAUSIBLE_URL %}
       <p style="margin-bottom: 12px; color: var(--color-text-secondary);">
@@ -118,7 +118,7 @@
         {{ icons.shield_check("", 20) }} 9. Menores de edad
       </div>
       <p style="margin-bottom: 12px; color: var(--color-text-secondary);">
-        Las organizaciones son registradas por personas mayores de 18 años. SOS Animales no recopila datos personales de menores de edad; si detectas que un menor nos suministró datos, escríbenos a <a href="mailto:info@developmi.com">info@developmi.com</a> y los eliminaremos.
+        Las organizaciones son registradas por personas mayores de 18 años. SOS Animales no recopila datos personales de menores de edad; si detectas que un menor suministró datos, escribe a <a href="mailto:info@developmi.com">info@developmi.com</a> y se eliminarán.
       </p>
 
       <div style="background-color: var(--color-bg-alt); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 16px 20px; margin-top: 24px; margin-bottom: 24px;">

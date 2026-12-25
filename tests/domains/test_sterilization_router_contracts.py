@@ -207,7 +207,7 @@ async def test_post_new_campaign_success_without_geocoding(
 
     assert response.status_code == 200
     assert "¡Jornada Publicada!" in response.text
-    assert "⚠️ No pudimos ubicar la dirección exacta." in response.text
+    assert "⚠️ No fue posible ubicar la dirección exacta." in response.text
 
 
 @pytest.mark.asyncio

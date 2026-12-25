@@ -227,7 +227,7 @@ async def test_get_animals_list_empty_results_renders_empty_state(
     response = await app_client.get("/animals/list?municipality=PuebloInexistente999")
     assert response.status_code == 200
     assert "empty-state" in response.text
-    assert "No encontramos peluditos con esos filtros" in response.text
+    assert "No hay peluditos con esos filtros" in response.text
 
 
 @pytest.mark.asyncio

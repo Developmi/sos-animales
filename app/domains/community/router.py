@@ -108,7 +108,7 @@ async def post_update(
     except Exception as e:
         logger.warning("Community report rejected", exc_info=True)
         message = public_message(
-            e, "No pudimos registrar el reporte. Revisa los datos."
+            e, "No fue posible registrar el reporte. Revisa los datos."
         )
         return HTMLResponse(
             content=Markup(

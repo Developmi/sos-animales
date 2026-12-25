@@ -40,7 +40,7 @@ test("registration with a refused Turnstile token: 403, nothing stored, no mail"
     form: form({ name: "Bot Fundación", type: "community", municipality: "Medellín", department: "Antioquia", contact_email: "bot@sos-e2e.com", accept_terms: "true" }),
   });
   expect(res.status()).toBe(403);
-  expect(await res.text()).toContain("No pudimos verificar que eres una persona");
+  expect(await res.text()).toContain("No fue posible verificar que eres una persona");
   expect(sql("SELECT count(*) FROM sources WHERE name='Bot Fundación'")).toBe("0");
   await new Promise((r) => setTimeout(r, 500));
   expect(await mailCount()).toBe(mails);

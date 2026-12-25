@@ -68,7 +68,7 @@ async def request_access(
         return message(
             request,
             "Acceso no disponible",
-            "No podemos enviar enlaces en este momento. Intenta más tarde.",
+            "No es posible enviar enlaces en este momento. Intenta más tarde.",
             503,
         )
     if not allowed:
@@ -86,7 +86,7 @@ async def request_access(
     return message(
         request,
         "Revisa tu correo",
-        "Si el correo pertenece a una organización verificada, enviamos un enlace "
+        "Si el correo pertenece a una organización verificada, llegará un enlace "
         "de acceso. Vence en 15 minutos.",
     )
 
