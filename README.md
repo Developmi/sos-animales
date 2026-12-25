@@ -323,7 +323,7 @@ The root [`.env.example`](./.env.example) file is the **Single Source of Truth (
 | **Security & Auth** | `ADMIN_PASSWORD_HASH` | `generate_with_uv_run_python_scripts_hash_admin_py` | Yes | Bcrypt hash of the administrator password |
 | **Security & Auth** | `JWT_SECRET` | `replace-with-a-random-secret-key-at-least-32-chars` | Yes (production: 32+ random characters, not the example, different from `SECRET_KEY`) | Secret key used to sign and verify `HS256` admin JWT cookies |
 | **Security & Auth** | `JWT_EXPIRE_MINUTES` | `480` | No | Administrator JWT session lifetime in minutes |
-| **Security & Auth** | `TRUSTED_PROXY_IPS` | `127.0.0.1,::1,100.64.0.0/10,172.16.0.0/12` | No | Comma-separated trusted reverse proxy IPs or CIDR ranges |
+| **Security & Auth** | `TRUSTED_PROXY_IPS` | `127.0.0.1,::1,100.64.0.0/10,172.16.0.0/12` | No | Comma-separated trusted reverse proxy IPs or CIDR ranges. Must include the network of the bundled proxy (the default covers Docker bridge networks), otherwise the visitor address in `X-Forwarded-For` is ignored. The origin itself must only be reachable through Cloudflare or the tunnel; that is a deployment concern, not configured here |
 | **Governance** | `COMMUNITY_VOTE_THRESHOLD` | `5` | Yes | Minimum community votes required to override official status |
 | **Governance** | `FRESHNESS_DAYS` | `5` | No | Days before an unconfirmed record displays a staleness warning |
 | **Governance** | `FRESHNESS_HIDE_DAYS` | `15` | No | Days before an unconfirmed record is hidden (must be `> FRESHNESS_DAYS`) |

@@ -60,6 +60,14 @@ When deploying behind Tailscale on a private VPS:
 1. Ensure `ports: - "127.0.0.1:80:80"` (or your Tailscale interface IP) is bound to prevent unwanted public access.
 2. Caddy automatically passes the client IP through `X-Forwarded-For`, which FastAPI uses for its daily-salted HMAC privacy hashing and voting rate limiting.
 
+## Visitor address behind Cloudflare
+
+Cloudflare terminates TLS and forwards each request from one of its edge addresses, shared by many visitors. Caddy trusts `CF-Connecting-IP` only when the connection comes from one of the networks in `cloudflare-ips.caddy` (fetched from https://www.cloudflare.com/ips-v4 and https://www.cloudflare.com/ips-v6; refresh the file and its date comment when Cloudflare changes the list). From any other source the header is ignored and the socket address is used.
+
+The resolved `{client_ip}` is the key of the rate limit and the value sent to the app in `X-Forwarded-For` and `X-Real-IP`. The app takes it from `X-Forwarded-For` only when the proxy's own address is inside `TRUSTED_PROXY_IPS`: the default (`127.0.0.1,::1,100.64.0.0/10,172.16.0.0/12`) covers the Docker bridge networks used by `docker-compose.yml`; if the proxy runs somewhere else, add its network there.
+
+This only holds if the origin accepts connections from Cloudflare (or a tunnel) and from nobody else. Closing the origin to Cloudflare is part of the deployment and the infrastructure code, not of this repository: without it anyone can reach the proxy directly and the rate limit falls back to the socket address, which is safe but coarse.
+
 ## Metrics
 
 The application serves Prometheus metrics on `METRICS_PORT` (9100 by default), a separate port that this proxy does not publish. Keep it that way: scraping over the private network is configured in the private infrastructure repository.

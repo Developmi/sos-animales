@@ -7,6 +7,15 @@
     order coraza_waf first
     order rate_limit before basicauth
 
+    # Behind Cloudflare the socket address is a Cloudflare edge node shared by many visitors.
+    # Caddy trusts CF-Connecting-IP only from the networks in the imported file (the tests swap it
+    # through CLIENT_IP_TRUSTED_FILE); from any other source the header is ignored and {client_ip}
+    # is the socket address.
+    servers {
+        import {$CLIENT_IP_TRUSTED_FILE:/etc/caddy/cloudflare-ips.caddy}
+        client_ip_headers CF-Connecting-IP
+    }
+
     log {
         output stdout
         format json
@@ -58,7 +67,7 @@
 (rate_limiting) {
     rate_limit {
         zone general {
-            key {remote_host}
+            key {client_ip}
             events 120
             window 1m
         }
@@ -99,8 +108,8 @@
     # Reverse proxy to FastAPI application container
     reverse_proxy {$UPSTREAM_HOST:web:8000} {
         header_up Host {host}
-        header_up X-Real-IP {remote_host}
-        header_up X-Forwarded-For {remote_host}
+        header_up X-Real-IP {client_ip}
+        header_up X-Forwarded-For {client_ip}
         header_up X-Forwarded-Proto {scheme}
 
         # Resilient timeouts
