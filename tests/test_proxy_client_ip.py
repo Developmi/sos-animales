@@ -59,8 +59,23 @@ def test_upload_limits_fit_a_form_with_all_its_photos() -> None:
     from app.shared.media import MAX_INPUT_BYTES
 
     text = CADDYFILE.read_text()
-    caddy = _bytes(re.search(r"max_size\s+(\S+)", text).group(1))  # type: ignore[union-attr]
+    caddy = max(_bytes(value) for value in re.findall(r"max_size\s+(\S+)", text))
     coraza = int(re.search(r"SecRequestBodyLimit\s+(\d+)", text).group(1))  # type: ignore[union-attr]
     assert caddy > MAX_PHOTOS * MAX_INPUT_BYTES
     # Caddy must cut first, so the oversized request gets a quick 413
     assert coraza > caddy
+
+
+def test_checks_that_must_precede_the_waf_sit_in_a_route_before_it() -> None:
+    """`order coraza_waf first` runs the WAF ahead of loose directives; only a route keeps the written order."""
+    text = CADDYFILE.read_text()
+    site = text[text.index(":80 {") :]
+    route = site[site.index("route {") :]
+    waf = route.index("import waf")
+    for before in (
+        "respond @sensitive_paths",
+        "respond @unexpected_body",
+        "request_body",
+    ):
+        assert 0 <= route.index(before) < waf, before
+    assert "import waf" not in site[: site.index("route {")]

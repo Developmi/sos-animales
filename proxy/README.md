@@ -6,6 +6,7 @@ Hardened perimeter reverse proxy for SOS Animales based on the official [Develop
 
 - **OWASP Coraza WAF & CRS v4:** Pre-configured in `DetectionOnly` mode for zero-impact deployment and threat profiling.
 - **Multipart Photo Uploads:** Supports animal rescue and profile photo uploads up to 27 MiB per request (5 photos of 5 MiB per form) without body truncation or false positives. Caddy cuts first with a quick 413 (`request_body max_size 27MiB`); the Coraza `SecRequestBodyLimit` (29360128 bytes) sits just above it.
+- **Body type and size checks before the WAF:** a `route` in the site block runs, in this order, the rate limit, the 403 for sensitive paths, a 415 for POST/PUT/PATCH bodies that are not `multipart/form-data` or `application/x-www-form-urlencoded` (octet-stream, text, JSON, no Content-Type), and the body limits (256 KiB, 27 MiB on `/panel/animales*` and `/panel/perfil` multipart), and only then the WAF. It must be a `route`: the global `order coraza_waf first` would otherwise make Coraza buffer and inspect the whole body first, and a 3 MB octet-stream body cost 47 s of CPU and a 26 MiB one exhausted 1 GiB of memory. Run the proxy container with a memory and CPU limit as well.
 - **Content Security Policy (CSP):** Zero-CDN hardened perimeter for SOS Animales frontend:
   - HTMX (Self-hosted `/static/js/vendor/htmx.min.js`)
   - Leaflet maps (Self-hosted `/static/js/vendor/leaflet.js` & `/static/css/vendor/leaflet.css`)
