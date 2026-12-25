@@ -14,7 +14,7 @@
 If you discover a security vulnerability in this project, please report it privately via one of these channels:
 
 - **GitHub Security Advisories:** [Report a vulnerability](https://github.com/Developmi/sos-animales/security/advisories/new)
-- **Security Email:** `security@developmi.com` — please keep the details out of public channels.
+- **Security Email:** `security@sosanimales.app` — please keep the details out of public channels.
 
 Include in your report:
 - Description of the vulnerability and its potential impact.

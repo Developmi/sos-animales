@@ -39,7 +39,7 @@ async def test_legal_data_processing_returns_200(client: AsyncClient) -> None:
     text = response.text
     assert "datos personales" in text.lower()
     assert "Miguel Ángel Lozano Aguilar" in text
-    assert "miguel@developmi.com" in text
+    assert "miguel@sosanimales.app" in text
     assert "31 de diciembre de 2026" in text
 
 
@@ -156,8 +156,8 @@ async def test_privacy_policy_names_processors_and_the_voter_digest(
         "Superintendencia de Industria y Comercio",
         "GPS",
         "Miguel Ángel Lozano Aguilar",
-        "miguel@developmi.com",
-        "security@developmi.com",
+        "miguel@sosanimales.app",
+        "security@sosanimales.app",
         "Oracle Cloud Infrastructure",
         "90 días",
         "31 de diciembre de 2026",

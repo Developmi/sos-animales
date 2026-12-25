@@ -71,8 +71,8 @@ def test_legal_pages_do_not_present_a_company_behind_the_project(name: str) -> N
 def test_the_policy_names_a_person_and_the_two_contact_channels() -> None:
     text = (LEGAL / "privacy_policy.html").read_text(encoding="utf-8")
     assert "persona natural" in text
-    assert "mailto:info@developmi.com" in text
-    assert "mailto:security@developmi.com" in text
+    assert "mailto:info@sosanimales.app" in text
+    assert "mailto:security@sosanimales.app" in text
 
 
 # Street words and numbering marks of a Colombian address, or a postal code

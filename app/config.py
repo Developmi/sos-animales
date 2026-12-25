@@ -64,7 +64,7 @@ class Settings(BaseSettings):
     # Sender address; required in production, there is no default domain
     FROM_EMAIL: str = ""
     # Contact shown to OpenStreetMap Nominatim in the User-Agent (its usage policy asks for one)
-    NOMINATIM_CONTACT: str = "info@developmi.com"
+    NOMINATIM_CONTACT: str = "info@sosanimales.app"
 
     # Cloudflare Turnstile; the defaults are Cloudflare's always-pass test keys
     TURNSTILE_SITE_KEY: str | None = "1x00000000000000000000AA"

@@ -104,7 +104,7 @@ async def test_about_page_names_the_person_and_one_contact(
 ) -> None:
     text = await about(client)
     assert "Miguel Ángel Lozano Aguilar" in text
-    assert "info@developmi.com" in text
+    assert "info@sosanimales.app" in text
     assert "/legal/privacy" in text
     assert not re.search(r"\b3\d{9}\b", text)
 

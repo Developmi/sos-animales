@@ -333,7 +333,7 @@ The root [`.env.example`](./.env.example) file is the **Single Source of Truth (
 | **Email** | `SMTP_USER` | _(empty in template)_ | Yes (`smtp`) | SMTP authentication username |
 | **Email** | `SMTP_PASSWORD` | _(empty in template)_ | Yes (`smtp`) | SMTP authentication password or app password |
 | **Email** | `FROM_EMAIL` | _(empty in template)_ | Yes (production refuses to start without a real domain) | Sender email address for notifications. Launch value: `noreply@sosanimales.app` (Resend verifies the sosanimales.app domain through DNS) |
-| **Email** | `NOMINATIM_CONTACT` | `info@developmi.com` | No | Contact placed in the User-Agent sent to OpenStreetMap Nominatim |
+| **Email** | `NOMINATIM_CONTACT` | `info@sosanimales.app` | No | Contact placed in the User-Agent sent to OpenStreetMap Nominatim |
 | **Email** | `RESEND_API_KEY` | _(empty in template)_ | Yes (`resend`) | Resend REST API key when `EMAIL_PROVIDER=resend` |
 | **Cloudflare R2** | `R2_ENDPOINT` | _(optional)_ | No | Cloudflare R2 S3-compatible endpoint URL |
 | **Cloudflare R2** | `R2_ACCESS_KEY_ID` | _(optional)_ | No | R2 API access key ID |
