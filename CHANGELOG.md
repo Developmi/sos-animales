@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Visible texts, emails and legal texts no longer use the first person plural (wording only: same promises, periods, data, rights and controller); the home page drops "national network" and "certified veterinarians", which the platform cannot back.
 - Privacy policy: Unsplash removed, R2 noted as serving photos to the browser, the retention of server and proxy logs set to 90 days and the controller's phone number shown only on the controller line.
 - Contact addresses (`security@`, `info@`, `miguel@`) are on `sosanimales.app`; a test keeps the previous mail and launch hosts out of the repository.
+- The image version label now follows `pyproject.toml` (it still said 1.4.0), a test keeps them in step, and the reverse-proxy runbook describes the Cloudflare and `TRUSTED_PROXY_IPS` setup.
 - Form controls use 16 px text and the media route answers 404 without a media directory and serves WebP as `image/webp`.
 
 ### Security
