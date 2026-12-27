@@ -142,10 +142,25 @@ jobs:
           output-file: sbom.cdx.json
           upload-artifact: false
 
-      - name: Vulnerability Scan pushed digest with Trivy + OpenVEX
+      - name: Vulnerability Scan pushed digest (linux/amd64) with Trivy + OpenVEX
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         env:
           TRIVY_VEX: vex/sos-animales-vex.json
+          # The action has no platform input; the digest is a multi-arch index, so each platform is scanned explicitly
+          TRIVY_PLATFORM: linux/amd64
+        with:
+          image-ref: ${{ steps.repo_name.outputs.image_name }}@${{ steps.push_image.outputs.digest }}
+          format: "table"
+          exit-code: "1"
+          ignore-unfixed: false
+          severity: "CRITICAL,HIGH"
+
+      - name: Vulnerability Scan pushed digest (linux/arm64) with Trivy + OpenVEX
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          TRIVY_VEX: vex/sos-animales-vex.json
+          # The action has no platform input; the digest is a multi-arch index, so each platform is scanned explicitly
+          TRIVY_PLATFORM: linux/arm64
         with:
           image-ref: ${{ steps.repo_name.outputs.image_name }}@${{ steps.push_image.outputs.digest }}
           format: "table"
