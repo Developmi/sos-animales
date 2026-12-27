@@ -12,7 +12,7 @@ import sys
 from collections.abc import Sequence
 
 from seed.colombia_geo import seed_colombia_geo
-from seed.demo_fixtures import seed_demo_fixtures
+from seed.demo_fixtures import refuse_in_production, seed_demo_fixtures
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
@@ -32,6 +32,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 async def async_main(argv: Sequence[str] | None = None) -> None:
     """Execute seed workflow according to CLI flags."""
     args = parse_args(argv)
+    if args.demo:
+        try:
+            refuse_in_production()
+        except RuntimeError as error:
+            sys.exit(str(error))
     await seed_colombia_geo()
     if args.demo:
         await seed_demo_fixtures()

@@ -9,6 +9,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import settings
 from app.database import AsyncSessionLocal
 from app.domains.sources.models import Source
 from app.domains.sterilization.models import Campaign
@@ -17,6 +18,7 @@ from app.domains.verification.tools import create_verification_request, schedule
 
 async def populate_demo_data(db: AsyncSession) -> None:
     """Insert synthetic demo shelters, campaigns, and verification visits (idempotent)."""
+    refuse_in_production()
     existing = await db.scalar(
         select(func.count(Campaign.id)).where(
             Campaign.title.ilike("%Jornada Zoonosis%")
@@ -102,8 +104,18 @@ async def populate_demo_data(db: AsyncSession) -> None:
     print("  ✅ Demo fixtures ready.")
 
 
+def refuse_in_production() -> None:
+    """Sample data must never reach a production database."""
+    if settings.APP_ENV == "production":
+        raise RuntimeError(
+            "Refusing to load demo fixtures with APP_ENV=production: "
+            "production only receives the official geographic catalog."
+        )
+
+
 async def seed_demo_fixtures() -> None:
     """Open an async session and populate synthetic demo fixtures for local development."""
+    refuse_in_production()
     async with AsyncSessionLocal() as db:
         print("\n🧪 Loading synthetic development demo fixtures...")
         await populate_demo_data(db)

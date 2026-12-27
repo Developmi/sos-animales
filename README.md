@@ -123,7 +123,9 @@ make logs
 The idempotent seed module (`seed/`) preloads static geographic datasets from `data/colombia/`:
 
 - **33 departments** and **1,123 municipalities** across Colombia.
-- **Demo dataset**: verified sterilization campaigns, foundations/shelters, adoptable animals, and veterinary verification visits.
+- **Demo dataset** (`python -m seed --demo`, development only): sample campaigns, shelters and verification visits. It refuses to run with `APP_ENV=production`.
+
+In production the seed only loads the official catalog by upserting it and never deletes or resets anything, so updates keep your data.
 
 To refresh the geographic JSON dataset from the open Colombia API (`api-colombia.com`):
 
