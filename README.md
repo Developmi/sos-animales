@@ -9,7 +9,7 @@ _National open-data platform connecting citizens, animal shelters, and veterinar
 [![Version](https://img.shields.io/github/v/tag/Developmi/sos-animales?style=for-the-badge)](https://github.com/Developmi/sos-animales/tags)
 ![Python](https://img.shields.io/badge/Python_|_3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI_|_0.138+-009688?style=for-the-badge&logo=fastapi&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL_|_17.4-336791?style=for-the-badge&logo=postgresql&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL_|_17.12-336791?style=for-the-badge&logo=postgresql&logoColor=white)
 ![Valkey](https://img.shields.io/badge/Valkey_|_8.0-FF4438?style=for-the-badge&logo=redis&logoColor=white)
 ![uv](https://img.shields.io/badge/uv_|_Package_Manager-DE5FE9?style=for-the-badge&logo=uv&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker_|_READY-2496ED?style=for-the-badge&logo=docker&logoColor=white)

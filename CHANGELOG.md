@@ -50,6 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The proxy answers 415 to bodies of an unexpected type and 413 to oversized ones before the WAF reads them; a single upload of a few MB could otherwise keep the WAF at full CPU.
 
 ### Dependencies
+- Base images: PostgreSQL 17.4 → 17.12 and Valkey 8.0.2 → 8.0.14 (Alpine, pinned by digest). Trivy HIGH/CRITICAL findings drop from 113 to 33 (all in the upstream image's own busybox and `gosu`, which our `user: 70:70` never runs) and from 27 to 0.
 - bcrypt 5.1.0, httpx 0.29.0, python-multipart 0.0.34, ruff 0.17.7.
 
 ## [1.4.0] - 2026-12-18
