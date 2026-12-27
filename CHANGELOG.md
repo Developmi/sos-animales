@@ -19,6 +19,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `vex/sos-animales-vex.json` is at version 7, with statements for the glibc and krb5 findings of the Debian 12 base image; review them before 2027-01-19.
 
 ### Added
+- Admin preview of any organization (any status) at `/admin/sources/{id}/preview`, with a banner, `noindex` and no caching; the "Ver" links open it.
+- One shared, styled layout for every transactional email (HTML and plain text, dark mode, no external resources); named sender "SOS Animales" and `Reply-To`; the admin notice carries the organization's data and a button to its preview.
+- Photo upload guides in every image field (formats, maximum weight, maximum number, recommended size, tips) read from one module (`app/shared/uploads.py`); with JavaScript, instant previews, refusal reasons, "hacer principal", remove, progress bar with cancel. Without JavaScript the forms work as before.
+- Field hints with the real validator limits across the panel forms, and a character counter on long texts.
+- A test that fails when a full page does not extend the site layout, and one that fails if the removed badges come back.
+- Organization cards in `/sources` show the logo and the organization's own description.
+- Real-browser spec for the guided upload (`e2e/tests/09-upload-guides.spec.ts`).
 - Read-only browser pass over a live site (`e2e/playwright.prod.config.ts`), and the staging suite accepts the CDN's `server` header while still rejecting software names and versions.
 - `/acerca` page explaining what the project is, how it works for people and organizations, what it is not and who is behind it, linked from the menu, the home page and the footer, with share metadata.
 - Minimum age: the registration checkbox and the terms and privacy texts state that organizations are registered by people of at least 18 years and that no data from minors is collected.
@@ -30,12 +37,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Read-only Playwright variant for a deployed server (`e2e/playwright.staging.config.ts`).
 - Secrets can be read from files in `/run/secrets` (one per variable name) when that directory exists; environment variables and `.env` still take priority.
 
+
 ### Fixed
+- A spent or expired panel login link no longer says "Ir al panel" to anyone: the same organization's session goes to the panel with a notice, another organization's session is offered a sign-out, and nobody else is offered a new link.
 - Photo storage that does not answer gives a clear 503 message inside the form instead of a generic 500; `/robots.txt` and `/sitemap.xml` now exist, built from `BASE_URL` with public pages and active animals only.
 - Behind a TLS terminator the proxy no longer overwrites `X-Forwarded-Proto`, so absolute URLs, static assets and the admin cookie use https.
 - Forms refused by the server (Turnstile, rate limit, validation, mail failure) now show their message inside the form; HTMX does not swap 4xx responses by default.
 
 ### Changed
+- The panel pages (dashboard, animal, campaign, profile, access, renewal, notices) use the site design.
+- 404, 500 and generic error pages use the site layout (header, footer, styles) instead of a bare page.
+- Visitor comments on community reports are no longer shown on public pages, on the review page or in emails: the reason and the vote count show at once and a "Comentario en revisión" label stands in for the text. Comments are limited to 500 characters (form counter, schema and data layer) and stay stored.
+- The thank-you after a report says what happens next: comment review, notice to the organization at the vote threshold and automatic application after 72 hours.
+- Place names are written once the same way everywhere (`Bogotá, D.C.`, connectors in lowercase).
+- Spanish texts of the 404 and 500 pages use neutral Spanish.
 - The home page shows the next published campaign (or a neutral message when there is none) instead of a fixed date, and every public "publish a campaign" link leads to the organization panel, where campaigns are published; the admin form and its permissions are unchanged.
 - Visible texts, emails and legal texts no longer use the first person plural (wording only: same promises, periods, data, rights and controller); the home page drops "national network" and "certified veterinarians", which the platform cannot back.
 - Privacy policy: Unsplash removed, R2 noted as serving photos to the browser, the retention of server and proxy logs set to 90 days and the controller's phone number shown only on the controller line.
@@ -60,6 +75,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Dependencies
 - Base images: PostgreSQL 17.4 → 17.12 and Valkey 8.0.2 → 8.0.14 (Alpine, pinned by digest). Trivy HIGH/CRITICAL findings drop from 113 to 33 (all in the upstream image's own busybox and `gosu`, which our `user: 70:70` never runs) and from 27 to 0; the remaining ones are documented in `docs/security/accepted-risks.md`, to be reviewed by 2027-01-19.
 - bcrypt 5.1.0, httpx 0.29.0, python-multipart 0.0.34, ruff 0.17.7.
+
+### Removed
+- The "OFICIAL" badge next to the logo and the "Proyecto Soberano" line in the footer; "Oficial Verificada" labels now read "Verificada".
 
 ## [1.4.0] - 2026-12-18
 
