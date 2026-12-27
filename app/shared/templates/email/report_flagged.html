@@ -1,5 +1,11 @@
-<p>Hola,</p>
-<p>La comunidad de SOS Animales reportó sobre <strong>{{ name }}</strong>: {{ label }}.</p>
-<p><a href="{{ link }}">Revisar el reporte</a> (enlace de un solo uso, válido por 72 horas).</p>
-<p>Si no respondes en ese plazo, el cambio se aplica automáticamente.</p>
-<p>SOS Animales Colombia</p>
+{% extends "_layout.html" %}
+{% set heading = "Hay un reporte sobre " ~ name ~ "" %}
+{% set preheader = "Confírmalo o descártalo en las próximas 72 horas." %}
+{% set why = "eres el contacto de la organización que publicó a " ~ name ~ " en SOS Animales." %}
+{% set button_label = "Revisar el reporte" %}
+{% block content %}
+<p style="margin:0 0 12px 0;">Hola,</p>
+<p style="margin:0 0 12px 0;">La comunidad reportó sobre <strong>{{ name }}</strong>: {{ label }}.</p>
+<p style="margin:0 0 12px 0;">Revisa el reporte y confírmalo o descártalo. El enlace es de un solo uso y vale por 72 horas.</p>
+<p style="margin:0;">Si no respondes en ese plazo, el cambio se aplica automáticamente.</p>
+{% endblock %}

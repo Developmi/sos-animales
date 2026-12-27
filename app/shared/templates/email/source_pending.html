@@ -1,2 +1,9 @@
-<p>La organización <strong>{{ name }}</strong> confirmó su correo y espera validación.</p>
-<p><a href="{{ link }}">Ver las pendientes</a></p>
+{% extends "_layout.html" %}
+{% set heading = "Una organización espera validación" %}
+{% set preheader = "" ~ name ~ " confirmó su correo." %}
+{% set why = "eres administrador de SOS Animales y hay una organización nueva en la cola de validación." %}
+{% set button_label = "Ver las pendientes" %}
+{% block content %}
+<p style="margin:0 0 12px 0;">La organización <strong>{{ name }}</strong> confirmó su correo y espera validación.</p>
+<p style="margin:0;">Revisa los datos que envió y apruébala o recházala con un motivo.</p>
+{% endblock %}

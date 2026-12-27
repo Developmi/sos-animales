@@ -1,8 +1,9 @@
-Hola, {{ name }}.
+{% extends "_layout.txt" %}
+{% set heading = "Tu organización fue verificada" %}
+{% set why = "esta dirección es el contacto de " ~ name ~ " en SOS Animales." %}
+{% set button_label = "Pedir mi enlace de acceso" %}
+{% block content %}Hola, {{ name }}.
 
 Tu organización fue verificada y ya aparece en el directorio de SOS Animales.
 
-Para publicar animales y jornadas, pide un enlace de acceso a tu panel con este mismo correo:
-{{ link }}
-
-SOS Animales Colombia
+Para publicar animales y jornadas, pide un enlace de acceso a tu panel con este mismo correo.{% endblock %}

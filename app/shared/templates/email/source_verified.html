@@ -1,4 +1,10 @@
-<p>Hola, {{ name }}.</p>
-<p>Tu organización fue verificada y ya aparece en el directorio de SOS Animales.</p>
-<p>Para publicar animales y jornadas, <a href="{{ link }}">pide un enlace de acceso a tu panel</a> con este mismo correo.</p>
-<p>SOS Animales Colombia</p>
+{% extends "_layout.html" %}
+{% set heading = "Tu organización fue verificada" %}
+{% set preheader = "" ~ name ~ " ya aparece en el directorio de SOS Animales." %}
+{% set why = "esta dirección es el contacto de " ~ name ~ " en SOS Animales." %}
+{% set button_label = "Pedir mi enlace de acceso" %}
+{% block content %}
+<p style="margin:0 0 12px 0;">Hola, {{ name }}.</p>
+<p style="margin:0 0 12px 0;">Tu organización fue verificada y ya aparece en el directorio de SOS Animales.</p>
+<p style="margin:0;">Para publicar animales y jornadas, pide un enlace de acceso a tu panel con este mismo correo.</p>
+{% endblock %}

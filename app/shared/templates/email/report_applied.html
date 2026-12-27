@@ -1,4 +1,9 @@
-<p>Hola,</p>
-<p>El reporte sobre <strong>{{ name }}</strong> ({{ label }}) no tuvo respuesta en 72 horas y se aplicó automáticamente.</p>
-<p>Si el cambio no es correcto, corrígelo desde el panel o escribe a la administración.</p>
-<p>SOS Animales Colombia</p>
+{% extends "_layout.html" %}
+{% set heading = "Se aplicó un reporte sobre " ~ name ~ "" %}
+{% set preheader = "No hubo respuesta en 72 horas." %}
+{% set why = "eres el contacto de la organización que publicó a " ~ name ~ " en SOS Animales." %}
+{% block content %}
+<p style="margin:0 0 12px 0;">Hola,</p>
+<p style="margin:0 0 12px 0;">El reporte sobre <strong>{{ name }}</strong> ({{ label }}) no tuvo respuesta en 72 horas y se aplicó automáticamente.</p>
+<p style="margin:0;">Si el cambio no es correcto, corrígelo desde tu panel o escribe a la administración.</p>
+{% endblock %}

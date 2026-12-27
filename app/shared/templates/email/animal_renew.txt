@@ -1,10 +1,11 @@
-Hola, {{ name }}.
+{% extends "_layout.txt" %}
+{% set heading = "La publicación de " ~ animal ~ " vence pronto" %}
+{% set why = "" ~ name ~ " publicó a " ~ animal ~ " en SOS Animales con esta dirección de contacto." %}
+{% set button_label = "Renovar la publicación" %}
+{% block content %}Hola, {{ name }}.
 
-La publicación de {{ animal }} en SOS Animales vence el {{ expires }}.
+La publicación de {{ animal }} vence el {{ expires }}. Si sigue en adopción, renuévala en el enlace de abajo.
 
-Si sigue en adopción, renuévala en este enlace, válido por 7 días y de un solo uso:
-{{ link }}
+El enlace es de un solo uso y vale por 7 días.
 
-Si no la renuevas, deja de aparecer en el catálogo público. Desde tu panel puedes volver a publicarla.
-
-SOS Animales Colombia
+Si no la renuevas, deja de aparecer en el catálogo público. Desde tu panel puedes volver a publicarla.{% endblock %}

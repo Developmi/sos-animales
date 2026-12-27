@@ -1,4 +1,9 @@
-<p>Hola,</p>
-<p><strong>{{ source }}</strong> publicó la jornada "{{ title }}" desde su panel.</p>
-<p><a href="{{ link }}">Ver la jornada</a></p>
-<p>SOS Animales Colombia</p>
+{% extends "_layout.html" %}
+{% set heading = "Nueva jornada publicada" %}
+{% set preheader = "" ~ source ~ " publicó \"" ~ title ~ "\"." %}
+{% set why = "eres administrador de SOS Animales y una organización publicó una jornada." %}
+{% set button_label = "Ver la jornada" %}
+{% block content %}
+<p style="margin:0 0 12px 0;">Hola,</p>
+<p style="margin:0;"><strong>{{ source }}</strong> publicó la jornada «{{ title }}» desde su panel.</p>
+{% endblock %}

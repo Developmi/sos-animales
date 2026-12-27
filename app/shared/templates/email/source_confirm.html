@@ -1,5 +1,10 @@
-<p>Hola,</p>
-<p>Se recibió el registro de tu organización en SOS Animales.</p>
-<p><a href="{{ link }}">Confirmar el correo</a> (enlace de un solo uso, válido por 48 horas).</p>
-<p>Si no hiciste este registro, ignora este mensaje.</p>
-<p>SOS Animales Colombia</p>
+{% extends "_layout.html" %}
+{% set heading = "Confirma el correo de tu organización" %}
+{% set preheader = "Un paso más para completar el registro en SOS Animales." %}
+{% set why = "alguien registró esta dirección como contacto de una organización en SOS Animales. Si no fuiste tú, ignora este correo y no pasará nada." %}
+{% set button_label = "Confirmar mi correo" %}
+{% block content %}
+<p style="margin:0 0 12px 0;">Hola,</p>
+<p style="margin:0 0 12px 0;">Se recibió el registro de tu organización en SOS Animales. Confirma tu correo para que un administrador pueda validarla.</p>
+<p style="margin:0;">El enlace es de un solo uso y vale por 48 horas.</p>
+{% endblock %}

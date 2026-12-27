@@ -1,4 +1,9 @@
-<p>Hola, {{ name }}.</p>
-<p>No fue posible verificar tu organización en SOS Animales. Motivo:</p>
-<p>{{ reason }}</p>
-<p>SOS Animales Colombia</p>
+{% extends "_layout.html" %}
+{% set heading = "No fue posible verificar tu organización" %}
+{% set preheader = "Revisa el motivo y vuelve a registrarla si quieres." %}
+{% set why = "esta dirección es el contacto de " ~ name ~ " en SOS Animales." %}
+{% block content %}
+<p style="margin:0 0 12px 0;">Hola, {{ name }}.</p>
+<p style="margin:0 0 12px 0;">No fue posible verificar tu organización en SOS Animales. Este es el motivo:</p>
+<p style="margin:0;padding:12px 16px;border-left:4px solid #BE123C;background-color:#FFF1F2;color:#0F172A;">{{ reason }}</p>
+{% endblock %}

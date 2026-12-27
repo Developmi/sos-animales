@@ -1,9 +1,9 @@
-Hola,
+{% extends "_layout.txt" %}
+{% set heading = "Tu enlace de acceso al panel" %}
+{% set why = "alguien pidió un enlace de acceso al panel de " ~ name ~ " con esta dirección. Si no fuiste tú, ignora este correo: sin el enlace nadie puede entrar." %}
+{% set button_label = "Entrar al panel" %}
+{% block content %}Hola,
 
-Este es el enlace de acceso al panel de {{ name }} en SOS Animales:
+Este es el enlace de acceso al panel de {{ name }}.
 
-{{ link }}
-
-Sirve una sola vez y vence en 15 minutos. Si no lo pediste, ignora este mensaje.
-
-SOS Animales Colombia
+Sirve una sola vez y vence en 15 minutos.{% endblock %}

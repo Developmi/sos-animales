@@ -1,8 +1,9 @@
-Hola,
+{% extends "_layout.txt" %}
+{% set heading = "Confirma el correo de tu organización" %}
+{% set why = "alguien registró esta dirección como contacto de una organización en SOS Animales. Si no fuiste tú, ignora este correo y no pasará nada." %}
+{% set button_label = "Confirmar mi correo" %}
+{% block content %}Hola,
 
-Se recibió el registro de tu organización en SOS Animales. Confirma el correo en este enlace, válido por 48 horas y de un solo uso:
-{{ link }}
+Se recibió el registro de tu organización en SOS Animales. Confirma tu correo para que un administrador pueda validarla.
 
-Si no hiciste este registro, ignora este mensaje.
-
-SOS Animales Colombia
+El enlace es de un solo uso y vale por 48 horas.{% endblock %}

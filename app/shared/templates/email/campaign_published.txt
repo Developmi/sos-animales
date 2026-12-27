@@ -1,7 +1,7 @@
-Hola,
+{% extends "_layout.txt" %}
+{% set heading = "Nueva jornada publicada" %}
+{% set why = "eres administrador de SOS Animales y una organización publicó una jornada." %}
+{% set button_label = "Ver la jornada" %}
+{% block content %}Hola,
 
-{{ source }} publicó la jornada "{{ title }}" desde su panel:
-
-{{ link }}
-
-SOS Animales Colombia
+{{ source }} publicó la jornada «{{ title }}» desde su panel.{% endblock %}
