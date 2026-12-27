@@ -79,3 +79,11 @@ def test_checks_that_must_precede_the_waf_sit_in_a_route_before_it() -> None:
     ):
         assert 0 <= route.index(before) < waf, before
     assert "import waf" not in site[: site.index("route {")]
+
+
+def test_proxy_does_not_overwrite_the_forwarded_scheme_with_its_own() -> None:
+    """The proxy listens on plain HTTP behind TLS: `{scheme}` would always say http and the app would
+    build http:// links (blocked as mixed content). Caddy's default keeps X-Forwarded-Proto from
+    trusted proxies and sets its own for anyone else."""
+    text = CADDYFILE.read_text()
+    assert not re.search(r"header_up\s+X-Forwarded-Proto", text)

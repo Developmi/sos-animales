@@ -1,0 +1,136 @@
+# Production-like stack for the Playwright suite: every service is ephemeral and local.
+# The app image runs with APP_ENV=production behind the production proxy image; Postgres and Valkey
+# use the same pinned images and options as the production compose file. Start it with `make e2e-prodlike`
+# (see prodlike/up.sh); nothing here is a real secret.
+name: sos_prodlike
+x-no-new-privs: &hardened
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+
+services:
+  db:
+    image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    container_name: sos_prodlike_db
+    <<: *hardened
+    user: "70:70"
+    read_only: true
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: sos_animales
+    tmpfs:
+      - /var/lib/postgresql/data:rw,uid=70,gid=70,mode=0700,size=512m
+      - /run/postgresql:rw,uid=70,gid=70
+      - /tmp:rw,noexec,nosuid,nodev,size=64m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d sos_animales"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    networks: [lan]
+
+  valkey:
+    image: valkey/valkey:8.0.14-alpine@sha256:7b26010f29512ef45b2b99dffe25714d79a9db2e47337b87e2243faef6b5f286
+    container_name: sos_prodlike_valkey
+    <<: *hardened
+    user: "1000:1000"
+    read_only: true
+    command: ["valkey-server", "--save", "", "--appendonly", "no", "--protected-mode", "no", "--requirepass", "${VALKEY_PASSWORD}"]
+    tmpfs:
+      - /data:rw,noexec,nosuid,nodev,size=64m
+      - /tmp:rw,noexec,nosuid,nodev,size=32m
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli -a \"${VALKEY_PASSWORD}\" --no-auth-warning ping | grep -q PONG"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    networks: [lan]
+
+  # S3-compatible stand-in for Cloudflare R2 (MinIO's community images and repository are discontinued).
+  s3:
+    image: rustfs/rustfs:1.1.0@sha256:2b7ab5b97481d4670de29826b09999ec809ad94e1825cec39642023477742620
+    container_name: sos_prodlike_s3
+    <<: *hardened
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY}
+    tmpfs:
+      - /data:rw,uid=10001,gid=10001
+      - /logs:rw,uid=10001,gid=10001
+    networks: [lan]
+
+  mailpit:
+    image: axllent/mailpit:latest@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    container_name: sos_prodlike_mailpit
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+    ports: ["127.0.0.1:8025:8025"]
+    networks: [lan]
+
+  # Plays challenges.cloudflare.com/turnstile/v0/siteverify: token "pass" succeeds, anything else fails.
+  turnstile:
+    image: sos-animales:e2e
+    container_name: sos_prodlike_turnstile
+    <<: *hardened
+    read_only: true
+    entrypoint: ["python", "/stub/turnstile_stub.py"]
+    volumes: ["./turnstile_stub.py:/stub/turnstile_stub.py:ro"]
+    healthcheck:
+      disable: true # the app image checks /health/live, which the stub does not serve
+    networks: [lan]
+
+  web:
+    image: sos-animales:e2e # docker build -t sos-animales:e2e .
+    container_name: sos_prodlike_web
+    <<: *hardened
+    user: "10001:10001"
+    read_only: true
+    env_file: [.run/web.env]
+    environment:
+      SSL_CERT_FILE: /certs/ca.pem
+    extra_hosts: ["challenges.cloudflare.com:172.28.9.10"]
+    volumes: ["./.run/certs/ca.pem:/certs/ca.pem:ro"]
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=128m"]
+    depends_on:
+      db: {condition: service_healthy}
+      valkey: {condition: service_healthy}
+      s3: {condition: service_started}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/live').read()"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    networks: [lan]
+
+  proxy:
+    image: sos-animales-proxy:e2e # docker build -t sos-animales-proxy:e2e proxy/
+    container_name: sos_prodlike_proxy
+    environment:
+      UPSTREAM_HOST: web:8000
+      MEDIA_PUBLIC_ORIGIN: https://media.sos.e2e.test
+      CLIENT_IP_TRUSTED_FILE: /etc/caddy/trusted-test.caddy
+    volumes: ["./../proxy/trusted-test.caddy:/etc/caddy/trusted-test.caddy:ro"]
+    depends_on: [web]
+    networks: [lan]
+
+  # TLS in front of the proxy, as Cloudflare is in production; also serves media.* (R2) and the Turnstile stub.
+  front:
+    image: sos-animales-proxy:e2e
+    container_name: sos_prodlike_front
+    entrypoint: ["caddy", "run", "--config", "/front/Caddyfile", "--adapter", "caddyfile"]
+    volumes:
+      - ./Caddyfile.front:/front/Caddyfile:ro
+      - ./.run/certs:/certs:ro
+    ports: ["127.0.0.1:443:443"]
+    healthcheck:
+      disable: true # the image checks :80, this one only listens on :443
+    depends_on: [proxy]
+    networks:
+      lan: {ipv4_address: 172.28.9.10}
+
+networks:
+  lan:
+    name: sos_prodlike_net
+    ipam:
+      config: [{subnet: 172.28.0.0/16}]

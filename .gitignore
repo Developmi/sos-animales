@@ -82,3 +82,6 @@ sbom.*.json
 
 # Local photo storage (development)
 var/
+
+# prod-like e2e: generated certificates and secrets
+e2e/prodlike/.run/

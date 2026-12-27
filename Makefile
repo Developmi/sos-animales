@@ -406,3 +406,10 @@ release-ready: lint test-coverage-gate compose-config docker-build test-security
 	@echo "All linters, coverage gate, compose config,"
 	@echo "image build and container security scans OK."
 	@echo "================================================="
+
+.PHONY: e2e-prodlike
+e2e-prodlike: ## Production-like Playwright run in ephemeral containers (app, proxy, TLS, Postgres, Valkey, S3, mail); E2E_HEADED=1 shows the browser
+	docker build -q -t sos-animales:e2e .
+	docker build -q -t sos-animales-proxy:e2e proxy/
+	./e2e/prodlike/up.sh
+	cd e2e && npx playwright test -c playwright.prodlike.config.ts --workers=1; status=$$?; cd .. && ./e2e/prodlike/down.sh; exit $$status

@@ -135,7 +135,6 @@
         header_up Host {host}
         header_up X-Real-IP {client_ip}
         header_up X-Forwarded-For {client_ip}
-        header_up X-Forwarded-Proto {scheme}
 
         # Resilient timeouts
         transport http {

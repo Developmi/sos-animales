@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 # Production Caddy WAF Reverse Proxy for SOS Animales
 # Based on hardened Developmi Caddy WAF distribution
-FROM ghcr.io/developmi/caddy-waf:v3.9.1@sha256:b2af2587337d44af59ef06c49fca36011c3a8cc98251e8ad41966ee1ce2ef53e
+FROM ghcr.io/developmi/caddy-waf:v3.10.0@sha256:23ae701ff04ae23dc69939d4f549c8751ca35fc52a0b2f97915e994b6f1dbab2
 
 LABEL org.opencontainers.image.title="sos-animales-proxy" \
       org.opencontainers.image.description="Hardened perimeter Caddy WAF reverse proxy for SOS Animales" \

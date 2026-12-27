@@ -48,6 +48,27 @@ Tests marked `test.fail` are **known findings**: they assert the correct behavio
 
 Build the images for spec 8 first: `docker build -t sos-animales:e2e .` and `docker build -t sos-animales-proxy:e2e proxy/`.
 
+## Production-like suite
+
+`make e2e-prodlike` (needs Docker, not run in CI) brings up an ephemeral stack with `APP_ENV=production`: the built app and the real proxy image (caddy-waf pinned by digest) behind a TLS front on `https://sos.e2e.test`, Postgres, Valkey, an S3 stand-in for R2 (RustFS, public media host `media.sos.e2e.test`), Mailpit and a Turnstile `siteverify` stub (synthetic non-zero keys, because production refuses Cloudflare's test keys). It runs the specs in `prodlike/` on one worker and tears everything down at the end (`down -v`).
+
+```sh
+make e2e-prodlike                 # headless
+E2E_HEADED=1 make e2e-prodlike    # shows the browser (needs a display)
+```
+
+Videos, traces of failures and the JSON report go to `~/auditorias/sos-e2e-2026-12-27/` (outside git).
+
+1. `01-visitor` — public pages, security headers, CSP, https links, mobile viewport
+2. `02-foundation` — registration, confirmation mail, approval, magic link, real photo upload to S3 and delivery from the media host
+3. `03-admin` — admin login, rejection, moderation, login rate limit
+4. `04-community-and-limits` — per-network votes through TLS and proxy, spoofed headers, refused Turnstile, edge limits
+5. `05-outages` — S3, Valkey, database and mail down and back without restarting the app
+6. `06-seed-safety` — migrations and seed over real data never delete or change it
+7. `07-visitor-journeys` — filters, profile, campaigns, 404, phone viewports
+
+The simulation cannot cover: real Turnstile, real mail delivery (Resend, SPF/DKIM/DMARC), real R2 with its custom domain, Cloudflare (Full strict, Origin Pull, real headers and visitor IP), arm64 and real performance.
+
 ## Not covered yet
 
 Real Turnstile widget behaviour, real R2/Resend, WhatsApp link previews, real iOS Safari, production (`APP_ENV=production`) startup.

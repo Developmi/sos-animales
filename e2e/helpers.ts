@@ -1,19 +1,30 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { APIRequestContext, APIResponse, expect } from "@playwright/test";
+import { APIRequestContext, APIResponse, expect, request as pwRequest } from "@playwright/test";
 
 export const ROOT = path.resolve(__dirname, "..");
 export const BASE = process.env.E2E_BASE_URL ?? "http://localhost:8100";
+/** What the app calls itself (Origin checks, links in mail); differs from BASE when the tests reach it by address. */
+export const PUBLIC_ORIGIN = process.env.E2E_PUBLIC_ORIGIN ?? BASE;
+export const HOST_HEADER: Record<string, string> = process.env.E2E_HOST ? { host: process.env.E2E_HOST } : {};
 const MAILPIT = process.env.MAILPIT_URL ?? "http://127.0.0.1:8025";
 const DB_CONTAINER = process.env.E2E_DB_CONTAINER ?? "sos_animales_db";
+const DB_NAME = process.env.E2E_DB_NAME ?? "sos_e2e";
 const VALKEY_CONTAINER = process.env.E2E_VALKEY_CONTAINER ?? "sos_animales_valkey";
-export const DUMMY_TURNSTILE = "XXXX.DUMMY.TOKEN.XXXX";
+const VALKEY_DB = process.env.E2E_VALKEY_DB ?? "5";
+const VALKEY_AUTH = process.env.E2E_VALKEY_PASSWORD ? ["-a", process.env.E2E_VALKEY_PASSWORD, "--no-auth-warning"] : [];
+/** Set by the production-like stack (e2e/prodlike): the app runs in a container behind TLS and the proxy. */
+export const PRODLIKE = process.env.E2E_PRODLIKE === "1";
+export const WEB_CONTAINER = process.env.E2E_WEB_CONTAINER ?? "sos_prodlike_web";
+/** Header the tests use to pick the visitor address (the front plays Cloudflare's CF-Connecting-IP). */
+export const IP_HEADER = process.env.E2E_IP_HEADER ?? "x-forwarded-for";
+export const DUMMY_TURNSTILE = process.env.E2E_TURNSTILE_TOKEN ?? "XXXX.DUMMY.TOKEN.XXXX";
 export const ADMIN_PASSWORD = "e2e-admin-password";
 
 /** Values of env.e2e, so the CLI and the HMAC helpers see what the app sees. */
 export const appEnv: Record<string, string> = Object.fromEntries(
-  readFileSync(path.join(__dirname, "env.e2e"), "utf8")
+  readFileSync(process.env.E2E_ENV_FILE ?? path.join(__dirname, "env.e2e"), "utf8")
     .split("\n")
     .filter((l) => l.includes("=") && !l.startsWith("#"))
     .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
@@ -24,7 +35,7 @@ export const appEnv: Record<string, string> = Object.fromEntries(
 export function sql(query: string): string {
   return execFileSync(
     "docker",
-    ["exec", DB_CONTAINER, "psql", "-U", "user", "-d", "sos_e2e", "-tA", "-c", query],
+    ["exec", DB_CONTAINER, "psql", "-U", "user", "-d", DB_NAME, "-tA", "-c", query],
     { encoding: "utf8" },
   ).trim();
 }
@@ -37,7 +48,7 @@ const DATA_TABLES = [
 
 /** Forget every rate-limit counter. */
 export function clearLimits(): void {
-  execFileSync("docker", ["exec", VALKEY_CONTAINER, "valkey-cli", "-n", "5", "FLUSHDB"]);
+  execFileSync("docker", ["exec", VALKEY_CONTAINER, "valkey-cli", ...VALKEY_AUTH, "-n", VALKEY_DB, "FLUSHDB"]);
 }
 
 export async function resetState(): Promise<void> {
@@ -102,7 +113,16 @@ export function linkIn(mail: Mail, segment: string): { url: string; path: string
 
 // ── App requests ───────────────────────────────────────────────────────────
 
-export const originHeader = { origin: BASE };
+export const originHeader = { origin: PUBLIC_ORIGIN };
+
+/** An API client with its own visitor address. */
+export async function apiContext(ip: string = freshIp()): Promise<APIRequestContext> {
+  return pwRequest.newContext({
+    baseURL: BASE,
+    ignoreHTTPSErrors: true,
+    extraHTTPHeaders: { [IP_HEADER]: ip, ...HOST_HEADER },
+  });
+}
 
 export async function postForm(
   request: APIRequestContext,
@@ -228,7 +248,10 @@ export function animalIdByName(name: string, sourceEmail?: string): number {
 
 export function housekeeping(args: string[] = []): { code: number; out: string; json: Record<string, unknown> } {
   try {
-    const out = execFileSync("uv", ["run", "python", "-m", "app.cli", "housekeeping", ...args], {
+    const [cmd, cmdArgs] = PRODLIKE
+      ? ["docker", ["exec", WEB_CONTAINER, "python", "-m", "app.cli", "housekeeping", ...args]]
+      : ["uv", ["run", "python", "-m", "app.cli", "housekeeping", ...args]];
+    const out = execFileSync(cmd as string, cmdArgs as string[], {
       cwd: ROOT,
       env: { ...process.env, ...appEnv },
       encoding: "utf8",
