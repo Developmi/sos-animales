@@ -49,7 +49,7 @@ async def review_report(
         token=token,
         name=name,
         label=REPORT_LABELS.get(report.update_type, report.update_type),
-        note=report.note,
+        has_note=bool(report.note),
     )
 
 

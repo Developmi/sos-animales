@@ -34,7 +34,7 @@
       <h1 class="campaign-single-title">{{ campaign.title }}</h1>
       <div class="campaign-single-muni">
         {{ icons.pin_location("", 18) }}
-        <span>{{ campaign.municipality | capitalize }}</span> • <span style="font-weight: 400; color: var(--color-text-muted);">{{ campaign.address or 'Dirección detallada en punto' }}</span>
+        <span>{{ campaign.municipality | place }}</span> • <span style="font-weight: 400; color: var(--color-text-muted);">{{ campaign.address or 'Dirección detallada en punto' }}</span>
       </div>
     </div>
 
@@ -61,7 +61,7 @@
       <div class="info-chip-box">
         <span class="info-chip-label">Organizador Responsable</span>
         <div class="info-chip-value">{{ source.name if source else 'Entidad Pública / Red SOS' }}</div>
-        <small style="color: var(--color-text-muted); font-size: 12px;">{{ source.municipality | capitalize if source else 'Colombia' }}</small>
+        <small style="color: var(--color-text-muted); font-size: 12px;">{{ source.municipality | place if source else 'Colombia' }}</small>
         {% if source %}
           <div style="margin-top: 6px;">
             <a 
@@ -120,7 +120,7 @@
         {{ icons.share("", 18) }} Compartir Jornada
       </button>
       <a 
-        href="https://api.whatsapp.com/send?text={{ ('¡Hola! Mira esta jornada de esterilización: ' + campaign.title + ' en ' + (campaign.municipality | capitalize) + ': ') | urlencode }}{{ (request.url | string) | urlencode }}" 
+        href="https://api.whatsapp.com/send?text={{ ('¡Hola! Mira esta jornada de esterilización: ' + campaign.title + ' en ' + (campaign.municipality | place) + ': ') | urlencode }}{{ (request.url | string) | urlencode }}" 
         target="_blank" 
         rel="noopener noreferrer" 
         class="btn-secondary" 

@@ -56,7 +56,7 @@
               {% endif %}
             </div>
             <div style="font-size: 13px; color: var(--color-text-secondary); display: flex; gap: 16px; flex-wrap: wrap;">
-              <span>📍 {{ camp.municipality | capitalize }}</span>
+              <span>📍 {{ camp.municipality | place }}</span>
               <span>📅 {{ camp.starts_at.strftime('%d/%m/%Y') if camp.starts_at else 'Sin fecha' }}</span>
               <span>🎟️ Capacidad: {{ camp.capacity or 0 }}</span>
               {% if camp.address %}<span>📌 {{ camp.address }}</span>{% endif %}

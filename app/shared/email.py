@@ -3,6 +3,7 @@
 import logging
 import smtplib
 from email.message import EmailMessage
+from email.utils import formataddr
 from typing import Protocol
 
 import httpx
@@ -10,6 +11,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from app.config import settings
 from app.shared.metrics import EMAILS
+from app.shared.places import place_name
 
 logger = logging.getLogger(__name__)
 
@@ -17,6 +19,13 @@ _templates = Environment(
     loader=FileSystemLoader("app/shared/templates/email"),
     autoescape=select_autoescape(["html"]),
 )
+_templates.filters["place"] = place_name
+
+
+def sender_header() -> str:
+    """`Name <address>`; the name is stripped of line breaks so it cannot add headers."""
+    name = " ".join(settings.FROM_NAME.split())
+    return formataddr((name, settings.FROM_EMAIL)) if name else settings.FROM_EMAIL
 
 
 def _get_smtp_client(timeout: int = 10) -> smtplib.SMTP:
@@ -61,7 +70,9 @@ class SmtpEmailProvider:
 
         msg = EmailMessage()
         msg["Subject"] = subject
-        msg["From"] = settings.FROM_EMAIL
+        msg["From"] = sender_header()
+        if settings.REPLY_TO_EMAIL:
+            msg["Reply-To"] = settings.REPLY_TO_EMAIL
         msg["To"] = to
         msg.set_content(text)
         msg.add_alternative(html, subtype="html")
@@ -155,11 +166,16 @@ class ResendEmailProvider:
                     self.API_URL,
                     headers={"Authorization": f"Bearer {self.api_key}"},
                     json={
-                        "from": settings.FROM_EMAIL,
+                        "from": sender_header(),
                         "to": [to],
                         "subject": subject,
                         "text": text,
                         "html": html,
+                        **(
+                            {"reply_to": settings.REPLY_TO_EMAIL}
+                            if settings.REPLY_TO_EMAIL
+                            else {}
+                        ),
                     },
                 )
             if response.status_code in (200, 201):

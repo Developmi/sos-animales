@@ -1,10 +1,11 @@
-Hola,
+{% extends "_layout.txt" %}
+{% set heading = "Hay un reporte sobre " ~ name ~ "" %}
+{% set why = "eres el contacto de la organización que publicó a " ~ name ~ " en SOS Animales." %}
+{% set button_label = "Revisar el reporte" %}
+{% block content %}Hola,
 
-La comunidad de SOS Animales reportó sobre "{{ name }}": {{ label }}.
+La comunidad reportó sobre {{ name }}: {{ label }}.
 
-Revisa el reporte y confírmalo o descártalo en este enlace, válido por 72 horas y de un solo uso:
-{{ link }}
+Revisa el reporte y confírmalo o descártalo. El enlace es de un solo uso y vale por 72 horas.
 
-Si no respondes en ese plazo, el cambio se aplica automáticamente.
-
-SOS Animales Colombia
+Si no respondes en ese plazo, el cambio se aplica automáticamente.{% endblock %}

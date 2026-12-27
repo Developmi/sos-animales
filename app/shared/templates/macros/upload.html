@@ -1,0 +1,31 @@
+{# Guide shown before an image is chosen. Every number comes from app/shared/uploads.py. #}
+{% macro photo_guide(id, multiple=False, logo=False) %}
+<div id="{{ id }}-guide" class="upload-guide">
+  <p class="upload-guide-title">{% if logo %}Logo de la organización{% elif multiple %}Fotos del animal{% else %}Foto{% endif %}</p>
+  <ul class="upload-guide-list">
+    <li>Formatos: {{ upload.formats }}.</li>
+    <li>Peso máximo: {{ upload.max_mb }} MB por foto{% if multiple %}; hasta {{ upload.max_photos }} fotos{% endif %}.</li>
+    {% if logo %}
+    <li>Medida recomendada: cuadrada, de {{ upload.logo_side }} × {{ upload.logo_side }} px o más. Se recorta al centro.</li>
+    {% else %}
+    <li>Medida recomendada: horizontal (4:3), de {{ upload.width }} × {{ upload.height }} px o más. Las fotos muy grandes se reducen solas.</li>
+    {% endif %}
+    {% if not logo %}
+    <li>Una buena foto: luz natural, el animal de cuerpo completo, fondo limpio y sin filtros. Evita rostros de personas y datos personales.</li>
+    {% endif %}
+    {% if multiple %}<li>La primera foto es la principal.</li>{% endif %}
+  </ul>
+</div>
+{% endmacro %}
+
+{% macro photo_input(id, name, multiple=False, required=False, logo=False, label="Fotos") %}
+<div class="upload-field" data-upload data-upload-config="{{ upload.config }}">
+  <label class="form-label" for="{{ id }}">{{ label }}{% if required %} *{% endif %}</label>
+  {{ photo_guide(id, multiple, logo) }}
+  <input id="{{ id }}" name="{{ name }}" type="file" class="form-control upload-input" accept="{{ upload.accept }}"
+         {% if multiple %}multiple{% endif %} {% if required %}required{% endif %}
+         aria-describedby="{{ id }}-guide {{ id }}-error">
+  <div id="{{ id }}-error" class="upload-error" role="alert" hidden></div>
+  <div class="dropzone-thumbs upload-previews" aria-live="polite"></div>
+</div>
+{% endmacro %}

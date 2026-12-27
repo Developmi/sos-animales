@@ -23,13 +23,14 @@ from app.domains.panel.models import PanelAudit
 from app.domains.panel.pages import message, page
 from app.domains.panel.session import panel_source
 from app.domains.sources.models import Source
+from app.shared import uploads
 from app.shared.errors import public_message
 from app.shared.geo import get_grouped_municipalities
 from app.shared.media import ProcessedImage, process_image, store_images
 
 logger = logging.getLogger(__name__)
 
-MAX_PHOTOS = 5
+MAX_PHOTOS = uploads.MAX_PHOTOS
 CHECK_DATA = "Revisa los campos del formulario."
 STATUS_ACTIONS = ("animal_retired", "animal_available", "animal_admin_status")
 

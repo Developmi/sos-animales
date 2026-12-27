@@ -69,6 +69,9 @@ class Settings(BaseSettings):
     SMTP_PASSWORD: str = ""
     # Sender address; required in production, there is no default domain
     FROM_EMAIL: str = ""
+    # Name shown next to the sender address, and where replies go (the general address, never a person)
+    FROM_NAME: str = "SOS Animales"
+    REPLY_TO_EMAIL: str = "info@sosanimales.app"
     # Contact shown to OpenStreetMap Nominatim in the User-Agent (its usage policy asks for one)
     NOMINATIM_CONTACT: str = "info@sosanimales.app"
 

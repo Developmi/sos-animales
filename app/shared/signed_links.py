@@ -89,3 +89,25 @@ async def consume_link(db: AsyncSession, token: str, purpose: Purpose) -> Signed
     row.used_at = datetime.now(UTC)
     await db.flush()
     return row
+
+
+async def peek_subject(db: AsyncSession, token: str, purpose: Purpose) -> int | None:
+    """Whom an authentic link was issued for, spent or expired included; nothing is spent.
+
+    Only the signature is checked, so a forged token tells nothing. The answer is for server-side
+    decisions and must never be shown to someone who does not already own that subject.
+    """
+    try:
+        jti, expires_text, signature = token.split(".")
+        expires = int(expires_text)
+        if not hmac.compare_digest(
+            signature.encode("utf-8"), _sign(jti, purpose, expires).encode("utf-8")
+        ):
+            return None
+        key = uuid.UUID(jti)
+    except ValueError:
+        return None
+    row = (
+        await db.execute(select(SignedToken).where(SignedToken.jti == key))
+    ).scalar_one_or_none()
+    return row.subject_id if row and row.purpose == purpose else None

@@ -1,7 +1,5 @@
 """What the organization shows about itself. Name and municipality are admin only."""
 
-import re
-
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -11,10 +9,8 @@ from app.domains.panel import audit
 from app.domains.panel.pages import message, page
 from app.domains.panel.session import panel_source
 from app.domains.sources.models import Source
+from app.shared.field_rules import MAX_DESCRIPTION, WHATSAPP
 from app.shared.media import store_logo
-
-MAX_DESCRIPTION = 1000
-WHATSAPP = re.compile(r"\+?[0-9][0-9 -]{6,19}")
 
 router = APIRouter(prefix="/perfil")
 

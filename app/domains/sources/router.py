@@ -18,7 +18,6 @@ from fastapi import (
     Request,
 )
 from fastapi.responses import HTMLResponse
-from fastapi.templating import Jinja2Templates
 from sqlalchemy import select as sql_select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -43,6 +42,7 @@ from app.shared.ip_privacy import is_terms_accepted
 from app.shared.phone import whatsapp_number
 from app.shared.security import check_action_rate_limit, get_client_ip
 from app.shared.signed_links import LinkError, Purpose, consume_link, open_link
+from app.shared.templating import site_templates
 from app.shared.turnstile import require_turnstile
 
 logger = logging.getLogger(__name__)
@@ -50,7 +50,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/sources", tags=["sources"])
 
 # Lookup templates in sources/templates and shared/templates
-templates = Jinja2Templates(
+templates = site_templates(
     directory=["app/domains/sources/templates", "app/shared/templates"]
 )
 templates.env.globals["settings"] = settings

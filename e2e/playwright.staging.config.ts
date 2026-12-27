@@ -10,6 +10,7 @@ if (!BASE) throw new Error("E2E_BASE_URL is required (the deployed site, https)"
 
 export default defineConfig({
   testDir: "./staging",
+  testIgnore: /prod-readonly\.spec\.ts/,
   fullyParallel: false,
   workers: 1,
   retries: 1,

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Vista previa de administrador | SOS Animales{% endblock %}
+
+{% block meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% set states = {"pending": "pendiente", "verified": "verificada", "rejected": "rechazada"} %}
+{% set types = {"official": "Entidad oficial", "verified_shelter": "Refugio o albergue", "community": "Rescatista comunitario"} %}
+
+{% block content %}
+<div class="container" style="max-width: 760px;">
+  <div role="note" style="background: #F0FDFA; border: 2px solid var(--color-teal); border-radius: 12px; padding: 14px 18px; margin-bottom: 20px;">
+    <strong>Vista previa de administrador</strong>, estado: <strong>{{ states.get(source.status, source.status) }}</strong>{% if not source.is_active %} · <strong>inactiva</strong>{% endif %}.
+    Esta página no es pública ni se puede compartir.
+  </div>
+
+  <article style="background: #FFFFFF; border: 1px solid var(--color-border); border-radius: 12px; padding: 24px;">
+    {% if source.logo_url %}
+      <img src="{{ source.logo_url }}" alt="Logo de {{ source.name }}" width="88" height="88" style="border-radius: 12px; margin-bottom: 12px;">
+    {% endif %}
+    <h1 style="font-size: 26px; margin: 0 0 4px 0;">{{ source.name }}</h1>
+    <p style="margin: 0 0 16px 0; color: var(--color-text-secondary);">{{ types.get(source.type, source.type) }} · {{ source.municipality | place }}, {{ source.department | place }}</p>
+    <p style="white-space: pre-line;">{{ source.description or "Sin descripción." }}</p>
+
+    <h2 style="font-size: 16px; margin: 24px 0 8px 0;">Datos enviados</h2>
+    <p style="font-size: 13px; color: var(--color-text-muted); margin: 0 0 8px 0;">Solo visible para administradores: lo que la ficha pública no muestra.</p>
+    <dl style="display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; font-size: 14px;">
+      <dt>Identificador</dt><dd>{{ source.id }}</dd>
+      <dt>Estado</dt><dd>{{ states.get(source.status, source.status) }}</dd>
+      <dt>Activa</dt><dd>{{ "Sí" if source.is_active else "No" }}</dd>
+      <dt>Tipo</dt><dd>{{ types.get(source.type, source.type) }}</dd>
+      <dt>Correo de contacto</dt><dd>{{ source.contact_email or "—" }}</dd>
+      <dt>WhatsApp</dt><dd>{{ source.contact_whatsapp or "—" }}</dd>
+      <dt>Sitio web o redes</dt><dd>{{ source.contact_url or "—" }}</dd>
+      <dt>Registrada</dt><dd>{{ source.created_at.strftime('%d/%m/%Y %H:%M') if source.created_at else "—" }}</dd>
+      <dt>Verificada</dt><dd>{{ source.verified_at.strftime('%d/%m/%Y %H:%M') if source.verified_at else "—" }}</dd>
+    </dl>
+  </article>
+
+  <p style="margin-top: 16px; display: flex; gap: 12px; flex-wrap: wrap;">
+    <a href="/admin/sources?status=pending" class="btn-secondary" style="text-decoration: none;">Volver a las pendientes</a>
+    {% if source.status == 'verified' and source.is_active %}
+      <a href="/sources/{{ source.id }}" class="btn-secondary" style="text-decoration: none;">Ver página pública</a>
+    {% endif %}
+  </p>
+</div>
+{% endblock %}

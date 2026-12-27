@@ -49,7 +49,7 @@
       <select name="status" style="width: 100%; padding: 8px 12px; font-size: 13px;">
         <option value="unconfirmed" {% if source.status == 'unconfirmed' %}selected{% endif %}>Sin confirmar correo</option>
         <option value="pending" {% if source.status == 'pending' %}selected{% endif %}>Pendiente</option>
-        <option value="verified" {% if source.status == 'verified' %}selected{% endif %}>Oficial Verificada</option>
+        <option value="verified" {% if source.status == 'verified' %}selected{% endif %}>Verificada</option>
         <option value="rejected" {% if source.status == 'rejected' %}selected{% endif %}>Rechazada</option>
         <option value="inactive" {% if source.status == 'inactive' %}selected{% endif %}>Inactiva</option>
       </select>

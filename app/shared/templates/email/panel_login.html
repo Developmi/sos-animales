@@ -1,5 +1,10 @@
-<p>Hola,</p>
-<p>Este es el enlace de acceso al panel de <strong>{{ name }}</strong> en SOS Animales:</p>
-<p><a href="{{ link }}">Entrar al panel</a></p>
-<p>Sirve una sola vez y vence en 15 minutos. Si no lo pediste, ignora este mensaje.</p>
-<p>SOS Animales Colombia</p>
+{% extends "_layout.html" %}
+{% set heading = "Tu enlace de acceso al panel" %}
+{% set preheader = "Entra al panel de " ~ name ~ ". Vale por 15 minutos." %}
+{% set why = "alguien pidió un enlace de acceso al panel de " ~ name ~ " con esta dirección. Si no fuiste tú, ignora este correo: sin el enlace nadie puede entrar." %}
+{% set button_label = "Entrar al panel" %}
+{% block content %}
+<p style="margin:0 0 12px 0;">Hola,</p>
+<p style="margin:0 0 12px 0;">Este es el enlace de acceso al panel de <strong>{{ name }}</strong>.</p>
+<p style="margin:0;">Sirve una sola vez y vence en 15 minutos.</p>
+{% endblock %}

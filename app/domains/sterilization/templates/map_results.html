@@ -20,7 +20,7 @@
         <div class="campaign-meta">
           <div class="campaign-meta-item">
             {{ icons.pin_location("", 16) }}
-            <span><strong>{{ camp.municipality | capitalize }}:</strong> {{ camp.address or 'Punto barrial' }}</span>
+            <span><strong>{{ camp.municipality | place }}:</strong> {{ camp.address or 'Punto barrial' }}</span>
           </div>
           <div class="campaign-meta-item">
             {{ icons.clock("", 16) }}
@@ -71,7 +71,7 @@
       {% for camp in campaigns %}
         {% if camp.lat and camp.lng %}
           var m = L.marker([{{ camp.lat }}, {{ camp.lng }}])
-            .bindPopup("<div style='font-family: inherit;'><strong>{{ camp.title }}</strong><br><small>{{ camp.municipality | capitalize }} • {{ camp.starts_at.strftime('%d/%m/%Y') }}</small><br><a href='/sterilization/campaigns/{{ camp.id }}' style='color: #0D9488; font-weight: 700;'>Ver detalles &rarr;</a></div>")
+            .bindPopup("<div style='font-family: inherit;'><strong>{{ camp.title }}</strong><br><small>{{ camp.municipality | place }} • {{ camp.starts_at.strftime('%d/%m/%Y') }}</small><br><a href='/sterilization/campaigns/{{ camp.id }}' style='color: #0D9488; font-weight: 700;'>Ver detalles &rarr;</a></div>")
             .addTo(markersGroup);
           bounds.push([{{ camp.lat }}, {{ camp.lng }}]);
         {% endif %}

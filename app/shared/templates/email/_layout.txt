@@ -1,0 +1,10 @@
+{{ heading }}
+
+{% block content %}{% endblock %}
+{% if link and button_label %}
+{{ button_label }}: {{ link }}
+{% endif %}
+--
+Recibes este mensaje porque {{ why }}
+¿Dudas? Escribe a info@sosanimales.app.
+SOS Animales Colombia · red colaborativa de bienestar animal

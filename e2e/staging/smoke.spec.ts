@@ -19,6 +19,17 @@ const TURNSTILE_TEST_KEYS = [
 
 let api: APIRequestContext;
 
+/** Behind a CDN the server header is the CDN's name; what must never show is a software name or version. */
+function expectNoSoftwareBanner(h: Record<string, string>) {
+  expect(h["x-powered-by"]).toBeUndefined();
+  const server = h["server"];
+  if (server !== undefined) {
+    expect(server, "server header").toMatch(/^cloudflare$/i);
+    expect(server).not.toMatch(/\d|caddy|uvicorn|nginx|apache|python/i);
+  }
+  expect(h["via"] ?? "", "via header").not.toMatch(/\d+\.\d+\.\d+|uvicorn|python/i);
+}
+
 test.beforeAll(async () => {
   expect(MEDIA || !EDGE, "set E2E_MEDIA_ORIGIN to the public photo origin").toBeTruthy();
   if (!ALLOW_HTTP) expect(BASE.startsWith("https://"), "E2E_BASE_URL must be https").toBe(true);
@@ -74,8 +85,7 @@ test("security headers and CSP are the production ones", async () => {
   expect(h["strict-transport-security"]).toContain("max-age=31536000");
   expect(h["x-content-type-options"]).toBe("nosniff");
   expect(h["x-frame-options"]).toBe("DENY");
-  expect(h["server"]).toBeUndefined();
-  expect(h["x-powered-by"]).toBeUndefined();
+  expectNoSoftwareBanner(h);
   const csp = h["content-security-policy"] ?? "";
   const part = (name: string) => csp.split(";").map((s) => s.trim()).find((s) => s.startsWith(name)) ?? "";
   expect(part("img-src")).toContain(MEDIA);
@@ -88,8 +98,18 @@ test("security headers and CSP are the production ones", async () => {
 
 test("token pages keep a restrictive referrer policy", async () => {
   test.skip(!EDGE, "no edge in front");
-  const res = await api.get("/panel/entrar/not-a-real-token");
-  expect(res.headers()["referrer-policy"] ?? "").toMatch(/no-referrer/);
+  // Panel pages use same-origin, not no-referrer: with no-referrer a browser posts "Origin: null"
+  // from them and the same-site check on /panel POSTs would refuse every form.
+  const expected: Record<string, RegExp> = {
+    "/panel/entrar/not-a-real-token": /^same-origin$/,
+    "/panel/renovar/not-a-real-token": /^same-origin$/,
+    "/sources/confirm/not-a-real-token": /^no-referrer$/,
+    "/reportes/not-a-real-token": /^no-referrer$/,
+  };
+  for (const [path, policy] of Object.entries(expected)) {
+    const res = await api.get(path);
+    expect(res.headers()["referrer-policy"] ?? "", path).toMatch(policy);
+  }
 });
 
 test("internal and sensitive paths are not reachable from outside", async () => {

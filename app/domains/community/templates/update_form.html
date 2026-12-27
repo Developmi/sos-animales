@@ -34,11 +34,12 @@
       {{ icons.info("", 16) }} <span>Detalles adicionales (opcional)</span>
     </label>
     {% if animal_id %}
-      <textarea id="update-note" name="note" class="form-control" rows="3" placeholder="Ej: Fue adoptado por una familia del sector, o hablé con el rescatista y confirmó que..."></textarea>
+      <textarea id="update-note" name="note" class="form-control" rows="3" maxlength="{{ note_max }}" data-counter="{{ note_max }}" aria-describedby="update-note-hint" placeholder="Ej: Fue adoptado por una familia del sector, o hablé con el rescatista y confirmó que..."></textarea>
     {% else %}
-      <textarea id="update-note" name="note" class="form-control" rows="3" placeholder="Ej: Asistí al punto y me confirmaron que las fichas se entregan desde las 6:30am..."></textarea>
+      <textarea id="update-note" name="note" class="form-control" rows="3" maxlength="{{ note_max }}" data-counter="{{ note_max }}" aria-describedby="update-note-hint" placeholder="Ej: Asistí al punto y me confirmaron que las fichas se entregan desde las 6:30am..."></textarea>
     {% endif %}
-    <span style="color: var(--color-text-muted); font-size: 12px;">Tu reporte ayuda a que toda la comunidad tenga información real y oportuna.</span>
+    <span id="update-note-hint" class="field-hint">El motivo y el conteo se publican al instante. Este comentario se publica solo después de que la administración lo revise. No escribas teléfonos, correos ni datos personales.</span>
+    <span class="field-counter" data-counter-for="update-note" aria-live="polite">0 de {{ note_max }} caracteres</span>
   </div>
 
   <!-- Consentimiento obligatorio Ley 1581 de 2012 -->

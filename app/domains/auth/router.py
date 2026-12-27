@@ -14,7 +14,6 @@ from fastapi import (
     Request,
 )
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
-from fastapi.templating import Jinja2Templates
 from markupsafe import escape
 from pydantic import EmailStr, TypeAdapter, ValidationError
 from sqlalchemy import delete, func, select
@@ -35,7 +34,9 @@ from app.domains.sources.tools import get_public_source
 from app.domains.sterilization.models import Campaign, FixedPoint
 from app.shared import maintenance
 from app.shared.origin import require_admin_origin
+from app.shared.places import place_name
 from app.shared.security import get_client_ip
+from app.shared.templating import site_templates
 
 logger = logging.getLogger(__name__)
 
@@ -43,7 +44,7 @@ _EMAIL: TypeAdapter[str] = TypeAdapter(EmailStr)
 
 router = APIRouter(tags=["auth"], dependencies=[Depends(require_admin_origin)])
 
-templates = Jinja2Templates(
+templates = site_templates(
     directory=["app/domains/auth/templates", "app/shared/templates"]
 )
 templates.env.globals["settings"] = settings
@@ -215,14 +216,14 @@ async def admin_verify_source(
           <div>
             <div style="font-weight: 700; color: var(--color-text-main); font-size: 15px;">{escape(source.name)}</div>
             <div style="font-size: 13px; color: var(--color-text-secondary); margin-top: 2px;">
-              📍 {escape(source.municipality.capitalize())} • Tipo: {escape(source.type.capitalize())}
+              📍 {escape(place_name(source.municipality))} • Tipo: {escape(source.type.capitalize())}
             </div>
             <div style="font-size: 12px; color: var(--color-teal); font-weight: 700; margin-top: 4px;">
               ✓ Verificada exitosamente por el Administrador
             </div>
           </div>
           <span class="brand-badge" style="background: rgba(13, 148, 136, 0.15); color: var(--color-teal); border: 1px solid var(--color-teal); border-radius: 9999px; padding: 4px 14px; font-weight: 700; font-size: 12px;">
-            OFICIAL VERIFICADA
+            VERIFICADA
           </span>
         </div>
         """
@@ -279,6 +280,28 @@ async def admin_reject_source(
     await db.commit()
     notify_rejected(source, reason.strip(), background_tasks)
     return RedirectResponse(url="/admin/sources?status=pending", status_code=303)
+
+
+@router.get("/admin/sources/{source_id}/preview", response_class=HTMLResponse)
+async def admin_source_preview(
+    request: Request,
+    source_id: int,
+    _: None = Depends(require_auth),
+    db: AsyncSession = Depends(get_db),
+) -> HTMLResponse:
+    """What the organization sent, in any state, so the admin sees what they are about to approve."""
+    source = (
+        await db.execute(select(Source).where(Source.id == source_id))
+    ).scalar_one_or_none()
+    if not source:
+        raise HTTPException(status_code=404, detail="Fundación no encontrada")
+    response = templates.TemplateResponse(
+        request, "admin_source_preview.html", {"source": source}
+    )
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Robots-Tag"] = "noindex, nofollow"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    return response
 
 
 @router.get("/admin/sources/{source_id}/edit", response_class=HTMLResponse)

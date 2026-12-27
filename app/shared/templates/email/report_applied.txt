@@ -1,7 +1,8 @@
-Hola,
+{% extends "_layout.txt" %}
+{% set heading = "Se aplicó un reporte sobre " ~ name ~ "" %}
+{% set why = "eres el contacto de la organización que publicó a " ~ name ~ " en SOS Animales." %}
+{% block content %}Hola,
 
-El reporte sobre "{{ name }}" ({{ label }}) no tuvo respuesta en 72 horas y se aplicó automáticamente.
+El reporte sobre {{ name }} ({{ label }}) no tuvo respuesta en 72 horas y se aplicó automáticamente.
 
-Si el cambio no es correcto, corrígelo desde el panel o escribe a la administración.
-
-SOS Animales Colombia
+Si el cambio no es correcto, corrígelo desde tu panel o escribe a la administración.{% endblock %}

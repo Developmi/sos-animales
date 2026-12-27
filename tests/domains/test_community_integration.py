@@ -86,10 +86,7 @@ async def test_post_community_update_success_xor_animal(
 
     response = await app_client.post("/community/update", data=form_data)
     assert response.status_code == 200
-    assert (
-        "reporte recibido" in response.text.lower()
-        or "gracias" in response.text.lower()
-    )
+    assert "tu reporte quedó publicado" in response.text.lower()
     assert response.headers.get("HX-Trigger") == "newCommunityUpdate"
 
 
@@ -124,10 +121,7 @@ async def test_post_community_update_success_xor_campaign(
 
     response = await app_client.post("/community/update", data=form_data)
     assert response.status_code == 200
-    assert (
-        "reporte recibido" in response.text.lower()
-        or "gracias" in response.text.lower()
-    )
+    assert "tu reporte quedó publicado" in response.text.lower()
 
 
 @pytest.mark.asyncio

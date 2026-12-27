@@ -69,6 +69,18 @@ Videos, traces of failures and the JSON report go to `~/auditorias/sos-e2e-2026-
 
 The simulation cannot cover: real Turnstile, real mail delivery (Resend, SPF/DKIM/DMARC), real R2 with its custom domain, Cloudflare (Full strict, Origin Pull, real headers and visitor IP), arm64 and real performance.
 
+## Read-only pass over a live site
+
+`staging/smoke.spec.ts` (`playwright.staging.config.ts`) and `staging/prod-readonly.spec.ts` (`playwright.prod.config.ts`) only issue GET requests: they submit no form, do not try to get past Turnstile and send no load. The browser pass waits `E2E_PAUSE_MS` (default 1500) between pages so it does not trip the WAF or the rate limits of the machine running it.
+
+```sh
+cd e2e
+E2E_BASE_URL=https://example.org E2E_MEDIA_ORIGIN=https://media.example.org \
+  npx playwright test -c playwright.prod.config.ts      # E2E_HEADED=1 shows the browser
+```
+
+It checks the public pages on desktop and a phone (console, CSP and network errors, `http://` references, overflow), Turnstile rendering, internal links, security headers and CSP, crawler files, http to https and www to the apex host, and the media origin. Videos, traces of failures and `report.json` go to `E2E_OUT` (default `e2e/prod-results`, ignored by git). Behind Cloudflare the `server` header is `cloudflare`; the specs accept that and reject any software name or version. Panel token pages answer `Referrer-Policy: same-origin` on purpose: with `no-referrer` browsers post `Origin: null` and the same-site check would refuse the panel forms.
+
 ## Not covered yet
 
 Real Turnstile widget behaviour, real R2/Resend, WhatsApp link previews, real iOS Safari, production (`APP_ENV=production`) startup.

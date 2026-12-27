@@ -10,14 +10,13 @@ import logging
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, Query, Request
 from fastapi.responses import HTMLResponse
-from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.database import get_db
 from app.domains.community.review import REPORT_LABELS, queue_flag_notice
-from app.domains.community.schemas import CommunityUpdateCreate
+from app.domains.community.schemas import NOTE_MAX, CommunityUpdateCreate
 from app.domains.community.tools import (
     DuplicateVoteError,
     cast_vote,
@@ -33,13 +32,14 @@ from app.shared.ip_privacy import (
     verify_voter_token,
 )
 from app.shared.security import check_create_update_rate_limit, get_client_ip
+from app.shared.templating import site_templates
 from app.shared.turnstile import require_turnstile
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/community", tags=["community"])
 
-templates = Jinja2Templates(
+templates = site_templates(
     directory=["app/domains/community/templates", "app/shared/templates"]
 )
 templates.env.globals["settings"] = settings
@@ -56,7 +56,11 @@ async def get_update_form(
     return templates.TemplateResponse(
         request=request,
         name="update_form.html",
-        context={"campaign_id": campaign_id, "animal_id": animal_id},
+        context={
+            "campaign_id": campaign_id,
+            "animal_id": animal_id,
+            "note_max": NOTE_MAX,
+        },
     )
 
 

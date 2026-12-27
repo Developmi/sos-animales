@@ -1,2 +1,14 @@
-La organización "{{ name }}" confirmó su correo y espera validación:
-{{ link }}
+{% extends "_layout.txt" %}
+{% set heading = "Una organización espera validación" %}
+{% set why = "eres administrador de SOS Animales y hay una organización nueva en la cola de validación." %}
+{% set button_label = "Ver la vista previa" %}
+{% block content %}La organización "{{ name }}" confirmó su correo y espera validación.
+
+Tipo: {{ type }}
+Lugar: {{ municipality | place }}, {{ department | place }}
+{% if contact_email %}Correo: {{ contact_email }}
+{% endif %}{% if contact_whatsapp %}WhatsApp: {{ contact_whatsapp }}
+{% endif %}{% if contact_url %}Sitio o redes: {{ contact_url }}
+{% endif %}{% if registered %}Registro: {{ registered }}
+{% endif %}
+Revisa lo que envió y apruébala o recházala con un motivo.{% endblock %}

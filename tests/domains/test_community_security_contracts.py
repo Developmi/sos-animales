@@ -162,10 +162,7 @@ async def test_post_community_update_with_valid_animal_id(
     response = await app_client.post("/community/update", data=payload)
     assert response.status_code == 200
     assert response.headers.get("HX-Trigger") == "newCommunityUpdate"
-    assert (
-        "reporte recibido" in response.text.lower()
-        or "gracias" in response.text.lower()
-    )
+    assert "tu reporte quedó publicado" in response.text.lower()
 
 
 @pytest.mark.asyncio
@@ -182,10 +179,7 @@ async def test_post_community_update_with_valid_campaign_id(
     response = await app_client.post("/community/update", data=payload)
     assert response.status_code == 200
     assert response.headers.get("HX-Trigger") == "newCommunityUpdate"
-    assert (
-        "reporte recibido" in response.text.lower()
-        or "gracias" in response.text.lower()
-    )
+    assert "tu reporte quedó publicado" in response.text.lower()
 
 
 @pytest.mark.asyncio
@@ -361,7 +355,8 @@ async def test_get_community_list_updates_for_campaign(
     response = await app_client.get(f"/community/list?campaign_id={sample_campaign.id}")
     assert response.status_code == 200
     assert "text/html" in response.headers.get("content-type", "")
-    assert "primer reporte" in response.text.lower()
+    assert "comentario en revisión" in response.text.lower()
+    assert "primer reporte" not in response.text.lower()
 
 
 @pytest.mark.asyncio
@@ -378,7 +373,8 @@ async def test_get_community_list_updates_for_animal(
     )
     response = await app_client.get(f"/community/list?animal_id={sample_animal.id}")
     assert response.status_code == 200
-    assert "en recuperacion" in response.text.lower()
+    assert "en tratamiento" in response.text.lower()
+    assert "en recuperacion" not in response.text.lower()
 
 
 @pytest.mark.asyncio
@@ -394,7 +390,8 @@ async def test_get_community_list_updates_shows_already_voted_button(
 
     response = await app_client.get(f"/community/list?animal_id={sample_animal.id}")
     assert response.status_code == 200
-    assert "adoptada" in response.text.lower()
+    assert "reportado adoptado" in response.text.lower()
+    assert "adoptada" not in response.text.lower().replace("reportado adoptado", "")
 
 
 @pytest.mark.asyncio

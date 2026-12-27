@@ -1,27 +1,60 @@
+{# Form fields in the site's design. A hint is tied to its field with aria-describedby. #}
+
 {% macro municipality(grouped, current) %}
-<label class="form-label" for="municipality">Municipio *</label>
-<select id="municipality" name="municipality" class="form-control" required>
-  <option value="">Selecciona el municipio</option>
-  {% if current %}<option value="{{ current }}" selected>{{ current }}</option>{% endif %}
-  {% for department, municipalities in grouped.items() %}
-    <optgroup label="{{ department }}">
-      {% for m in municipalities if m != current %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
-    </optgroup>
-  {% endfor %}
-</select>
+<div class="form-group">
+  <label class="form-label" for="municipality">Municipio *</label>
+  <select id="municipality" name="municipality" class="form-control" required>
+    <option value="">Selecciona el municipio</option>
+    {% if current %}<option value="{{ current }}" selected>{{ current }}</option>{% endif %}
+    {% for department, municipalities in grouped.items() %}
+      <optgroup label="{{ department }}">
+        {% for m in municipalities if m != current %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+      </optgroup>
+    {% endfor %}
+  </select>
+</div>
 {% endmacro %}
 
-{% macro text(name, label, value, type="text", required=false) %}
-<label class="form-label" for="{{ name }}">{{ label }}</label>
-<input id="{{ name }}" name="{{ name }}" type="{{ type }}" class="form-control"
-       value="{{ value if value is not none else '' }}" {% if required %}required{% endif %}>
+{% macro text(name, label, value, type="text", required=false, hint="", maxlength=none, min=none, max=none, placeholder="", inputmode="") %}
+<div class="form-group">
+  <label class="form-label" for="{{ name }}">{{ label }}</label>
+  <input id="{{ name }}" name="{{ name }}" type="{{ type }}" class="form-control"
+         value="{{ value if value is not none else '' }}" {% if required %}required{% endif %}
+         {% if maxlength %}maxlength="{{ maxlength }}"{% endif %}
+         {% if min is not none %}min="{{ min }}"{% endif %}
+         {% if max is not none %}max="{{ max }}"{% endif %}
+         {% if placeholder %}placeholder="{{ placeholder }}"{% endif %}
+         {% if inputmode %}inputmode="{{ inputmode }}"{% endif %}
+         {% if hint %}aria-describedby="{{ name }}-hint"{% endif %}>
+  {{ hint_(name, hint) }}
+</div>
 {% endmacro %}
 
-{% macro select(name, label, options, current) %}
-<label class="form-label" for="{{ name }}">{{ label }}</label>
-<select id="{{ name }}" name="{{ name }}" class="form-control">
-  {% for value, title in options %}
-    <option value="{{ value }}" {% if value == current %}selected{% endif %}>{{ title }}</option>
-  {% endfor %}
-</select>
+{% macro hint_(name, text) %}{% if text %}<p id="{{ name }}-hint" class="field-hint">{{ text }}</p>{% endif %}{% endmacro %}
+
+{% macro textarea(name, label, value, rows=4, hint="", maxlength=none) %}
+<div class="form-group">
+  <label class="form-label" for="{{ name }}">{{ label }}</label>
+  <textarea id="{{ name }}" name="{{ name }}" rows="{{ rows }}" class="form-control"
+            {% if maxlength %}maxlength="{{ maxlength }}" data-counter="{{ maxlength }}"{% endif %}
+            {% if hint %}aria-describedby="{{ name }}-hint"{% endif %}>{{ value or "" }}</textarea>
+  {{ hint_(name, hint) }}
+  {% if maxlength %}<p class="field-counter" data-counter-for="{{ name }}" aria-live="polite">{{ (value or "") | length }} de {{ maxlength }} caracteres</p>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro select(name, label, options, current, hint="") %}
+<div class="form-group">
+  <label class="form-label" for="{{ name }}">{{ label }}</label>
+  <select id="{{ name }}" name="{{ name }}" class="form-control" {% if hint %}aria-describedby="{{ name }}-hint"{% endif %}>
+    {% for value, title in options %}
+      <option value="{{ value }}" {% if value == current %}selected{% endif %}>{{ title }}</option>
+    {% endfor %}
+  </select>
+  {{ hint_(name, hint) }}
+</div>
+{% endmacro %}
+
+{% macro check(name, label, checked, value="true") %}
+<label class="check-row"><input type="checkbox" name="{{ name }}" value="{{ value }}" {% if checked %}checked{% endif %}> <span>{{ label }}</span></label>
 {% endmacro %}

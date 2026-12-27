@@ -45,7 +45,7 @@
 
       <div style="font-size: 15px; color: var(--color-text-secondary); display: flex; align-items: center; gap: 6px;">
         {{ icons.pin_location("", 18) }}
-        <span>{{ source.municipality | capitalize }}{% if source.department %}, {{ source.department | capitalize }}{% endif %}</span>
+        <span>{{ source.municipality | place }}{% if source.department %}, {{ source.department | place }}{% endif %}</span>
       </div>
 
       <p style="font-size: 14px; color: var(--color-text-secondary); line-height: 1.55; margin-top: 4px; white-space: pre-line;">{{ source.description or "Entidad protectora de animales que articula adopciones responsables y campañas públicas de esterilización preventiva en Colombia." }}</p>
@@ -98,7 +98,7 @@
           <div class="campaign-subcard" style="background: #FFFFFF; border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
             <div>
               <div style="font-size: 12px; font-weight: 700; color: var(--color-teal); display: flex; align-items: center; gap: 6px;">
-                {{ icons.calendar("", 14) }} Fecha: {{ c.starts_at.strftime('%d/%m/%Y') }} • {{ c.municipality | capitalize }}
+                {{ icons.calendar("", 14) }} Fecha: {{ c.starts_at.strftime('%d/%m/%Y') }} • {{ c.municipality | place }}
               </div>
               <h3 style="font-size: 17px; font-weight: 800; color: var(--color-text-main); margin-top: 2px; margin-bottom: 4px;">
                 {{ c.title }}
@@ -156,7 +156,7 @@
               </div>
               <div class="pet-location-row">
                 {{ icons.pin_location("", 16) }}
-                <span>{{ animal.municipality | capitalize }}</span>
+                <span>{{ animal.municipality | place }}</span>
               </div>
             </div>
           </article>

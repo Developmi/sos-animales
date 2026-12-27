@@ -160,7 +160,7 @@ def test_resend_send_email_success(mock_client_cls: MagicMock) -> None:
     assert url[0] == "https://api.resend.com/emails"
     assert kwargs["headers"]["Authorization"] == "Bearer re_test_123456789"
     assert kwargs["json"]["to"] == ["user@example.com"]
-    assert kwargs["json"]["from"] == "onboarding@resend.dev"
+    assert kwargs["json"]["from"] == "SOS Animales <onboarding@resend.dev>"
     assert "4321" in kwargs["json"]["text"]
 
 

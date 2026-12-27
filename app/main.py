@@ -24,7 +24,6 @@ from fastapi.responses import (
     Response,
 )
 from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
 from markupsafe import escape
 from pydantic import ValidationError
 from sqlalchemy import text
@@ -50,6 +49,7 @@ from app.seo import router as seo_router
 from app.shared import cache, geo, log_redaction, maintenance, metrics
 from app.shared.clock import month_abbr_es
 from app.shared.legal import LEGAL_VERSION, effective_date_es
+from app.shared.templating import site_templates
 
 # ── Global Logging Configuration ──────────────────────────────────────────
 logging.basicConfig(
@@ -95,7 +95,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 # Template engine configuration
-templates = Jinja2Templates(directory="app/shared/templates")
+templates = site_templates(directory="app/shared/templates")
 templates.env.globals["settings"] = settings
 templates.env.globals["legal_version"] = LEGAL_VERSION
 templates.env.globals["legal_effective_date"] = effective_date_es()
@@ -307,6 +307,15 @@ def _htmx_alert(message: str, status_code: int) -> HTMLResponse:
     )
 
 
+ERROR_HEADINGS = {
+    400: "Solicitud no válida",
+    403: "Acceso no permitido",
+    410: "Enlace no disponible",
+    429: "Demasiados intentos",
+    503: "Servicio no disponible",
+}
+
+
 @app.exception_handler(StarletteHTTPException)
 async def http_exception_handler(
     request: Request, exc: StarletteHTTPException
@@ -335,25 +344,14 @@ async def http_exception_handler(
     if request.headers.get("hx-request") == "true":
         return _htmx_alert(detail_msg, exc.status_code)
     if "text/html" in request.headers.get("accept", ""):
-        return HTMLResponse(
-            content=f"""<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Error {exc.status_code} | SOS Animales</title>
-    <link rel="stylesheet" href="/static/css/sos-animales.css">
-</head>
-<body>
-    <main class="container" style="padding-top: 3rem;">
-        <article style="text-align: center;">
-            <header><h1>{exc.status_code}</h1><h2>Error</h2></header>
-            <p>{escape(detail_msg)}</p>
-            <a href="/" role="button">← Volver al inicio</a>
-        </article>
-    </main>
-</body>
-</html>""",
+        return templates.TemplateResponse(
+            request,
+            "error_page.html",
+            {
+                "code": str(exc.status_code),
+                "heading": ERROR_HEADINGS.get(exc.status_code, "No se pudo completar"),
+                "message": detail_msg,
+            },
             status_code=exc.status_code,
         )
     return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})

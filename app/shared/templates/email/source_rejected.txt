@@ -1,6 +1,8 @@
-Hola, {{ name }}.
+{% extends "_layout.txt" %}
+{% set heading = "No fue posible verificar tu organización" %}
+{% set why = "esta dirección es el contacto de " ~ name ~ " en SOS Animales." %}
+{% block content %}Hola, {{ name }}.
 
-No fue posible verificar tu organización en SOS Animales. Motivo:
-{{ reason }}
+No fue posible verificar tu organización en SOS Animales. Este es el motivo:
 
-SOS Animales Colombia
+{{ reason }}{% endblock %}
