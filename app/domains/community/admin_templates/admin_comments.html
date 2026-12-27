@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% import "macros/icons.html" as icons %}
+
+{% block title %}Comentarios por revisar — Administración SOS Animales{% endblock %}
+
+{% block content %}
+<div class="container creation-view">
+  {% set active_tab = 'comments' %}
+  {% include "admin_nav.html" %}
+
+  <div class="creation-card">
+    <h2 class="panel-card-title">Comentarios por revisar ({{ rows | length }})</h2>
+    <p class="field-hint">Los visitantes escriben un comentario al reportar. Se publica solo si lo apruebas. Las advertencias resaltan datos que parecen personales; apruebas o rechazas tú.</p>
+    <ul class="panel-list">
+      {% for r in rows %}
+        <li class="panel-row comment-row">
+          <div class="panel-row-main">
+            <p class="panel-row-title">{{ r.name or 'Registro eliminado' }} <span class="status-badge">{{ r.kind }}</span></p>
+            <p class="panel-row-meta">{{ r.source }} · Motivo: {{ r.label }} · Votos: {{ r.votes }} · {{ r.created_at | co_date }}</p>
+            {% if r.warnings %}
+              <p class="upload-error" role="alert">Atención: el texto parece incluir {{ r.warnings | join(', ') }}.</p>
+            {% endif %}
+            <blockquote class="comment-text">{{ r.html }}</blockquote>
+          </div>
+          <div class="panel-row-actions">
+            <form method="post" action="/admin/comentarios/{{ r.id }}/aprobar"><button type="submit" class="btn-primary">Aprobar</button></form>
+            <form method="post" action="/admin/comentarios/{{ r.id }}/rechazar" class="comment-reject">
+              <label class="form-label" for="reason-{{ r.id }}">Motivo interno (opcional)</label>
+              <input id="reason-{{ r.id }}" name="reason" maxlength="200" class="form-control" placeholder="Datos personales, insulto, spam…">
+              <button type="submit" class="btn-secondary">Rechazar comentario</button>
+            </form>
+            <form method="post" action="/admin/comentarios/{{ r.id }}/descartar">
+              <input type="hidden" name="reason" value="Reporte descartado desde la cola">
+              <button type="submit" class="btn-secondary">Descartar reporte</button>
+            </form>
+          </div>
+        </li>
+      {% else %}
+        <li class="panel-empty">No hay comentarios por revisar.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

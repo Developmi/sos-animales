@@ -1,0 +1,10 @@
+{% extends "_layout.html" %}
+{% set heading = count_text ~ " por revisar" %}
+{% set preheader = "Los comentarios no se publican hasta que los apruebes." %}
+{% set why = "eres la administración de SOS Animales." %}
+{% set button_label = "Abrir la cola de comentarios" %}
+{% block content %}
+<p style="margin:0 0 12px 0;">Hola,</p>
+<p style="margin:0 0 12px 0;">Hay <strong>{{ count_text }}</strong> de visitantes esperando revisión.</p>
+<p style="margin:0;">No se publican hasta que los apruebes. Este aviso llega como máximo una vez cada 30 minutos, sin importar cuántos lleguen.</p>
+{% endblock %}

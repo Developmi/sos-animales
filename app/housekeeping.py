@@ -174,6 +174,55 @@ async def apply_overdue_reports(db: AsyncSession, now: datetime, dry_run: bool) 
     return applied
 
 
+COMMENT_NOTICE_GAP = timedelta(minutes=30)
+
+
+async def notify_pending_comments(
+    db: AsyncSession, now: datetime, dry_run: bool
+) -> int:
+    """One summary to the administrator, at most every 30 minutes, however many comments arrive."""
+    waiting = (
+        await db.scalars(
+            select(CommunityUpdate.id).where(
+                CommunityUpdate.note_status == "pending",
+                CommunityUpdate.admin_notified_at.is_(None),
+            )
+        )
+    ).all()
+    if not waiting or not settings.ADMIN_EMAIL:
+        return 0
+    last = await db.scalar(select(func.max(CommunityUpdate.admin_notified_at)))
+    if last is not None and last > now - COMMENT_NOTICE_GAP:
+        return 0
+    total = (
+        await db.scalar(
+            select(func.count())
+            .select_from(CommunityUpdate)
+            .where(CommunityUpdate.note_status == "pending")
+        )
+    ) or 0
+    if dry_run:
+        return total
+    context: dict[str, object] = {
+        "count_text": f"{total} comentario{'s' if total != 1 else ''}",
+        "link": f"{settings.BASE_URL.rstrip('/')}/admin/comentarios",
+    }
+    if not await _send(
+        settings.ADMIN_EMAIL,
+        f"{total} comentario{'s' if total != 1 else ''} por revisar",
+        "comments_pending",
+        context,
+    ):
+        raise EmailNotSent("the summary of pending comments")
+    await db.execute(
+        update(CommunityUpdate)
+        .where(CommunityUpdate.id.in_(waiting))
+        .values(admin_notified_at=now)
+    )
+    await db.commit()
+    return total
+
+
 async def _purge(
     db: AsyncSession,
     model: type[SignedToken] | type[CommunityVote],
@@ -209,6 +258,7 @@ def _steps() -> list[tuple[str, Step]]:
         ("animals_expired", expire_animals),
         ("campaigns_finished", finish_campaigns),
         ("reports_applied", apply_overdue_reports),
+        ("comments_notified", notify_pending_comments),
         ("tokens_purged", purge_tokens),
         ("votes_purged", purge_votes),
     ]

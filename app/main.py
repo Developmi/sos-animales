@@ -36,6 +36,7 @@ from app.config import settings
 from app.database import engine, get_db
 from app.domains.animals.router import router as animals_router
 from app.domains.auth.router import router as auth_router
+from app.domains.community.admin_router import router as comment_admin_router
 from app.domains.community.review_router import router as review_router
 from app.domains.community.router import router as community_router
 from app.domains.opendata.router import router as opendata_router
@@ -180,6 +181,7 @@ app.include_router(animals_router)
 app.include_router(community_router)
 app.include_router(verification_router)
 app.include_router(review_router)
+app.include_router(comment_admin_router)
 app.include_router(panel_router)
 app.include_router(auth_router)
 
