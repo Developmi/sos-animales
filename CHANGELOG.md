@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `vex/sos-animales-vex.json` is at version 7, with statements for the glibc and krb5 findings of the Debian 12 base image; review them before 2027-01-19.
 
 ### Added
+- Read-only browser pass over a live site (`e2e/playwright.prod.config.ts`), and the staging suite accepts the CDN's `server` header while still rejecting software names and versions.
 - `/acerca` page explaining what the project is, how it works for people and organizations, what it is not and who is behind it, linked from the menu, the home page and the footer, with share metadata.
 - Minimum age: the registration checkbox and the terms and privacy texts state that organizations are registered by people of at least 18 years and that no data from minors is collected.
 - One place for the version and effective date of the legal texts (`app/shared/legal.py`), rendered in the privacy policy, consent, terms and cookies texts.
