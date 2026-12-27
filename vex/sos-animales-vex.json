@@ -4,7 +4,7 @@
   "author": "Miguel Lozano | Developmi <miguel@developmi.com>",
   "role": "Software Supply Chain Security Architect",
   "timestamp": "2026-12-15T20:36:00Z",
-  "version": 7,
+  "version": 8,
   "statements": [
     {
       "vulnerability": {
@@ -15,15 +15,15 @@
           "@id": "pkg:oci/sos-animales",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/zlib1g@1.2.13.dfsg-1?arch=amd64&distro=debian-12.15&epoch=1"
+              "@id": "pkg:deb/debian/zlib1g@1.2.13.dfsg-1?distro=debian-12.15&epoch=1"
             }
           ]
         },
         {
-          "@id": "pkg:deb/debian/zlib1g@1.2.13.dfsg-1?arch=amd64&distro=debian-12.15&epoch=1"
+          "@id": "pkg:deb/debian/zlib1g@1.2.13.dfsg-1?distro=debian-12.15&epoch=1"
         },
         {
-          "@id": "pkg:deb/debian/zlib1g@1.2.13.dfsg-1%2Bdeb12u1?arch=amd64&distro=debian-12.15&epoch=1"
+          "@id": "pkg:deb/debian/zlib1g@1.2.13.dfsg-1%2Bdeb12u1?distro=debian-12.15&epoch=1"
         }
       ],
       "status": "not_affected",
@@ -39,12 +39,12 @@
           "@id": "pkg:oci/sos-animales",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?arch=amd64&distro=debian-12.15"
+              "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?distro=debian-12.15"
             }
           ]
         },
         {
-          "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -60,12 +60,12 @@
           "@id": "pkg:oci/sos-animales",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?arch=amd64&distro=debian-12.15"
+              "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?distro=debian-12.15"
             }
           ]
         },
         {
-          "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -81,12 +81,12 @@
           "@id": "pkg:oci/sos-animales",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?arch=amd64&distro=debian-12.15"
+              "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?distro=debian-12.15"
             }
           ]
         },
         {
-          "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -102,12 +102,12 @@
           "@id": "pkg:oci/sos-animales",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?arch=amd64&distro=debian-12.15"
+              "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?distro=debian-12.15"
             }
           ]
         },
         {
-          "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -123,12 +123,12 @@
           "@id": "pkg:oci/sos-animales",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?arch=amd64&distro=debian-12.15"
+              "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?distro=debian-12.15"
             }
           ]
         },
         {
-          "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -141,16 +141,16 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/libncursesw6@6.4-4?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libncursesw6@6.4-4?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libtinfo6@6.4-4?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libtinfo6@6.4-4?distro=debian-12.15"
         },
         {
           "@id": "pkg:deb/debian/ncurses-base@6.4-4?arch=all&distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/ncurses-bin@6.4-4?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/ncurses-bin@6.4-4?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -163,10 +163,10 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/libsystemd0@252.39-1~deb12u2?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libsystemd0@252.39-1~deb12u2?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libudev1@252.39-1~deb12u2?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libudev1@252.39-1~deb12u2?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -179,7 +179,7 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/gzip@1.12-1?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/gzip@1.12-1?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -192,7 +192,7 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/libacl1@2.3.1-3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libacl1@2.3.1-3?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -205,10 +205,10 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/libssl3@3.0.22-1~deb12u1?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libssl3@3.0.22-1~deb12u1?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/openssl@3.0.22-1~deb12u1?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/openssl@3.0.22-1~deb12u1?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -221,7 +221,7 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/perl-base@5.36.0-7%2Bdeb12u4?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/perl-base@5.36.0-7%2Bdeb12u4?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -234,28 +234,28 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/bsdutils@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15&epoch=1"
+          "@id": "pkg:deb/debian/bsdutils@2.38.1-5%2Bdeb12u3?distro=debian-12.15&epoch=1"
         },
         {
-          "@id": "pkg:deb/debian/libblkid1@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libblkid1@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libmount1@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libmount1@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libsmartcols1@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libsmartcols1@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libuuid1@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libuuid1@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/mount@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/mount@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/util-linux@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/util-linux@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/util-linux-extra@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/util-linux-extra@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -268,28 +268,28 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/bsdutils@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15&epoch=1"
+          "@id": "pkg:deb/debian/bsdutils@2.38.1-5%2Bdeb12u3?distro=debian-12.15&epoch=1"
         },
         {
-          "@id": "pkg:deb/debian/libblkid1@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libblkid1@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libmount1@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libmount1@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libsmartcols1@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libsmartcols1@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libuuid1@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libuuid1@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/mount@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/mount@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/util-linux@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/util-linux@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/util-linux-extra@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/util-linux-extra@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -302,28 +302,28 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/bsdutils@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15&epoch=1"
+          "@id": "pkg:deb/debian/bsdutils@2.38.1-5%2Bdeb12u3?distro=debian-12.15&epoch=1"
         },
         {
-          "@id": "pkg:deb/debian/libblkid1@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libblkid1@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libmount1@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libmount1@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libsmartcols1@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libsmartcols1@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libuuid1@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libuuid1@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/mount@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/mount@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/util-linux@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/util-linux@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/util-linux-extra@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/util-linux-extra@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -336,28 +336,28 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/bsdutils@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15&epoch=1"
+          "@id": "pkg:deb/debian/bsdutils@2.38.1-5%2Bdeb12u3?distro=debian-12.15&epoch=1"
         },
         {
-          "@id": "pkg:deb/debian/libblkid1@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libblkid1@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libmount1@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libmount1@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libsmartcols1@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libsmartcols1@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libuuid1@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libuuid1@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/mount@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/mount@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/util-linux@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/util-linux@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/util-linux-extra@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/util-linux-extra@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -370,28 +370,28 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/bsdutils@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15&epoch=1"
+          "@id": "pkg:deb/debian/bsdutils@2.38.1-5%2Bdeb12u3?distro=debian-12.15&epoch=1"
         },
         {
-          "@id": "pkg:deb/debian/libblkid1@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libblkid1@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libmount1@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libmount1@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libsmartcols1@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libsmartcols1@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libuuid1@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libuuid1@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/mount@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/mount@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/util-linux@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/util-linux@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/util-linux-extra@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/util-linux-extra@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -404,28 +404,28 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/bsdutils@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15&epoch=1"
+          "@id": "pkg:deb/debian/bsdutils@2.38.1-5%2Bdeb12u3?distro=debian-12.15&epoch=1"
         },
         {
-          "@id": "pkg:deb/debian/libblkid1@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libblkid1@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libmount1@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libmount1@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libsmartcols1@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libsmartcols1@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libuuid1@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libuuid1@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/mount@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/mount@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/util-linux@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/util-linux@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/util-linux-extra@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/util-linux-extra@2.38.1-5%2Bdeb12u3?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -441,12 +441,12 @@
           "@id": "pkg:oci/sos-animales",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?arch=amd64&distro=debian-12.15"
+              "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?distro=debian-12.15"
             }
           ]
         },
         {
-          "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -462,12 +462,12 @@
           "@id": "pkg:oci/sos-animales",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?arch=amd64&distro=debian-12.15"
+              "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?distro=debian-12.15"
             }
           ]
         },
         {
-          "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -483,12 +483,12 @@
           "@id": "pkg:oci/sos-animales",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/zlib1g@1.2.13.dfsg-1?arch=amd64&distro=debian-12.15&epoch=1"
+              "@id": "pkg:deb/debian/zlib1g@1.2.13.dfsg-1?distro=debian-12.15&epoch=1"
             }
           ]
         },
         {
-          "@id": "pkg:deb/debian/zlib1g@1.2.13.dfsg-1?arch=amd64&distro=debian-12.15&epoch=1"
+          "@id": "pkg:deb/debian/zlib1g@1.2.13.dfsg-1?distro=debian-12.15&epoch=1"
         }
       ],
       "status": "not_affected",
@@ -504,12 +504,12 @@
           "@id": "pkg:oci/sos-animales",
           "subcomponents": [
             {
-              "@id": "pkg:deb/debian/zlib1g@1.2.13.dfsg-1?arch=amd64&distro=debian-12.15&epoch=1"
+              "@id": "pkg:deb/debian/zlib1g@1.2.13.dfsg-1?distro=debian-12.15&epoch=1"
             }
           ]
         },
         {
-          "@id": "pkg:deb/debian/zlib1g@1.2.13.dfsg-1?arch=amd64&distro=debian-12.15&epoch=1"
+          "@id": "pkg:deb/debian/zlib1g@1.2.13.dfsg-1?distro=debian-12.15&epoch=1"
         }
       ],
       "status": "not_affected",
@@ -522,7 +522,7 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/dpkg@1.21.23?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/dpkg@1.21.23?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -535,16 +535,16 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -557,16 +557,16 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -579,16 +579,16 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -601,16 +601,16 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -623,16 +623,16 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -645,16 +645,16 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -667,16 +667,16 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -689,16 +689,16 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -711,16 +711,16 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -733,16 +733,16 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -755,16 +755,16 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -777,16 +777,16 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -799,16 +799,16 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -821,16 +821,16 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -843,16 +843,16 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -865,7 +865,7 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -878,7 +878,7 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libsqlite3-0@3.40.1-2%2Bdeb12u2?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -891,10 +891,10 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -907,16 +907,16 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -929,16 +929,16 @@
       },
       "products": [
         {
-          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libgssapi-krb5-2@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libk5crypto3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5-3@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         },
         {
-          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?arch=amd64&distro=debian-12.15"
+          "@id": "pkg:deb/debian/libkrb5support0@1.20.1-2%2Bdeb12u5?distro=debian-12.15"
         }
       ],
       "status": "not_affected",
@@ -946,5 +946,5 @@
       "impact_statement": "Integer and buffer overflow in the MIT krb5 kadmind service. The image ships only the krb5 client libraries and neither includes nor runs kadmind. No fixed Debian bookworm package is available as of 2026-12-25. Review again when Debian publishes the fix (review before 2027-01-19) and remove this statement then."
     }
   ],
-  "last_updated": "2026-12-25T04:00:00Z"
+  "last_updated": "2026-12-27T00:00:00Z"
 }

@@ -43,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The hero banner is served from a local SVG, so the home page no longer loads images from Unsplash.
 - The container verification step no longer streams the signed attestations into the CI log and has timeouts and retries.
 - OpenVEX statements for the `libsqlite3-0` FTS5 findings and the glibc and krb5 findings of the base image.
+- The pushed multi-architecture image is now scanned for each platform (`linux/amd64` and `linux/arm64`); the OpenVEX statements, which were tied to `arch=amd64`, apply to both because the packages and versions are the same (VEX v8, review before 2027-01-19).
 - The proxy takes the visitor address from `CF-Connecting-IP` only when the connection comes from Cloudflare, and uses it (`{client_ip}`) for the rate limit and the forwarded headers.
 - The proxy accepts bodies of up to 27 MiB on the photo routes, enough for a form with 5 photos (the previous 10 MB refused large photos), and 256 KiB elsewhere.
 - The proxy answers 415 to bodies of an unexpected type and 413 to oversized ones before the WAF reads them; a single upload of a few MB could otherwise keep the WAF at full CPU.
