@@ -51,7 +51,7 @@ services:
         max-file: "3"
 
   db:
-    image: postgres:17.4-alpine@sha256:7062a2109c4b51f3c792c7ea01e83ed12ef9a980886e3b3d380a7d2e5f6ce3f5
+    image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
     container_name: sos_animales_db
     restart: unless-stopped
     user: "70:70"
@@ -97,7 +97,7 @@ services:
         max-file: "3"
 
   valkey:
-    image: valkey/valkey:8.0.2-alpine@sha256:752ba000a58bc8925d11ee863a39b5225617cd2cb3dbc9ec8ac65268b65ebb6d
+    image: valkey/valkey:8.0.14-alpine@sha256:7b26010f29512ef45b2b99dffe25714d79a9db2e47337b87e2243faef6b5f286
     container_name: sos_animales_valkey
     restart: unless-stopped
     user: "1000:1000"
