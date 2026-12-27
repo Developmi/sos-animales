@@ -69,9 +69,16 @@ test("magic link: GET does not spend it, POST logs in once, 2 h session cookie",
   expect(cookie).toMatch(/HttpOnly/i);
   expect(cookie).toMatch(/SameSite=strict/i);
   expect((await a.get("/panel")).status()).toBe(200);
-  // single use
-  expect((await a.post(path, { headers: originHeader })).status()).toBe(410);
-  expect((await a.get(path)).status()).toBe(410);
+  // single use: the same organization's session goes to the panel with a notice, nobody else gets in
+  const again = await a.post(path, { headers: originHeader, maxRedirects: 0 });
+  expect(again.status()).toBe(303);
+  expect(again.headers()["location"]).toBe("/panel?aviso=ya-entraste");
+  const stranger = await ctx();
+  expect((await stranger.post(path, { headers: originHeader })).status()).toBe(410);
+  const page = await stranger.get(path);
+  expect(page.status()).toBe(410);
+  expect(await page.text()).toContain("Pedir un enlace nuevo");
+  await stranger.dispose();
   await a.dispose();
 });
 
