@@ -84,6 +84,33 @@
         {% endfor %}
       </ul>
     </section>
+
+    <section class="panel-card" aria-labelledby="reports-title">
+      <div class="panel-card-head">
+        <h2 id="reports-title" class="panel-card-title">Reportes de la comunidad</h2>
+      </div>
+      <p class="field-hint">Reportes sobre tus animales y jornadas. El motivo y el conteo se ven al instante; el comentario del visitante aparece solo cuando la administración lo aprueba. Si un reporte llega a {{ threshold }} votos recibirás un correo para confirmarlo o descartarlo.</p>
+      <ul class="panel-list">
+        {% for r in reports %}
+          <li class="panel-row">
+            <div class="panel-row-main">
+              <p class="panel-row-title">{{ r.name or 'Registro eliminado' }} <span class="status-badge">{{ r.kind }}</span></p>
+              <p class="panel-row-meta">
+                <span>Motivo: {{ report_labels.get(r.update_type, r.update_type) }}</span>
+                <span>Votos: {{ r.votes }} de {{ threshold }}</span>
+                <span>{{ r.created_at | co_date }}</span>
+                <span class="status-badge">{% if r.status == 'pending' %}En votación{% elif r.status == 'flagged' %}Esperando tu respuesta{% elif r.status == 'rejected' %}Descartado{% else %}Resuelto{% endif %}</span>
+              </p>
+              {% if r.note %}<p class="comment-text">"{{ r.note }}"</p>
+              {% elif r.note_status == 'pending' %}<p class="report-note-pending">Comentario pendiente de revisión</p>
+              {% elif r.note_status == 'rejected' %}<p class="report-note-pending">Un comentario fue revisado y no se publicó.</p>{% endif %}
+            </div>
+          </li>
+        {% else %}
+          <li class="panel-empty">Aún no hay reportes sobre tus publicaciones.</li>
+        {% endfor %}
+      </ul>
+    </section>
   </div>
 </div>
 {% endblock %}

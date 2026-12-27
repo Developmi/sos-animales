@@ -12,9 +12,12 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import settings
 from app.database import get_db
 from app.domains.animals.models import AnimalProfile
 from app.domains.animals.tools import RENEWABLE, renew_animal
+from app.domains.community.review import REPORT_LABELS
+from app.domains.community.tools import reports_for_source
 from app.domains.panel import animals, audit, campaigns, profile
 from app.domains.panel.access import (
     LimiterUnavailable,
@@ -195,6 +198,9 @@ async def dashboard(
         campaigns=records,
         renewable=RENEWABLE,
         reactivable=await animals.reactivable_ids(db, own_animals),
+        reports=await reports_for_source(db, source.id),
+        report_labels=REPORT_LABELS,
+        threshold=settings.COMMUNITY_VOTE_THRESHOLD,
         hidden_campaigns={
             c.id
             for c in records

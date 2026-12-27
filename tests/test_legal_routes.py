@@ -40,7 +40,7 @@ async def test_legal_data_processing_returns_200(client: AsyncClient) -> None:
     assert "datos personales" in text.lower()
     assert "Miguel Ángel Lozano Aguilar" in text
     assert "miguel@sosanimales.app" in text
-    assert "31 de diciembre de 2026" in text
+    assert "27 de diciembre de 2026" in text
 
 
 @pytest.mark.asyncio
@@ -160,7 +160,7 @@ async def test_privacy_policy_names_processors_and_the_voter_digest(
         "security@sosanimales.app",
         "Oracle Cloud Infrastructure",
         "90 días",
-        "31 de diciembre de 2026",
+        "27 de diciembre de 2026",
         "1.4.1",
     ):
         assert fact in text

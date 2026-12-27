@@ -31,4 +31,7 @@
   <a href="/admin/animals" class="admin-tab {% if active_tab == 'animals' %}active{% endif %}" style="padding: 10px 18px; font-size: 14px; font-weight: 700; text-decoration: none; border-radius: var(--radius-md) var(--radius-md) 0 0; display: inline-flex; align-items: center; gap: 8px; {% if active_tab == 'animals' %}background: var(--color-teal); color: #ffffff;{% else %}color: var(--color-text-secondary); background: transparent;{% endif %}">
     {{ icons.dog("", 16) }} Peluditos en Adopción
   </a>
+  <a href="/admin/comentarios" class="admin-tab {% if active_tab == 'comments' %}active{% endif %}" style="padding: 10px 18px; font-size: 14px; font-weight: 700; text-decoration: none; border-radius: var(--radius-md) var(--radius-md) 0 0; display: inline-flex; align-items: center; gap: 8px; {% if active_tab == 'comments' %}background: var(--color-teal); color: #ffffff;{% else %}color: var(--color-text-secondary); background: transparent;{% endif %}">
+    {{ icons.info("", 16) }} Comentarios{% if pending_comments %} <span class="status-badge status-full">{{ pending_comments }}</span>{% endif %}
+  </a>
 </div>

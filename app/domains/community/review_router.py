@@ -18,6 +18,12 @@ from app.shared.signed_links import LinkError, Purpose, consume_link, open_link
 router = APIRouter(prefix="/reportes", tags=["community"])
 
 
+def _comment(report: CommunityUpdate) -> dict[str, object]:
+    """What the page may say about the visitor's text: its text only once approved."""
+    shown = report.note_status == "approved" and report.status != "rejected"
+    return {"state": report.note_status, "text": report.note if shown else None}
+
+
 def _page(request: Request, status_code: int = 200, **context: object) -> HTMLResponse:
     response = templates.TemplateResponse(
         request=request,
@@ -49,7 +55,8 @@ async def review_report(
         token=token,
         name=name,
         label=REPORT_LABELS.get(report.update_type, report.update_type),
-        has_note=bool(report.note),
+        comment=_comment(report),
+        votes=report.votes,
     )
 
 
