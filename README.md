@@ -303,6 +303,8 @@ The container runs the migrations and the seed on startup (`RUN_MIGRATIONS` and 
 
 ## 🔧 Configuration
 
+Secrets can be provided as files instead of environment variables: one file per variable in `/run/secrets`, named like it (`SECRET_KEY`, `JWT_SECRET`, `ADMIN_PASSWORD_HASH`, `DATABASE_URL`, `VALKEY_URL`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `TURNSTILE_SECRET_KEY`, `RESEND_API_KEY`). The directory is read only when it exists, so development and tests are unaffected. Priority: environment variable, then `.env`, then secret file, then default; a trailing newline in a file is dropped. Migrations and the seed read the same settings object, so they see the same values. Production validation (weak or example keys, missing values) applies to values from files as well.
+
 The root [`.env.example`](./.env.example) file is the **Single Source of Truth (SSOT)** for all environment variables across local development, testing, and Docker Compose deployments. Do not create separate `.env` files inside subdirectories.
 
 | Category | Variable | Default / Example | Required | Description |
