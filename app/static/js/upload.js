@@ -4,6 +4,7 @@
   "use strict";
 
   function mb(bytes) {
+    if (bytes < 1048576) return Math.max(1, Math.round(bytes / 1024)) + " KB";
     return (bytes / 1048576).toFixed(1).replace(".", ",") + " MB";
   }
 
