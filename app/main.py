@@ -58,6 +58,7 @@ logging.basicConfig(
     datefmt="%Y-%m-%d %H:%M:%S",
 )
 
+log_redaction.install()
 logger = logging.getLogger(__name__)
 
 
