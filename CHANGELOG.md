@@ -24,9 +24,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - One place for the version and effective date of the legal texts (`app/shared/legal.py`), rendered in the privacy policy, consent, terms and cookies texts.
 - Configurable sender (`FROM_EMAIL`) and Nominatim contact (`NOMINATIM_CONTACT`); production refuses placeholder addresses.
 - Rolling access log in the proxy (100 MiB, 30 files, 90 days).
+- Production-like end-to-end suite (`make e2e-prodlike`): TLS in front of the real proxy, an S3 stand-in for R2, Mailpit and a Turnstile siteverify stub, covering visitors, organizations, admin, community limits, service outages and seed safety.
 - Local Playwright suite covering every launch flow, the proxy, an invalid Turnstile token, a mail outage and a phone viewport.
 - Read-only Playwright variant for a deployed server (`e2e/playwright.staging.config.ts`).
 - Secrets can be read from files in `/run/secrets` (one per variable name) when that directory exists; environment variables and `.env` still take priority.
+
+### Fixed
+- Behind a TLS terminator the proxy no longer overwrites `X-Forwarded-Proto`, so absolute URLs, static assets and the admin cookie use https.
+- Forms refused by the server (Turnstile, rate limit, validation, mail failure) now show their message inside the form; HTMX does not swap 4xx responses by default.
 
 ### Changed
 - The home page shows the next published campaign (or a neutral message when there is none) instead of a fixed date, and every public "publish a campaign" link leads to the organization panel, where campaigns are published; the admin form and its permissions are unchanged.
@@ -40,7 +45,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The seed never deletes rows (the department reload path is gone, departments are upserted like municipalities), fails when the catalog files are missing, and `--demo` refuses to run with `APP_ENV=production`; a test checks that no migration inserts data.
 - Production refuses weak, example or identical signing keys.
 - Every `/admin` POST requires a same-site Origin.
-- The proxy pins caddy-waf v3.9.1 by digest and keeps the application's `Referrer-Policy`.
+- The proxy pins caddy-waf v3.10.0 (Coraza 3.9.0, CRS 4.32.0) by digest and keeps the application's `Referrer-Policy`.
 - The hero banner is served from a local SVG, so the home page no longer loads images from Unsplash.
 - The container verification step no longer streams the signed attestations into the CI log and has timeouts and retries.
 - OpenVEX statements for the `libsqlite3-0` FTS5 findings and the glibc and krb5 findings of the base image.
