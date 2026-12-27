@@ -26,6 +26,7 @@ from app.domains.animals.tools import ADOPTABLE, renew_animal
 from app.domains.auth import rate_limit
 from app.domains.auth.middleware import require_auth
 from app.domains.community.models import CommunityUpdate
+from app.domains.community.tools import count_pending_comments
 from app.domains.panel import audit
 from app.domains.panel.access import send_access_link
 from app.domains.sources.models import Source
@@ -166,6 +167,7 @@ async def admin_panel(
             "pending_sources": pending_sources,
             "verified_sources": verified_sources,
             "maintenance_info": maintenance_info,
+            "pending_comments": await count_pending_comments(db),
         },
     )
 
