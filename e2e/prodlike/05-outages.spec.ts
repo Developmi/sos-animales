@@ -50,7 +50,8 @@ test("object storage unreachable: uploads fail cleanly without a half-created an
     const res = await createAnimal(org, { name: "SinAlmacen" });
     const elapsed = Date.now() - started;
     test.info().annotations.push({ type: "observed", description: `upload with storage down: HTTP ${res.status()} in ${elapsed} ms` });
-    expect(res.status()).toBeGreaterThanOrEqual(400);
+    expect(res.status()).toBe(503);
+    expect(await res.text()).toContain("No fue posible guardar las fotos");
     expect(elapsed).toBeLessThan(30_000);
     expect(sql("SELECT count(*) FROM animal_profiles WHERE name='SinAlmacen'")).toBe("0");
     expect((await visitor.get("/")).status()).toBe(200);

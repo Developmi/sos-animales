@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Secrets can be read from files in `/run/secrets` (one per variable name) when that directory exists; environment variables and `.env` still take priority.
 
 ### Fixed
+- Photo storage that does not answer gives a clear 503 message inside the form instead of a generic 500; `/robots.txt` and `/sitemap.xml` now exist, built from `BASE_URL` with public pages and active animals only.
 - Behind a TLS terminator the proxy no longer overwrites `X-Forwarded-Proto`, so absolute URLs, static assets and the admin cookie use https.
 - Forms refused by the server (Turnstile, rate limit, validation, mail failure) now show their message inside the form; HTMX does not swap 4xx responses by default.
 
@@ -42,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Form controls use 16 px text and the media route answers 404 without a media directory and serves WebP as `image/webp`.
 
 ### Security
+- Secret link tokens (`/panel/entrar`, `/panel/renovar`, `/sources/confirm`, `/reportes`) are replaced by `[redacted]` in every log line, including uvicorn's access log, which kept them in clear.
 - The seed never deletes rows (the department reload path is gone, departments are upserted like municipalities), fails when the catalog files are missing, and `--demo` refuses to run with `APP_ENV=production`; a test checks that no migration inserts data.
 - Production refuses weak, example or identical signing keys.
 - Every `/admin` POST requires a same-site Origin.

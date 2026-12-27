@@ -46,7 +46,8 @@ from app.domains.sources.router import router as sources_router
 from app.domains.sterilization.router import router as sterilization_router
 from app.domains.sterilization.tools import find_nearby_campaigns
 from app.domains.verification.router import router as verification_router
-from app.shared import cache, geo, maintenance, metrics
+from app.seo import router as seo_router
+from app.shared import cache, geo, log_redaction, maintenance, metrics
 from app.shared.clock import month_abbr_es
 from app.shared.legal import LEGAL_VERSION, effective_date_es
 
@@ -57,6 +58,7 @@ logging.basicConfig(
     datefmt="%Y-%m-%d %H:%M:%S",
 )
 
+log_redaction.install()
 logger = logging.getLogger(__name__)
 
 
@@ -170,6 +172,7 @@ app.add_middleware(ProxyHeadersMiddleware, trusted_hosts=settings.TRUSTED_PROXY_
 # Added last, so it is outermost and also sees maintenance responses
 app.add_middleware(metrics.MetricsMiddleware)
 
+app.include_router(seo_router)
 app.include_router(opendata_router)
 app.include_router(sources_router)
 app.include_router(sterilization_router)

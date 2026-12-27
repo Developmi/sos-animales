@@ -62,6 +62,16 @@ test("security headers reach the browser and nothing leaks about the stack", asy
   expect(h["content-security-policy"]).toBeTruthy();
 });
 
+test("robots.txt and sitemap.xml pass the proxy, the WAF and the CSP, and use the configured host", async () => {
+  const robots = await viaProxy.get("/robots.txt");
+  expect(robots.status()).toBe(200);
+  expect(await robots.text()).toMatch(/Disallow: \/panel[\s\S]*Sitemap: https?:\/\/\S+\/sitemap\.xml/);
+  const sitemap = await viaProxy.get("/sitemap.xml");
+  expect(sitemap.status()).toBe(200);
+  expect(sitemap.headers()["content-type"]).toContain("xml");
+  expect(await sitemap.text()).toContain(`/animals/${animal}</loc>`);
+});
+
 test("CSP allows Turnstile and the media origin, and nothing else from outside", async () => {
   const csp = (await viaProxy.get("/")).headers()["content-security-policy"];
   const directive = (name: string) => csp.split(";").map((d) => d.trim()).find((d) => d.startsWith(`${name} `)) ?? "";

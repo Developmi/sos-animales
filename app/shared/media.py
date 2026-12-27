@@ -2,6 +2,7 @@
 
 import asyncio
 import io
+import logging
 import threading
 import uuid
 import warnings
@@ -9,10 +10,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from fastapi import UploadFile
+from fastapi import HTTPException, UploadFile
 from PIL import Image, ImageCms, ImageOps
 
 from app.config import settings
+
+logger = logging.getLogger(__name__)
 
 MAX_INPUT_BYTES = 5 * 1024 * 1024
 # Covers 48 MP phone cameras, which JPEG draft mode decodes at reduced size.
@@ -163,7 +166,14 @@ def _store_r2(files: list[tuple[str, bytes]]) -> str:
 async def _store(files: list[tuple[str, bytes]]) -> str:
     """Write the files and return the public base URL."""
     store = _store_r2 if settings.R2_ENDPOINT else _store_local
-    return await asyncio.to_thread(store, files)
+    try:
+        return await asyncio.to_thread(store, files)
+    except Exception as error:
+        logger.error("Photo storage is unavailable", exc_info=True)
+        raise HTTPException(
+            status_code=503,
+            detail="No fue posible guardar las fotos en este momento. Inténtalo de nuevo en unos minutos; lo que escribiste sigue en el formulario.",
+        ) from error
 
 
 async def store_logo(upload: UploadFile) -> str:
