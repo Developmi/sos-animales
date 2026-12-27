@@ -26,6 +26,20 @@ def page(
 
 
 def message(
-    request: Request, title: str, text: str, status_code: int = 200
+    request: Request,
+    title: str,
+    text: str,
+    status_code: int = 200,
+    action: tuple[str, str] | None = ("/panel", "Ir al panel"),
+    sign_out: bool = False,
 ) -> HTMLResponse:
-    return page(request, "message.html", status_code, title=title, text=text)
+    """A short page: `action` is its button, `sign_out` adds a form that ends the open session."""
+    return page(
+        request,
+        "message.html",
+        status_code,
+        title=title,
+        text=text,
+        action=action,
+        sign_out=sign_out,
+    )

@@ -19,6 +19,7 @@ from app.domains.sterilization.schemas import CampaignCreate
 from app.domains.sterilization.tools import create_new_campaign, update_campaign
 from app.shared.email import send_email
 from app.shared.errors import public_message
+from app.shared.field_rules import ADDRESS_MAX, ADDRESS_MIN
 from app.shared.geo import get_grouped_municipalities
 
 CHECK_DATA = "Revisa los datos de la jornada."
@@ -72,7 +73,7 @@ async def campaign_fields(
 def _validated(fields: dict[str, Any]) -> tuple[dict[str, Any], str]:
     data = dict(fields)
     address = data.pop("address")
-    if not 5 <= len(address) <= 500:
+    if not ADDRESS_MIN <= len(address) <= ADDRESS_MAX:
         raise ValueError("Escribe la dirección de la jornada.")
     if not data["species"] or set(data["species"]) - SPECIES:
         raise ValueError("Selecciona las especies que atiende la jornada.")

@@ -4,6 +4,7 @@
 
 {% block content %}
 <section style="max-width: 760px; margin: 32px auto;">
+  {% if notice %}<p role="status" class="panel-notice">{{ notice }}</p>{% endif %}
   <h1 style="font-size: 22px;">{{ source.name }}</h1>
   <form method="post" action="/panel/salir">
     <button type="submit" class="btn-secondary">Salir</button>

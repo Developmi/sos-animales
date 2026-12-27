@@ -3,9 +3,22 @@
 {% block title %}{{ title }} | SOS Animales Colombia{% endblock %}
 
 {% block content %}
-<section style="max-width: 560px; margin: 32px auto; text-align: center;">
-  <h1 style="font-size: 22px;">{{ title }}</h1>
-  <p>{{ text }}</p>
-  <p><a href="/panel">Ir al panel</a></p>
-</section>
+<div class="container creation-view">
+  <div class="creation-card panel-message" style="text-align: center;">
+    <div class="form-header-box">
+      <h1 class="form-header-title">{{ title }}</h1>
+      <p class="form-header-desc">{{ text }}</p>
+    </div>
+    <div class="panel-actions" style="justify-content: center;">
+      {% if sign_out %}
+        <form method="post" action="/panel/salir">
+          <button type="submit" class="btn-primary">Salir y pedir un enlace nuevo</button>
+        </form>
+      {% endif %}
+      {% if action %}
+        <a href="{{ action[0] }}" class="btn-primary">{{ action[1] }}</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
 {% endblock %}

@@ -36,8 +36,16 @@ from app.domains.sterilization.models import Campaign
 from app.domains.sterilization.tools import get_freshness_status
 from app.shared import demand
 from app.shared.security import get_client_ip
-from app.shared.signed_links import LinkError, Purpose, consume_link, open_link
+from app.shared.signed_links import (
+    LinkError,
+    Purpose,
+    consume_link,
+    open_link,
+    peek_subject,
+)
 from app.shared.turnstile import require_turnstile
+
+NOTICES = {"ya-entraste": "Ya habías entrado: esta es la vista de tu panel."}
 
 router = APIRouter(
     prefix="/panel", tags=["panel"], dependencies=[Depends(require_origin)]
@@ -91,20 +99,52 @@ async def request_access(
     )
 
 
-def _gone(request: Request) -> HTMLResponse:
+async def _gone(
+    request: Request,
+    db: AsyncSession,
+    token: str = "",
+    purpose: Purpose = Purpose.PANEL_LOGIN,
+) -> Response:
+    """A spent, expired or forged link.
+
+    Someone already signed in as the very organization the link was for is sent to the panel; a session of
+    a different organization is never reused silently; nobody learns whose link it was.
+    """
+    session = await signed_source(request, db)
+    subject = await peek_subject(db, token, purpose) if token else None
+    if session is not None and subject is not None:
+        owner = subject
+        if purpose is Purpose.ANIMAL_RENEW:
+            animal = await db.get(AnimalProfile, subject)
+            owner = animal.source_id if animal else -1
+        if owner == session.id:
+            return RedirectResponse("/panel?aviso=ya-entraste", status_code=303)
+        return message(
+            request,
+            "Hay otra sesión abierta",
+            "Este enlace no corresponde a la sesión abierta en este navegador. "
+            "Sal de la sesión actual y pide un enlace nuevo con el correo de tu organización.",
+            status_code=410,
+            action=None,
+            sign_out=True,
+        )
     return message(
-        request, "Enlace no válido", "Este enlace ya se usó o venció.", status_code=410
+        request,
+        "Enlace no válido",
+        "Este enlace ya se usó o venció. Pide uno nuevo con el correo de tu organización.",
+        status_code=410,
+        action=("/panel/acceso", "Pedir un enlace nuevo"),
     )
 
 
 @router.get("/entrar/{token}", response_class=HTMLResponse)
 async def open_access_link(
     request: Request, token: str, db: AsyncSession = Depends(get_db)
-) -> HTMLResponse:
+) -> Response:
     try:
         await open_link(db, token, Purpose.PANEL_LOGIN)
     except LinkError:
-        return _gone(request)
+        return await _gone(request, db, token, Purpose.PANEL_LOGIN)
     return page(request, "enter.html", token=token)
 
 
@@ -115,10 +155,10 @@ async def enter_panel(
     try:
         link = await consume_link(db, token, Purpose.PANEL_LOGIN)
     except LinkError:
-        return _gone(request)
+        return await _gone(request, db, token, Purpose.PANEL_LOGIN)
     source = await get_public_source(db, link.subject_id)
     if source is None:
-        return _gone(request)
+        return await _gone(request, db, token, Purpose.PANEL_LOGIN)
     audit.record(db, source.id, "login", "source", source.id)
     await db.commit()
     await demand.record(db, "panel_login")
@@ -130,6 +170,7 @@ async def enter_panel(
 @router.get("", response_class=HTMLResponse)
 async def dashboard(
     request: Request,
+    aviso: str = "",
     source: Source = Depends(panel_source),
     db: AsyncSession = Depends(get_db),
 ) -> HTMLResponse:
@@ -148,6 +189,7 @@ async def dashboard(
     return page(
         request,
         "dashboard.html",
+        notice=NOTICES.get(aviso),
         source=source,
         animals=own_animals,
         campaigns=records,
@@ -179,28 +221,28 @@ async def _renewable_animal(
 @router.get("/renovar/{token}", response_class=HTMLResponse)
 async def open_renewal_link(
     request: Request, token: str, db: AsyncSession = Depends(get_db)
-) -> HTMLResponse:
+) -> Response:
     try:
         link = await open_link(db, token, Purpose.ANIMAL_RENEW)
     except LinkError:
-        return _gone(request)
+        return await _gone(request, db, token, Purpose.ANIMAL_RENEW)
     animal = await _renewable_animal(db, link.subject_id)
     if animal is None:
-        return _gone(request)
+        return await _gone(request, db, token, Purpose.ANIMAL_RENEW)
     return page(request, "renew.html", token=token, animal=animal.name)
 
 
 @router.post("/renovar/{token}", response_class=HTMLResponse)
 async def renew_from_link(
     request: Request, token: str, db: AsyncSession = Depends(get_db)
-) -> HTMLResponse:
+) -> Response:
     try:
         link = await consume_link(db, token, Purpose.ANIMAL_RENEW)
     except LinkError:
-        return _gone(request)
+        return await _gone(request, db, token, Purpose.ANIMAL_RENEW)
     animal = await _renewable_animal(db, link.subject_id, lock=True)
     if animal is None:
-        return _gone(request)
+        return await _gone(request, db, token, Purpose.ANIMAL_RENEW)
     renew_animal(animal)
     audit.record(db, animal.source_id, "animal_renewed", "animal", animal.id)
     await db.commit()
