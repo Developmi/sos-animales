@@ -13,7 +13,6 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, StreamingResponse
-from fastapi.templating import Jinja2Templates
 from sqlalchemy import Row, Select, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -24,9 +23,10 @@ from app.domains.animals.tools import is_listed_animal
 from app.domains.sources.models import Source
 from app.domains.sources.tools import is_public_source
 from app.domains.sterilization.models import Campaign
+from app.shared.templating import site_templates
 
 router = APIRouter(prefix="/datos", tags=["open data"])
-templates = Jinja2Templates(
+templates = site_templates(
     directory=["app/domains/opendata/templates", "app/shared/templates"]
 )
 templates.env.globals["settings"] = settings

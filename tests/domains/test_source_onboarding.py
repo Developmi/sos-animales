@@ -90,7 +90,7 @@ async def test_registration_waits_for_the_email_to_be_confirmed(
     assert (await panel_client.post(link)).status_code == 200
     assert (await by_name(db_session, name)).status == "pending"
     assert len(admin_notices(outbox)) == 1
-    assert "/admin/sources?status=pending" in admin_notices(outbox)[0]
+    assert "/preview" in admin_notices(outbox)[0]
     assert (await panel_client.post(link)).status_code == 410
     assert (await panel_client.get(link)).status_code == 410
     assert len(admin_notices(outbox)) == 1

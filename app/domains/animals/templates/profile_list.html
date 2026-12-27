@@ -33,7 +33,7 @@
           </div>
           <div class="pet-location-row">
             {{ icons.pin_location("", 16) }}
-            <span>{{ animal.municipality | capitalize }}</span>
+            <span>{{ animal.municipality | place }}</span>
           </div>
           {% if animal.source and animal.source.name %}
           <div class="pet-shelter-row">

@@ -12,6 +12,11 @@ DIRECTORY = Path("app/shared/templates/email")
 TOKEN_LINK = "https://sosanimales.app/panel/entrar/Tok_en-1.2~x?a=1&b=2"
 CONTEXT = {
     "name": "Fundación <Huellas>",
+    "type": "Refugio o albergue",
+    "municipality": "bogotá d.c.",
+    "department": "cundinamarca",
+    "contact_email": "contacto@sos-e2e.com",
+    "registered": "27/12/2026",
     "animal": "Canelo",
     "expires": "31/12/2026",
     "source": "Fundación Huellas",

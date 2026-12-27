@@ -24,7 +24,6 @@ from fastapi.responses import (
     Response,
 )
 from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
 from markupsafe import escape
 from pydantic import ValidationError
 from sqlalchemy import text
@@ -50,6 +49,7 @@ from app.seo import router as seo_router
 from app.shared import cache, geo, log_redaction, maintenance, metrics
 from app.shared.clock import month_abbr_es
 from app.shared.legal import LEGAL_VERSION, effective_date_es
+from app.shared.templating import site_templates
 
 # ── Global Logging Configuration ──────────────────────────────────────────
 logging.basicConfig(
@@ -95,7 +95,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 # Template engine configuration
-templates = Jinja2Templates(directory="app/shared/templates")
+templates = site_templates(directory="app/shared/templates")
 templates.env.globals["settings"] = settings
 templates.env.globals["legal_version"] = LEGAL_VERSION
 templates.env.globals["legal_effective_date"] = effective_date_es()

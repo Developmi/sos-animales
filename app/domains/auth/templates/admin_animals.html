@@ -62,7 +62,7 @@
                 {% endif %}
               </div>
               <div style="font-size: 13px; color: var(--color-text-secondary); display: flex; gap: 16px; flex-wrap: wrap;">
-                <span>📍 {{ pet.municipality | capitalize }}{% if pet.department %}, {{ pet.department | capitalize }}{% endif %}</span>
+                <span>📍 {{ pet.municipality | place }}{% if pet.department %}, {{ pet.department | place }}{% endif %}</span>
                 <span>🎂 {{ pet.age_years or 'Desconocida' }} años</span>
               </div>
             </div>

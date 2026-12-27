@@ -95,7 +95,7 @@
         <h1 class="profile-title">{{ animal.name }}</h1>
         <div class="profile-muni">
           {{ icons.pin_location("", 18) }}
-          <span>{{ animal.municipality | capitalize }}{% if source and source.department %}, {{ source.department | capitalize }}{% endif %}</span>
+          <span>{{ animal.municipality | place }}{% if source and source.department %}, {{ source.department | place }}{% endif %}</span>
         </div>
       </div>
 

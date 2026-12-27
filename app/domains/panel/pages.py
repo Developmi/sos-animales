@@ -2,11 +2,11 @@
 
 from fastapi import Request
 from fastapi.responses import HTMLResponse
-from fastapi.templating import Jinja2Templates
 
 from app.config import settings
+from app.shared.templating import site_templates
 
-templates = Jinja2Templates(
+templates = site_templates(
     directory=["app/domains/panel/templates", "app/shared/templates"]
 )
 templates.env.globals["settings"] = settings

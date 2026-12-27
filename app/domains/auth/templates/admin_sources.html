@@ -63,7 +63,7 @@
               {% endif %}
             </div>
             <div style="font-size: 13px; color: var(--color-text-secondary); display: flex; gap: 16px; flex-wrap: wrap;">
-              <span>📍 {{ source.municipality | capitalize }}, {{ source.department | capitalize }}</span>
+              <span>📍 {{ source.municipality | place }}, {{ source.department | place }}</span>
               {% if source.contact_email %}<span>✉️ {{ source.contact_email }}</span>{% endif %}
               {% if source.contact_whatsapp %}<span>📱 {{ source.contact_whatsapp }}</span>{% endif %}
               {% if source.contact_url %}<span>🔗 {{ source.contact_url }}</span>{% endif %}

@@ -7,7 +7,6 @@
 
 from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import HTMLResponse
-from fastapi.templating import Jinja2Templates
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -21,10 +20,11 @@ from app.domains.verification.tools import (
     create_verification_request,
     record_checklist_result,
 )
+from app.shared.templating import site_templates
 
 router = APIRouter(prefix="/verification", tags=["verification"])
 
-templates = Jinja2Templates(
+templates = site_templates(
     directory=["app/domains/verification/templates", "app/shared/templates"]
 )
 templates.env.globals["settings"] = settings

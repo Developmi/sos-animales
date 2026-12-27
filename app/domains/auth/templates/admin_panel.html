@@ -66,7 +66,7 @@
                 </span>
               </div>
               <div style="font-size: 13px; color: var(--color-text-secondary); display: flex; gap: 16px; flex-wrap: wrap; margin-top: 6px;">
-                <span>📍 {{ source.municipality | capitalize }}{% if source.department %}, {{ source.department | capitalize }}{% endif %}</span>
+                <span>📍 {{ source.municipality | place }}{% if source.department %}, {{ source.department | place }}{% endif %}</span>
                 {% if source.contact_email %}<span>✉️ {{ source.contact_email }}</span>{% endif %}
                 {% if source.contact_whatsapp %}<span>📱 {{ source.contact_whatsapp }}</span>{% endif %}
               </div>
@@ -116,7 +116,7 @@
             {% for vs in verified_sources %}
               <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: var(--color-bg-subtle); border-radius: 8px; font-size: 13px;">
                 <div>
-                  <strong>{{ vs.name }}</strong> • <span>{{ vs.municipality | capitalize }}</span>
+                  <strong>{{ vs.name }}</strong> • <span>{{ vs.municipality | place }}</span>
                 </div>
                 <span class="brand-badge" style="background: rgba(13, 148, 136, 0.15); color: var(--color-teal); border: 1px solid var(--color-teal); border-radius: 9999px; padding: 2px 10px; font-weight: 700; font-size: 11px;">
                   OFICIAL VERIFICADA

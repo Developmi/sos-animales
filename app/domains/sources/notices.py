@@ -15,6 +15,13 @@ from app.shared.signed_links import Purpose, create_link
 logger = logging.getLogger(__name__)
 
 
+TYPE_LABELS = {
+    "official": "Entidad oficial",
+    "verified_shelter": "Refugio o albergue",
+    "community": "Rescatista comunitario",
+}
+
+
 def _url(path: str) -> str:
     return f"{settings.BASE_URL.rstrip('/')}{path}"
 
@@ -65,7 +72,19 @@ def notify_admin_of_pending(source: Source, background: BackgroundTasks) -> None
         settings.ADMIN_EMAIL,
         f"Organización por validar: {source.name}",
         "source_pending",
-        {"name": source.name, "link": _url("/admin/sources?status=pending")},
+        {
+            "name": source.name,
+            "type": TYPE_LABELS.get(source.type, source.type),
+            "municipality": source.municipality,
+            "department": source.department,
+            "contact_email": source.contact_email,
+            "contact_whatsapp": source.contact_whatsapp,
+            "contact_url": source.contact_url,
+            "registered": (
+                source.created_at.strftime("%d/%m/%Y") if source.created_at else ""
+            ),
+            "link": _url(f"/admin/sources/{source.id}/preview"),
+        },
     )
 
 

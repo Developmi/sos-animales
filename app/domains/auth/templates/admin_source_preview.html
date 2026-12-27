@@ -19,7 +19,7 @@
       <img src="{{ source.logo_url }}" alt="Logo de {{ source.name }}" width="88" height="88" style="border-radius: 12px; margin-bottom: 12px;">
     {% endif %}
     <h1 style="font-size: 26px; margin: 0 0 4px 0;">{{ source.name }}</h1>
-    <p style="margin: 0 0 16px 0; color: var(--color-text-secondary);">{{ types.get(source.type, source.type) }} · {{ source.municipality | capitalize }}, {{ source.department | capitalize }}</p>
+    <p style="margin: 0 0 16px 0; color: var(--color-text-secondary);">{{ types.get(source.type, source.type) }} · {{ source.municipality | place }}, {{ source.department | place }}</p>
     <p style="white-space: pre-line;">{{ source.description or "Sin descripción." }}</p>
 
     <h2 style="font-size: 16px; margin: 24px 0 8px 0;">Datos enviados</h2>

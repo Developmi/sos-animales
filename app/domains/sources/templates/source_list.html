@@ -54,7 +54,7 @@
             </div>
             <div class="shelter-info">
               <h3 class="shelter-title-h3">{{ s.name }}</h3>
-              <span class="shelter-muni-tag">{{ s.municipality | capitalize }}{% if s.department %}, {{ s.department | capitalize }}{% endif %}</span>
+              <span class="shelter-muni-tag">{{ s.municipality | place }}{% if s.department %}, {{ s.department | place }}{% endif %}</span>
             </div>
           </div>
 
@@ -63,7 +63,7 @@
           </div>
 
           <p class="shelter-bio">
-            Organización dedicada a la protección y rescate de animales en {{ s.municipality | capitalize }}. Canales de adopción abiertos para la comunidad.
+            Organización dedicada a la protección y rescate de animales en {{ s.municipality | place }}. Canales de adopción abiertos para la comunidad.
           </p>
 
           <div style="font-size: 12px; color: var(--color-teal); font-weight: 700; display: flex; align-items: center; gap: 4px; margin-bottom: 12px;">

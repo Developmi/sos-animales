@@ -18,7 +18,6 @@ from fastapi import (
     Request,
 )
 from fastapi.responses import HTMLResponse
-from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -38,12 +37,13 @@ from app.domains.sterilization.tools import (
 from app.shared.errors import public_message
 from app.shared.geo import get_active_municipalities, get_grouped_municipalities
 from app.shared.models.location import Department, Municipality
+from app.shared.templating import site_templates
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/sterilization", tags=["sterilization"])
 
-templates = Jinja2Templates(
+templates = site_templates(
     directory=["app/domains/sterilization/templates", "app/shared/templates"]
 )
 templates.env.globals["settings"] = settings

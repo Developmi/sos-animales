@@ -10,7 +10,6 @@ from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
-from fastapi.templating import Jinja2Templates
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
@@ -18,10 +17,11 @@ from app.database import get_db
 from app.domains.animals.tools import get_animal_detail, list_animals_by_filters
 from app.shared import demand
 from app.shared.phone import whatsapp_number
+from app.shared.templating import site_templates
 
 router = APIRouter(prefix="/animals", tags=["animals"])
 
-templates = Jinja2Templates(
+templates = site_templates(
     directory=["app/domains/animals/templates", "app/shared/templates"]
 )
 templates.env.globals["settings"] = settings
