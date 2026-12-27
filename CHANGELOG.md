@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `vex/sos-animales-vex.json` is at version 7, with statements for the glibc and krb5 findings of the Debian 12 base image; review them before 2027-01-19.
 
 ### Added
+- Moderation of visitor comments on community reports: new `note_status` (pending, approved, rejected) and a migration that makes every existing comment pending without deleting anything; an admin queue at `/admin/comentarios` with the reported record, the organization, the reason and the date, warnings for phone numbers, emails, links and ID numbers (highlighted), one-click approve, reject (with an internal reason) or discard the whole report; decisions are idempotent and protected by the admin origin check.
+- One grouped email to the administrator about waiting comments, at most one every 30 minutes (housekeeping step `comments_notified`); it never carries the comment text.
+- The organization's panel lists the latest reports about its animals and campaigns at once (reason, votes, state); the comment text only shows once approved.
 - Admin preview of any organization (any status) at `/admin/sources/{id}/preview`, with a banner, `noindex` and no caching; the "Ver" links open it.
 - One shared, styled layout for every transactional email (HTML and plain text, dark mode, no external resources); named sender "SOS Animales" and `Reply-To`; the admin notice carries the organization's data and a button to its preview.
 - Photo upload guides in every image field (formats, maximum weight, maximum number, recommended size, tips) read from one module (`app/shared/uploads.py`); with JavaScript, instant previews, refusal reasons, "hacer principal", remove, progress bar with cancel. Without JavaScript the forms work as before.
@@ -45,6 +48,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Forms refused by the server (Turnstile, rate limit, validation, mail failure) now show their message inside the form; HTMX does not swap 4xx responses by default.
 
 ### Changed
+- A visitor comment is published, with its date, only after the administrator approves it; before that the page says "Comentario en revisión", after a rejection "Un comentario fue revisado y no se publicó." The review page for an organization follows the same rule. A discarded report never shows its comment.
+- The privacy policy describes the 500-character limit and the review of comments.
 - The panel pages (dashboard, animal, campaign, profile, access, renewal, notices) use the site design.
 - 404, 500 and generic error pages use the site layout (header, footer, styles) instead of a bare page.
 - Visitor comments on community reports are no longer shown on public pages, on the review page or in emails: the reason and the vote count show at once and a "Comentario en revisión" label stands in for the text. Comments are limited to 500 characters (form counter, schema and data layer) and stay stored.

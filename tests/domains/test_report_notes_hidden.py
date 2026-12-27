@@ -100,4 +100,4 @@ async def test_the_review_page_never_shows_the_text(
     assert res.status_code == 200
     assert "datos erróneos" in res.text
     assert "3001234567" not in res.text
-    assert "no se muestra hasta que se apruebe" in res.text
+    assert "solo cuando la administración lo revise" in res.text

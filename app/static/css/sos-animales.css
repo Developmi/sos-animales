@@ -2801,3 +2801,7 @@ fieldset.form-group { border: 0; padding: 0; margin: 0 0 16px; }
 .shelter-bio { white-space: pre-line; overflow-wrap: anywhere; }
 .report-note-pending { margin: 6px 0 0; font-size: 13px; font-style: italic; color: var(--color-text-secondary); }
 .error-code { font-size: 14px; font-weight: 800; letter-spacing: .08em; color: var(--color-primary); margin-bottom: 4px; }
+.report-note-date { display: block; font-size: 12px; margin-top: 2px; }
+.comment-text { margin: 8px 0 0; padding: 10px 14px; border-left: 4px solid var(--color-border); background: var(--color-bg-subtle, #F8FAFC); white-space: pre-line; overflow-wrap: anywhere; }
+.comment-text mark { background: #FDE68A; padding: 0 2px; border-radius: 3px; }
+.comment-reject { display: flex; flex-direction: column; gap: 6px; max-width: 260px; }
