@@ -162,10 +162,7 @@ async def test_post_community_update_with_valid_animal_id(
     response = await app_client.post("/community/update", data=payload)
     assert response.status_code == 200
     assert response.headers.get("HX-Trigger") == "newCommunityUpdate"
-    assert (
-        "reporte recibido" in response.text.lower()
-        or "gracias" in response.text.lower()
-    )
+    assert "tu reporte quedó publicado" in response.text.lower()
 
 
 @pytest.mark.asyncio
@@ -182,10 +179,7 @@ async def test_post_community_update_with_valid_campaign_id(
     response = await app_client.post("/community/update", data=payload)
     assert response.status_code == 200
     assert response.headers.get("HX-Trigger") == "newCommunityUpdate"
-    assert (
-        "reporte recibido" in response.text.lower()
-        or "gracias" in response.text.lower()
-    )
+    assert "tu reporte quedó publicado" in response.text.lower()
 
 
 @pytest.mark.asyncio
