@@ -7,7 +7,7 @@
   {% if state == 'open' %}
     <h1 style="font-size: 22px;">Reporte de la comunidad sobre {{ name }}</h1>
     <p>La comunidad reportó: <strong>{{ label }}</strong>.</p>
-    {% if note %}<p>"{{ note }}"</p>{% endif %}
+    {% if has_note %}<p>Hay un comentario del visitante en revisión por la administración; no se muestra hasta que se apruebe.</p>{% endif %}
     <p>Si no respondes en 72 horas, el cambio se aplica automáticamente.</p>
     <div style="display: flex; gap: 12px; justify-content: center;">
       <form method="post" action="/reportes/{{ token }}/confirmar">

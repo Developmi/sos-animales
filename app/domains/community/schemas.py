@@ -6,6 +6,8 @@
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+NOTE_MAX = 500
+
 
 class CommunityUpdateCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
@@ -14,7 +16,7 @@ class CommunityUpdateCreate(BaseModel):
         ...,
         pattern=r"^(confirmed|full|cancelled|wrong_info|adopted|in_treatment)$",
     )
-    note: str | None = None
+    note: str | None = Field(None, max_length=NOTE_MAX)
     campaign_id: int | None = None
     animal_id: int | None = None
 

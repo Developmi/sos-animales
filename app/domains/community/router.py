@@ -16,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.database import get_db
 from app.domains.community.review import REPORT_LABELS, queue_flag_notice
-from app.domains.community.schemas import CommunityUpdateCreate
+from app.domains.community.schemas import NOTE_MAX, CommunityUpdateCreate
 from app.domains.community.tools import (
     DuplicateVoteError,
     cast_vote,
@@ -56,7 +56,11 @@ async def get_update_form(
     return templates.TemplateResponse(
         request=request,
         name="update_form.html",
-        context={"campaign_id": campaign_id, "animal_id": animal_id},
+        context={
+            "campaign_id": campaign_id,
+            "animal_id": animal_id,
+            "note_max": NOTE_MAX,
+        },
     )
 
 

@@ -16,6 +16,7 @@ from app.config import settings
 from app.domains.animals.models import AnimalProfile
 from app.domains.animals.tools import is_listed_animal
 from app.domains.community.models import CommunityUpdate, CommunityVote
+from app.domains.community.schemas import NOTE_MAX
 from app.domains.sources.models import Source
 from app.domains.sources.tools import is_public_source
 from app.domains.sterilization.models import Campaign
@@ -80,6 +81,9 @@ async def register_update(
     cookie_id: str | None = None,
 ) -> CommunityUpdate:
     """Register a new community report; its author is the first voter."""
+
+    if note is not None and len(note) > NOTE_MAX:
+        raise ValueError(f"The comment is longer than {NOTE_MAX} characters")
 
     if campaign_id is not None:
         if not await _is_public(db, Campaign, campaign_id):

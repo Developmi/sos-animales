@@ -21,3 +21,7 @@ def test_it_drops_the_old_ceremonial_wording() -> None:
     assert "Muchas gracias" not in text
     assert "ciudadanos" not in text
     assert "nosotros" not in text.lower()
+
+
+def test_it_says_the_comment_waits_for_review() -> None:
+    assert "cuando la administración lo revise" in _thanks()
