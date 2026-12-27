@@ -58,6 +58,21 @@ class CommunityUpdate(Base):  # type: ignore[misc]
         DateTime(timezone=True), nullable=True
     )
 
+    # The visitor's free text is published only after the administration approves it:
+    # none (no text) -> pending -> approved | rejected. The report itself follows `status`.
+    note_status: Mapped[str] = mapped_column(
+        String(10), nullable=False, default="none", server_default="none"
+    )
+    note_reviewed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    # Internal reason for rejecting the comment or discarding the report; never shown
+    review_reason: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    # When the administrator was told this comment is waiting (grouped notice)
+    admin_notified_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
     # Community vote counter
     votes: Mapped[int] = mapped_column(Integer, default=0)
 
