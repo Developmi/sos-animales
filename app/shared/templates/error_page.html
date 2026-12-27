@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }} | SOS Animales Colombia{% endblock %}
+{% block content %}
+<div class="container creation-view">
+  <div class="creation-card panel-narrow error-card">
+    <div class="form-header-box">
+      {% if code %}<p class="error-code">{{ code }}</p>{% endif %}
+      <h1 class="form-header-title">{{ heading }}</h1>
+      <p class="form-header-desc">{{ message }}</p>
+    </div>
+    <div class="panel-actions panel-actions-center"><a href="/" class="btn-primary">Volver al inicio</a></div>
+  </div>
+</div>
+{% endblock %}

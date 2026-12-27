@@ -49,8 +49,9 @@
       {% for s in sources %}
         <article class="shelter-card" onclick="window.location.href='/sources/{{ s.id }}'" role="button" tabindex="0">
           <div class="shelter-top-row">
-            <div class="shelter-avatar" style="background: var(--color-primary-soft); color: var(--color-primary); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; border-radius: var(--radius-md); width: 56px; height: 56px; flex-shrink: 0; border: 1px solid var(--color-primary-border);">
-              {{ s.name[:2] | upper }}
+            <div class="shelter-avatar">
+              <span class="shelter-avatar-initials" aria-hidden="true">{{ s.name[:2] | upper }}</span>
+              {% if s.logo_url %}<img src="{{ s.logo_url }}" alt="Logo de {{ s.name }}" width="56" height="56" loading="lazy" data-hide-on-error>{% endif %}
             </div>
             <div class="shelter-info">
               <h3 class="shelter-title-h3">{{ s.name }}</h3>
@@ -63,7 +64,7 @@
           </div>
 
           <p class="shelter-bio">
-            Organización dedicada a la protección y rescate de animales en {{ s.municipality | place }}. Canales de adopción abiertos para la comunidad.
+            {% if s.description %}{{ s.description }}{% else %}Esta organización aún no ha escrito su presentación.{% endif %}
           </p>
 
           <div style="font-size: 12px; color: var(--color-teal); font-weight: 700; display: flex; align-items: center; gap: 4px; margin-bottom: 12px;">

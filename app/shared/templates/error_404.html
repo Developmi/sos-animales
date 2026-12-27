@@ -1,19 +1,4 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Página no encontrada | SOS Animales</title>
-    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
-    <link rel="stylesheet" href="/static/css/pico.min.css">
-</head>
-<body>
-    <main class="container" style="padding-top: 3rem;">
-        <article style="text-align: center;">
-            <header><h1>404</h1><h2>Página no encontrada</h2></header>
-            <p>La página que buscas no existe o fue movida.</p>
-            <a href="/" role="button">← Volver al inicio</a>
-        </article>
-    </main>
-</body>
-</html>
+{% extends "error_page.html" %}
+{% set code = "404" %}
+{% set heading = "Página no encontrada" %}
+{% set message = "La página que buscas no existe o fue movida." %}
