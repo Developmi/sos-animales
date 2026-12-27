@@ -13,6 +13,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 import pytest_asyncio
+from fastapi import HTTPException
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
@@ -56,10 +57,12 @@ async def test_r2_configured_failure_does_not_silently_mask_as_fake_placeholder(
         patch("app.shared.media.settings.R2_BUCKET_NAME", "real_bucket"),
         patch("boto3.client", return_value=mock_s3),
     ):
-        with pytest.raises(RuntimeError) as exc_info:
+        with pytest.raises(HTTPException) as exc_info:
             await store_images([image])
 
-        assert "S3 Network Failure" in str(exc_info.value)
+        # The visitor gets a clear 503; the original failure stays as the cause
+        assert exc_info.value.status_code == 503
+        assert "S3 Network Failure" in str(exc_info.value.__cause__)
 
 
 @pytest.mark.asyncio
