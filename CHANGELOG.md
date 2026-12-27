@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Rolling access log in the proxy (100 MiB, 30 files, 90 days).
 - Local Playwright suite covering every launch flow, the proxy, an invalid Turnstile token, a mail outage and a phone viewport.
 - Read-only Playwright variant for a deployed server (`e2e/playwright.staging.config.ts`).
+- Secrets can be read from files in `/run/secrets` (one per variable name) when that directory exists; environment variables and `.env` still take priority.
 
 ### Changed
 - The home page shows the next published campaign (or a neutral message when there is none) instead of a fixed date, and every public "publish a campaign" link leads to the organization panel, where campaigns are published; the admin form and its permissions are unchanged.

@@ -11,6 +11,7 @@ Exposed settings:
 """
 
 import ipaddress
+from pathlib import Path
 from typing import Literal, Self
 
 from pydantic import ValidationInfo, field_validator, model_validator
@@ -31,6 +32,11 @@ _PLACEHOLDER_HOSTS = (
     "example.org",
     "example.net",
 )
+
+
+def _existing_dir(path: str | Path) -> str | None:
+    """The directory as a string when it exists, else None (no warning from pydantic-settings)."""
+    return str(path) if Path(path).is_dir() else None
 
 
 def _is_placeholder_host(host: str) -> bool:
@@ -205,7 +211,13 @@ class Settings(BaseSettings):
             )
         return self
 
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    # Value precedence: environment variable > .env > secret files > defaults. Secret files live in
+    # /run/secrets, one per variable, named like it (SECRET_KEY, JWT_SECRET, ADMIN_PASSWORD_HASH,
+    # DATABASE_URL, VALKEY_URL, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, TURNSTILE_SECRET_KEY,
+    # RESEND_API_KEY); a trailing newline is dropped. The directory is read only when it exists.
+    model_config = SettingsConfigDict(
+        env_file=".env", extra="ignore", secrets_dir=_existing_dir("/run/secrets")
+    )
 
 
 settings = Settings()  # type: ignore
