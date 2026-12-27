@@ -223,7 +223,7 @@ async def admin_verify_source(
             </div>
           </div>
           <span class="brand-badge" style="background: rgba(13, 148, 136, 0.15); color: var(--color-teal); border: 1px solid var(--color-teal); border-radius: 9999px; padding: 4px 14px; font-weight: 700; font-size: 12px;">
-            OFICIAL VERIFICADA
+            VERIFICADA
           </span>
         </div>
         """

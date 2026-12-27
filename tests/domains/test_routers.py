@@ -428,7 +428,7 @@ async def test_admin_verify_source_with_auth(
     response = await auth_client.post("/admin/sources/1/verify")
     assert response.status_code in (200, 404)
     if response.status_code == 200:
-        assert "OFICIAL VERIFICADA" in response.text
+        assert "VERIFICADA" in response.text
 
 
 @pytest.mark.asyncio

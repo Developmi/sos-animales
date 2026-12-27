@@ -26,7 +26,7 @@
           <option value="" disabled selected>Selecciona una fundación, albergue o rescatista...</option>
           {% for s in sources %}
             <option value="{{ s.id }}">
-              {{ s.name }} {% if s.status == 'verified' %}✓ [Oficial Verificada]{% endif %} ({{ s.municipality | place }})
+              {{ s.name }} {% if s.status == 'verified' %}✓ [Verificada]{% endif %} ({{ s.municipality | place }})
             </option>
           {% endfor %}
         </select>
