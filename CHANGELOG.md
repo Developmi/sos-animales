@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Form controls use 16 px text and the media route answers 404 without a media directory and serves WebP as `image/webp`.
 
 ### Security
+- The seed never deletes rows (the department reload path is gone, departments are upserted like municipalities), fails when the catalog files are missing, and `--demo` refuses to run with `APP_ENV=production`; a test checks that no migration inserts data.
 - Production refuses weak, example or identical signing keys.
 - Every `/admin` POST requires a same-site Origin.
 - The proxy pins caddy-waf v3.9.1 by digest and keeps the application's `Referrer-Policy`.
