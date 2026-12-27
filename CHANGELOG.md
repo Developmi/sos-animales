@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.4.1] - 2026-12-31
+## [1.4.1] - 2026-12-27
 
 ### Upgrade notes
 - In production `SECRET_KEY` and `JWT_SECRET` must be at least 32 characters long, differ from each other and not be the values shipped in `.env.example`; the application refuses to start otherwise.
