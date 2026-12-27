@@ -33,6 +33,7 @@
     <script src="{{ url_for('static', path='js/vendor/htmx.min.js') }}"></script>
     {% if not private %}
     <script src="{{ url_for('static', path='js/turnstile.js') }}"></script>
+    <script src="{{ url_for('static', path='js/upload.js') }}" defer></script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=renderTurnstileWidgets" async defer></script>
     {% endif %}
     <script>

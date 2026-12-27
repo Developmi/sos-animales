@@ -17,6 +17,8 @@ FORMATS_LABEL = "JPG, PNG o WebP"
 # Recommendation, not a rule: the site shows photos up to STORED_SIDE px wide.
 RECOMMENDED_WIDTH = 1200
 RECOMMENDED_HEIGHT = 900
+# Below this width a photo looks blurry on the site: the script warns, it does not block.
+MIN_WIDTH = 600
 
 
 def browser_config() -> str:
@@ -26,6 +28,9 @@ def browser_config() -> str:
             "maxBytes": MAX_FILE_BYTES,
             "maxFiles": MAX_PHOTOS,
             "types": list(TYPES),
+            "maxPixelsJpeg": MAX_PIXELS,
+            "maxPixelsOther": MAX_PNG_WEBP_PIXELS,
+            "minWidth": MIN_WIDTH,
         }
     )
 
