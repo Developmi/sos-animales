@@ -93,11 +93,13 @@ async def register_update(
         if not await _is_public(db, AnimalProfile, animal_id):
             raise ValueError(f"Animal with id {animal_id} does not exist")
 
+    note = (note or "").strip() or None
     new_update = CommunityUpdate(
         campaign_id=campaign_id,
         animal_id=animal_id,
         update_type=update_type,
         note=note,
+        note_status="pending" if note else "none",
         votes=1,  # Report creator automatically contributes initial seed vote
     )
 
@@ -244,3 +246,119 @@ async def resolve_report(
     report.resolved_at = datetime.now(UTC)
     await db.commit()
     return True
+
+
+# --- Moderation of visitor comments -------------------------------------------------
+
+
+async def pending_comments(db: AsyncSession) -> list[CommunityUpdate]:
+    """Comments waiting for the administrator, oldest first."""
+    result = await db.execute(
+        select(CommunityUpdate)
+        .where(CommunityUpdate.note_status == "pending")
+        .order_by(CommunityUpdate.created_at, CommunityUpdate.id)
+    )
+    return list(result.scalars().all())
+
+
+async def count_pending_comments(db: AsyncSession) -> int:
+    return (
+        await db.scalar(
+            select(func.count())
+            .select_from(CommunityUpdate)
+            .where(CommunityUpdate.note_status == "pending")
+        )
+    ) or 0
+
+
+async def decide_comment(
+    db: AsyncSession, update_id: int, approve: bool, reason: str | None = None
+) -> bool:
+    """Approve or reject a pending comment once. False when it is not waiting any more."""
+    result = await db.execute(
+        select(CommunityUpdate)
+        .where(
+            CommunityUpdate.id == update_id, CommunityUpdate.note_status == "pending"
+        )
+        .with_for_update()
+    )
+    report = result.scalar_one_or_none()
+    if report is None:
+        return False
+    report.note_status = "approved" if approve else "rejected"
+    report.note_reviewed_at = datetime.now(UTC)
+    report.review_reason = (reason or "").strip()[:200] or None
+    await db.commit()
+    return True
+
+
+async def discard_report(
+    db: AsyncSession, update_id: int, reason: str | None = None
+) -> bool:
+    """Throw out a whole report (spam, attack): it stops counting and its comment is never shown.
+
+    False when it was already decided.
+    """
+    result = await db.execute(
+        select(CommunityUpdate)
+        .where(
+            CommunityUpdate.id == update_id,
+            CommunityUpdate.status.in_(("pending", "flagged")),
+        )
+        .with_for_update()
+    )
+    report = result.scalar_one_or_none()
+    if report is None:
+        return False
+    report.status = "rejected"
+    report.resolved_at = datetime.now(UTC)
+    if report.note_status == "pending":
+        report.note_status = "rejected"
+        report.note_reviewed_at = report.resolved_at
+    report.review_reason = (reason or "").strip()[:200] or None
+    await db.commit()
+    return True
+
+
+async def reports_for_source(
+    db: AsyncSession, source_id: int, limit: int = 20
+) -> list[dict[str, object]]:
+    """The latest reports about one organization's records, for its panel.
+
+    The visitor's text is included only once it is approved (and the report was not discarded).
+    """
+    animal_ids = select(AnimalProfile.id).where(AnimalProfile.source_id == source_id)
+    campaign_ids = select(Campaign.id).where(Campaign.source_id == source_id)
+    result = await db.execute(
+        select(CommunityUpdate)
+        .where(
+            CommunityUpdate.animal_id.in_(animal_ids)
+            | CommunityUpdate.campaign_id.in_(campaign_ids)
+        )
+        .order_by(CommunityUpdate.created_at.desc(), CommunityUpdate.id.desc())
+        .limit(limit)
+    )
+    rows: list[dict[str, object]] = []
+    for report in result.scalars().all():
+        if report.animal_id is not None:
+            record = await db.get(AnimalProfile, report.animal_id)
+            name = record.name if record else ""
+            kind = "animal"
+        else:
+            camp = await db.get(Campaign, report.campaign_id)
+            name = camp.title if camp else ""
+            kind = "jornada"
+        shown = report.note_status == "approved" and report.status != "rejected"
+        rows.append(
+            {
+                "kind": kind,
+                "name": name,
+                "update_type": report.update_type,
+                "votes": report.votes,
+                "status": report.status,
+                "created_at": report.created_at,
+                "note_status": report.note_status,
+                "note": report.note if shown else None,
+            }
+        )
+    return rows
