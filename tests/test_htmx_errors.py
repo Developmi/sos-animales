@@ -47,3 +47,26 @@ def test_base_template_lets_htmx_swap_error_responses() -> None:
     html = BASE_TEMPLATE.read_text(encoding="utf-8")
     assert "htmx:beforeSwap" in html
     assert "htmx:responseError" not in html
+    assert "doctype|html" in html  # whole documents are never swapped in
+
+
+@pytest.mark.asyncio
+async def test_registration_refusals_reach_the_form_as_fragments() -> None:
+    """Terms not accepted: the message is the one the visitor must read, inside the form they filled."""
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://test"
+    ) as client:
+        res = await client.post(
+            "/sources/register",
+            data={
+                "name": "x",
+                "type": "community",
+                "municipality": "Medellín",
+                "department": "Antioquia",
+                "contact_email": "a@sos-e2e.com",
+                "accept_terms": "false",
+            },
+            headers={"hx-request": "true"},
+        )
+    assert res.status_code == 400
+    assert "Ley 1581" in res.text and "<html" not in res.text.lower()
