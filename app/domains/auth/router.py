@@ -281,6 +281,28 @@ async def admin_reject_source(
     return RedirectResponse(url="/admin/sources?status=pending", status_code=303)
 
 
+@router.get("/admin/sources/{source_id}/preview", response_class=HTMLResponse)
+async def admin_source_preview(
+    request: Request,
+    source_id: int,
+    _: None = Depends(require_auth),
+    db: AsyncSession = Depends(get_db),
+) -> HTMLResponse:
+    """What the organization sent, in any state, so the admin sees what they are about to approve."""
+    source = (
+        await db.execute(select(Source).where(Source.id == source_id))
+    ).scalar_one_or_none()
+    if not source:
+        raise HTTPException(status_code=404, detail="Fundación no encontrada")
+    response = templates.TemplateResponse(
+        request, "admin_source_preview.html", {"source": source}
+    )
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Robots-Tag"] = "noindex, nofollow"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    return response
+
+
 @router.get("/admin/sources/{source_id}/edit", response_class=HTMLResponse)
 async def admin_get_source_edit(
     request: Request,

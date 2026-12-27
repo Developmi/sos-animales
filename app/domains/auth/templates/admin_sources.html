@@ -82,9 +82,14 @@
                 <button type="submit" class="btn-secondary" style="font-size: 12px; padding: 6px 12px;">Rechazar</button>
               </form>
             {% endif %}
-            <a href="/sources/{{ source.id }}" target="_blank" class="btn-secondary" style="font-size: 12px; padding: 6px 12px; text-decoration: none;">
+            <a href="/admin/sources/{{ source.id }}/preview" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="font-size: 12px; padding: 6px 12px; text-decoration: none;">
               Ver
             </a>
+            {% if source.status == 'verified' and source.is_active %}
+            <a href="/sources/{{ source.id }}" target="_blank" rel="noopener" class="btn-secondary" style="font-size: 12px; padding: 6px 12px; text-decoration: none;">
+              Ver página pública
+            </a>
+            {% endif %}
             <button 
               type="button" 
               class="btn-secondary" 
