@@ -37,7 +37,7 @@ test("XSS payloads in organization, animal, campaign and report note are escaped
     ["/sources", visitor], [`/sources/${orgId}`, visitor], ["/animals/list", visitor], [`/animals/${animalId}`, visitor],
     [`/sterilization/campaigns/${campaignId}`, visitor], [`/community/list?animal_id=${animalId}`, visitor],
     ["/sterilization/campaigns", visitor], ["/panel", org], [`/panel/animales/${animalId}`, org],
-    ["/admin/sources", admin], ["/admin/animals", admin], [`/admin/animals/${animalId}/edit`, admin],
+    ["/admin/sources", admin], ["/admin/comentarios", admin], ["/admin/animals", admin], [`/admin/animals/${animalId}/edit`, admin],
     [`/admin/sources/${orgId}/edit`, admin], ["/admin/sterilizations", admin],
   ];
   for (const [path, who] of pages) {

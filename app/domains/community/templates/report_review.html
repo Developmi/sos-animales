@@ -7,7 +7,10 @@
   {% if state == 'open' %}
     <h1 style="font-size: 22px;">Reporte de la comunidad sobre {{ name }}</h1>
     <p>La comunidad reportó: <strong>{{ label }}</strong>.</p>
-    {% if has_note %}<p>Hay un comentario del visitante en revisión por la administración; no se muestra hasta que se apruebe.</p>{% endif %}
+    <p>Votos de la comunidad: {{ votes }}.</p>
+    {% if comment.text %}<p>Comentario del visitante: "{{ comment.text }}"</p>
+    {% elif comment.state == 'pending' %}<p>El visitante dejó un comentario. Se publicará solo cuando la administración lo revise.</p>
+    {% elif comment.state == 'rejected' %}<p>El comentario del visitante fue revisado y no se publicó.</p>{% endif %}
     <p>Si no respondes en 72 horas, el cambio se aplica automáticamente.</p>
     <div style="display: flex; gap: 12px; justify-content: center;">
       <form method="post" action="/reportes/{{ token }}/confirmar">

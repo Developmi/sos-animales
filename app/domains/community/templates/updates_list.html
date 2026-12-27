@@ -44,8 +44,12 @@
             {% include "vote_status.html" %}
           </div>
         </div>
-        {% if update.note %}
+        {% if update.note_status == 'approved' and update.status != 'rejected' %}
+          <p class="report-note-text">"{{ update.note }}" <span class="report-note-date">{{ update.created_at | co_date }}</span></p>
+        {% elif update.note_status == 'pending' %}
           <p class="report-note-pending">Comentario en revisión</p>
+        {% elif update.note_status == 'rejected' %}
+          <p class="report-note-pending">Un comentario fue revisado y no se publicó.</p>
         {% endif %}
       </article>
     {% endfor %}
