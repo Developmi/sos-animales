@@ -295,6 +295,15 @@ async def data_processing_consent(request: Request) -> HTMLResponse:
     return templates.TemplateResponse(request, "legal/data_processing_consent.html", {})
 
 
+def _htmx_alert(message: str, status_code: int) -> HTMLResponse:
+    """The message of a refused HTMX form, placed at the top of that form so the visitor keeps their input."""
+    return HTMLResponse(
+        content=f"<div class='alert-box' role='alert' style='color: #E11D48; padding: 12px; background: #FFF1F2; border-radius: 8px; margin-bottom: 12px;'>{escape(message)}</div>",
+        status_code=status_code,
+        headers={"HX-Retarget": "closest form", "HX-Reswap": "afterbegin"},
+    )
+
+
 @app.exception_handler(StarletteHTTPException)
 async def http_exception_handler(
     request: Request, exc: StarletteHTTPException
@@ -319,8 +328,10 @@ async def http_exception_handler(
         request.url.path,
         exc.detail,
     )
+    detail_msg = exc.detail if isinstance(exc.detail, str) else str(exc.detail)
+    if request.headers.get("hx-request") == "true":
+        return _htmx_alert(detail_msg, exc.status_code)
     if "text/html" in request.headers.get("accept", ""):
-        detail_msg = exc.detail if isinstance(exc.detail, str) else str(exc.detail)
         return HTMLResponse(
             content=f"""<!DOCTYPE html>
 <html lang="es">
@@ -357,11 +368,16 @@ async def validation_exception_handler(
     logger.warning(
         "Validation error on %s %s: %s", request.method, request.url.path, exc
     )
-    if "text/html" in request.headers.get("accept", ""):
+    if (
+        "text/html" in request.headers.get("accept", "")
+        or request.headers.get("hx-request") == "true"
+    ):
         error_messages = [
             f"{err.get('loc', [''])[-1]}: {err.get('msg')}" for err in exc.errors()
         ]
         summary = "Datos inválidos: " + ", ".join(error_messages)
+        if request.headers.get("hx-request") == "true":
+            return _htmx_alert(summary, 422)
         return HTMLResponse(
             content=f"<div class='alert-box' style='color: #E11D48; padding: 12px; background: #FFF1F2; border-radius: 8px;'>{escape(summary)}</div>",
             status_code=422,

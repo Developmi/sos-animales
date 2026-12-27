@@ -36,11 +36,14 @@
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=renderTurnstileWidgets" async defer></script>
     {% endif %}
     <script>
-      // Permite que HTMX intercambie y muestre respuestas de error (400, 422, 500) formateadas
+      // HTMX 2 only swaps 2xx responses: let the formatted error of a refused form (400, 403, 422, 429)
+      // reach the visitor. Only the small fragments the server marks with HX-Retarget are swapped (app/main.py).
       document.addEventListener("DOMContentLoaded", function() {
-        document.body.addEventListener("htmx:responseError", function(evt) {
-          evt.detail.shouldSwap = true;
-          evt.detail.isError = false;
+        document.body.addEventListener("htmx:beforeSwap", function(evt) {
+          if (evt.detail.xhr.status >= 400 && evt.detail.xhr.getResponseHeader("HX-Retarget")) {
+            evt.detail.shouldSwap = true;
+            evt.detail.isError = false;
+          }
         });
       });
     </script>
