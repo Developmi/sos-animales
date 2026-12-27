@@ -1,0 +1,36 @@
+{
+	auto_https off
+	admin off
+}
+
+sos.e2e.test:443 {
+	tls /certs/cert.pem /certs/key.pem
+	# The tests choose the visitor address through X-Test-Client-IP; without it the socket address is used
+	@pick header X-Test-Client-IP *
+	handle @pick {
+		reverse_proxy proxy:80 {
+			header_up CF-Connecting-IP {http.request.header.X-Test-Client-IP}
+		}
+	}
+	handle {
+		reverse_proxy proxy:80 {
+			header_up CF-Connecting-IP {remote_host}
+		}
+	}
+}
+
+# R2 public domain: objects are served from the bucket root, so /<key> maps to /<bucket>/<key>
+media.sos.e2e.test:443 {
+	tls /certs/cert.pem /certs/key.pem
+	@get method GET HEAD
+	handle @get {
+		rewrite * /sos-media{uri}
+		reverse_proxy s3:9000
+	}
+	respond 405
+}
+
+challenges.cloudflare.com:443 {
+	tls /certs/cert.pem /certs/key.pem
+	reverse_proxy turnstile:8000
+}
