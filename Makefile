@@ -412,4 +412,4 @@ e2e-prodlike: ## Production-like Playwright run in ephemeral containers (app, pr
 	docker build -q -t sos-animales:e2e .
 	docker build -q -t sos-animales-proxy:e2e proxy/
 	./e2e/prodlike/up.sh
-	cd e2e && npx playwright test -c playwright.prodlike.config.ts --workers=1; status=$$?; cd .. && ./e2e/prodlike/down.sh; exit $$status
+	cd e2e && pnpm exec playwright test -c playwright.prodlike.config.ts --workers=1; status=$$?; cd .. && ./e2e/prodlike/down.sh; exit $$status

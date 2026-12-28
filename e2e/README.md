@@ -19,9 +19,9 @@ All app settings for the test run are in `env.e2e` (test-only values, no secrets
 
 ```sh
 cd e2e
-npm install
-npx playwright test --trace off
-npx playwright test tests/05-community.spec.ts   # one flow
+pnpm install --frozen-lockfile
+pnpm exec playwright test --trace off
+pnpm exec playwright test tests/05-community.spec.ts   # one flow
 ```
 
 Each spec truncates the data tables (not the geography catalog), flushes Valkey db 5 and empties Mailpit,
@@ -77,7 +77,7 @@ The simulation cannot cover: real Turnstile, real mail delivery (Resend, SPF/DKI
 ```sh
 cd e2e
 E2E_BASE_URL=https://example.org E2E_MEDIA_ORIGIN=https://media.example.org \
-  npx playwright test -c playwright.prod.config.ts      # E2E_HEADED=1 shows the browser
+  pnpm exec playwright test -c playwright.prod.config.ts      # E2E_HEADED=1 shows the browser
 ```
 
 It checks the public pages on desktop and a phone (console, CSP and network errors, `http://` references, overflow), Turnstile rendering, internal links, security headers and CSP, crawler files, http to https and www to the apex host, and the media origin. Videos, traces of failures and `report.json` go to `E2E_OUT` (default `e2e/prod-results`, ignored by git). Behind Cloudflare the `server` header is `cloudflare`; the specs accept that and reject any software name or version. Panel token pages answer `Referrer-Policy: same-origin` on purpose: with `no-referrer` browsers post `Origin: null` and the same-site check would refuse the panel forms.

@@ -68,3 +68,5 @@ docs/
 *.txt
 *.bak
 var/
+
+**/node_modules

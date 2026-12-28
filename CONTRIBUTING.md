@@ -65,7 +65,7 @@ chore/bump-dependencies
 
 ## Code Standards
 
-- **Package Manager**: `uv` exclusively (`uv.lock`). Never use `pip`, `poetry`, `npm`, or `yarn`.
+- **Package Manager**: `uv` exclusively (`uv.lock`). Never use `pip`, `poetry`, `npm`, or `yarn`. The development-only browser suite in `e2e/` uses `pnpm` (`pnpm-lock.yaml`, exact Playwright version).
 - **Linter & Formatter**: `ruff` (zero warnings allowed).
 - **Static Typing**: `mypy --strict` on all code (`app/` and `tests/`).
 - **Documentation**: English docstrings on all modules, classes, and public functions.

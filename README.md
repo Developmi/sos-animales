@@ -78,7 +78,7 @@ In Phase 1 (v1.0.0), the platform operates without public user account registrat
 | **Docker & Docker Compose** | `26.0+` / `v2.24+` | PostgreSQL 17, Valkey 8, and containerized stack execution |
 | **GNU Make** | `4.0+` | Developer workflow and DevSecOps gate orchestration |
 
-> **Note:** Never use `npm install`, `yarn`, or `pip install` in this project. All Python dependencies and virtual environments are managed exclusively via `uv` (`uv.lock`).
+> **Note:** Never use `npm`, `yarn`, or `pip install` in this project. All Python dependencies and virtual environments are managed exclusively via `uv` (`uv.lock`). The only JavaScript is the development-only browser test suite in `e2e/`, which uses `pnpm` with a lockfile and an exact Playwright version and is never part of the image.
 
 ### Option A: Local Development with `uv` (Recommended)
 
@@ -239,7 +239,7 @@ flowchart TD
 | **Cache & Rate Limiting** | Valkey 8 (Redis-compatible) |
 | **Geocoding & Maps** | Leaflet JS + OpenStreetMap / Nominatim |
 | **Object Storage** | Cloudflare R2 (`boto3` S3-compatible API) |
-| **Package Manager** | `uv` (exclusive, zero `pip` / `npm`) |
+| **Package Manager** | `uv` (exclusive, zero `pip` / `npm`); `pnpm` only for the dev-only `e2e/` suite |
 | **Authentication** | JWT (`PyJWT`) + `bcrypt` + `httpOnly` secure cookies |
 | **Automation & QA** | `Makefile` + Docker Compose + GitHub Actions |
 
