@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The development-only browser suite in `e2e/` uses pnpm (`pnpm-lock.yaml`) with an exact `@playwright/test` version instead of npm; `make e2e-prodlike` runs it with `pnpm exec`. The production image is unaffected.
+- `node_modules` is ignored at the repository root and excluded from the image build context.
+
 ## [1.4.1] - 2026-12-27
 
 ### Upgrade notes

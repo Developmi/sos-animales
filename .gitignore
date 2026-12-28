@@ -85,3 +85,5 @@ var/
 
 # prod-like e2e: generated certificates and secrets
 e2e/prodlike/.run/
+
+node_modules/
