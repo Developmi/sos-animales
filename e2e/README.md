@@ -57,7 +57,7 @@ make e2e-prodlike                 # headless
 E2E_HEADED=1 make e2e-prodlike    # shows the browser (needs a display)
 ```
 
-Videos, traces of failures and the JSON report go to `~/auditorias/sos-e2e-2026-12-27/` (outside git).
+Videos, traces of failures and the JSON report go to `e2e/prodlike-results/` (ignored by git); set `E2E_OUT_DIR` to write them elsewhere.
 
 1. `01-visitor` — public pages, security headers, CSP, https links, mobile viewport
 2. `02-foundation` — registration, confirmation mail, approval, magic link, real photo upload to S3 and delivery from the media host
@@ -66,6 +66,7 @@ Videos, traces of failures and the JSON report go to `~/auditorias/sos-e2e-2026-
 5. `05-outages` — S3, Valkey, database and mail down and back without restarting the app
 6. `06-seed-safety` — migrations and seed over real data never delete or change it
 7. `07-visitor-journeys` — filters, profile, campaigns, 404, phone viewports
+8. `08-upload-guides` — guided upload through the proxy and the production CSP
 
 The simulation cannot cover: real Turnstile, real mail delivery (Resend, SPF/DKIM/DMARC), real R2 with its custom domain, Cloudflare (Full strict, Origin Pull, real headers and visitor IP), arm64 and real performance.
 

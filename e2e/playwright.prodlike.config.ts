@@ -1,5 +1,4 @@
 import { readFileSync } from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { defineConfig } from "@playwright/test";
 
@@ -24,8 +23,8 @@ Object.assign(process.env, {
   E2E_ENV_FILE: path.join(RUN, "web.env"),
 });
 
-// Videos and traces stay outside the repository
-const OUT = process.env.E2E_OUT_DIR ?? path.join(os.homedir(), "auditorias", "sos-e2e-2026-12-27");
+// Videos, traces and the JSON report go to a git-ignored folder; E2E_OUT_DIR overrides it
+const OUT = process.env.E2E_OUT_DIR ?? path.join(__dirname, "prodlike-results");
 const headed = process.env.E2E_HEADED === "1";
 
 export default defineConfig({
