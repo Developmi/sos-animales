@@ -31,7 +31,7 @@
    ```bash
    docker compose exec -T db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc \
      "select table_name from information_schema.tables where table_schema='public' order by 1" \
-     | while read -r t; do echo "$t=$(docker compose exec -T db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "select count(*) from \"$t\"")"; done > counts-before.txt
+     | while read -r t; do echo "$t=$(docker compose exec -T db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "select count(*) from \"$t\"" </dev/null)"; done > counts-before.txt
    ```
 
 ## 3. Maintenance mode on
