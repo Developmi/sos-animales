@@ -5,6 +5,8 @@
 
 ---
 
+> **Valkey rollout:** the repository pins `valkey:9.2.1-alpine`, but deployments stay on `valkey:8.0.14-alpine` until the official image is rebuilt with busybox 1.37.0-r35 or later (see `docs/security/accepted-risks.md`). Until then, keep the Valkey image of your deployment unchanged and skip the Valkey remarks below; the PostgreSQL upgrade does not depend on it.
+
 ## 1. Why a dump and restore
 
 - A PostgreSQL 18 server does not open a 17 data directory, and `pg_upgrade` is not available inside the official Alpine images. A logical dump is the supported path for a database this size.
