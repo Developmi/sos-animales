@@ -27,9 +27,13 @@ LABEL org.opencontainers.image.title="sos-animales" \
       org.opencontainers.image.licenses="AGPL-3.0-only" \
       org.opencontainers.image.authors="Miguel Lozano <miguel@developmi.com>"
 
-# Create dedicated non-root user (UID/GID 10001) and apply OS security patches
+# Create dedicated non-root user (UID/GID 10001) and apply OS security patches.
+# The application never uses SQLite (PostgreSQL only) and nothing installed depends on libsqlite3-0, so the
+# library is removed rather than shipped with unfixed CVEs. Only the stdlib sqlite3 module needs it.
 RUN apt-get update && \
     apt-get upgrade -y --no-install-recommends && \
+    apt-get purge -y libsqlite3-0 && \
+    apt-get check && \
     rm -rf /var/lib/apt/lists/* && \
     groupadd -g 10001 appuser && \
     useradd -u 10001 -g appuser -s /sbin/nologin -M appuser
