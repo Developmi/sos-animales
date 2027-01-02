@@ -9,7 +9,7 @@ x-no-new-privs: &hardened
 
 services:
   db:
-    image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
     container_name: sos_prodlike_db
     <<: *hardened
     user: "70:70"
@@ -19,7 +19,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: sos_animales
     tmpfs:
-      - /var/lib/postgresql/data:rw,uid=70,gid=70,mode=0700,size=512m
+      - /var/lib/postgresql:rw,uid=70,gid=70,mode=0700,size=512m
       - /run/postgresql:rw,uid=70,gid=70
       - /tmp:rw,noexec,nosuid,nodev,size=64m
     healthcheck:
@@ -30,7 +30,7 @@ services:
     networks: [lan]
 
   valkey:
-    image: valkey/valkey:8.0.14-alpine@sha256:7b26010f29512ef45b2b99dffe25714d79a9db2e47337b87e2243faef6b5f286
+    image: valkey/valkey:9.2.1-alpine@sha256:89a978dab433c98ba6dfcd06cb94a8adb57ccc465306d35e4e03bd3ce5083b66
     container_name: sos_prodlike_valkey
     <<: *hardened
     user: "1000:1000"
