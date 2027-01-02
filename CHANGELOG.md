@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- PostgreSQL 17.12 → 18.7 and Valkey 8.0.14 → 9.2.1 (Alpine, pinned by multi-arch index digest) in the production compose file, the prod-like e2e stack and CI. PostgreSQL 18 uses a new data layout, so the compose file mounts a new volume (`sos_animales_pgdata18`) at `/var/lib/postgresql`; existing deployments must follow `docs/runbooks/postgresql-17-to-18-upgrade.md` before pulling this version. Valkey holds no durable data.
 - The development-only browser suite in `e2e/` uses pnpm (`pnpm-lock.yaml`) with an exact `@playwright/test` version instead of npm; `make e2e-prodlike` runs it with `pnpm exec`. The production image is unaffected.
 - `node_modules` is ignored at the repository root and excluded from the image build context.
 

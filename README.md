@@ -9,8 +9,8 @@ _National open-data platform connecting citizens, animal shelters, and veterinar
 [![Version](https://img.shields.io/github/v/tag/Developmi/sos-animales?style=for-the-badge)](https://github.com/Developmi/sos-animales/tags)
 ![Python](https://img.shields.io/badge/Python_|_3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI_|_0.138+-009688?style=for-the-badge&logo=fastapi&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL_|_17.12-336791?style=for-the-badge&logo=postgresql&logoColor=white)
-![Valkey](https://img.shields.io/badge/Valkey_|_8.0-FF4438?style=for-the-badge&logo=redis&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL_|_18.7-336791?style=for-the-badge&logo=postgresql&logoColor=white)
+![Valkey](https://img.shields.io/badge/Valkey_|_9.2-FF4438?style=for-the-badge&logo=redis&logoColor=white)
 ![uv](https://img.shields.io/badge/uv_|_Package_Manager-DE5FE9?style=for-the-badge&logo=uv&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker_|_READY-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 [![License](https://img.shields.io/github/license/Developmi/sos-animales?style=for-the-badge)](./LICENSE)
@@ -40,7 +40,7 @@ _National open-data platform connecting citizens, animal shelters, and veterinar
 
 Fragmented information across social media prevents pet owners and animal rescuers in Colombia from finding active low-cost sterilization campaigns, permanent veterinary clinics, and trustworthy shelters. **SOS Animales** centralizes national animal welfare data across all **33 departments and 1,123 municipalities of Colombia**, enabling citizens to locate verified sterilization events, publish adoptable animals assigned to audited foundations, and validate field reports in real time without requiring public user registration or intermediaries.
 
-Built on an asynchronous **FastAPI + SQLAlchemy 2.0 (`asyncpg`) + PostgreSQL 17** backend paired with a zero-build **HTMX + Pure CSS3 + Leaflet JS** frontend, the platform enforces strict domain isolation (`models.py`, `schemas.py`, `tools.py`, `router.py`), Valkey 8 rate limiting, and Cloudflare R2 object storage for animal photography.
+Built on an asynchronous **FastAPI + SQLAlchemy 2.0 (`asyncpg`) + PostgreSQL 18** backend paired with a zero-build **HTMX + Pure CSS3 + Leaflet JS** frontend, the platform enforces strict domain isolation (`models.py`, `schemas.py`, `tools.py`, `router.py`), Valkey 9 rate limiting, and Cloudflare R2 object storage for animal photography.
 
 ### Access & Verification Governance (Phase 1 MVP)
 
